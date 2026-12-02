@@ -3,36 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Revolution Migration</title>
+    <title>Revolution Migration: veteran journeys</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <div id="map"></div>
 
     <aside id="panel">
-      <h1>Revolution Migration</h1>
-      <div class="buttons">
-        <button id="explode">Explode</button>
-        <button id="reset" title="Reset view (R)">Reset view</button>
-      </div>
-      <fieldset>
-        <legend>Layers</legend>
-        <div id="toggles"></div>
-      </fieldset>
+      <header>
+        <h1>Revolution Migration</h1>
+        <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
+      </header>
+      <section id="controls">
+        <div class="row"><span class="lbl">Stops</span><div id="stop-chips" class="chips" role="group" aria-label="Number of stops"></div></div>
+        <div class="row"><span class="lbl">Land ads</span><div id="ad-chips" class="chips" role="group" aria-label="Land ads"></div></div>
+        <div id="key"></div>
+        <button id="reset" type="button" class="link">Reset view</button>
+      </section>
+      <section id="content" aria-live="polite"></section>
+      <details id="about">
+        <summary>About the data</summary>
+        <ul></ul>
+        <p>Sources: NARA Revolutionary War pension files and Library of Congress Chronicling America (1770–1810), via
+          <a href="https://huggingface.co/RevolutionCrossroads" target="_blank" rel="noopener">Revolution Crossroads</a>.</p>
+      </details>
     </aside>
-
-    <footer id="timeline">
-      <div class="track">
-        <div id="strip"></div>
-        <div id="acts"></div>
-        <input id="year" type="range" aria-label="Decade" />
-        <div id="ticks"></div>
-      </div>
-      <div class="side">
-        <span id="year-label"></span>
-        <p id="strip-note"></p>
-      </div>
-    </footer>
 
     <p id="hint" hidden></p>
     <script type="module" src="./src/main.js"></script>

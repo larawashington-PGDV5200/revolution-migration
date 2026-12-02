@@ -1,4 +1,4 @@
-# web/: the deck.gl page
+# web/: the deck.gl page (T-024 journeys map)
 
 ```sh
 cd web
@@ -9,13 +9,12 @@ npm run build
 
 | File | Does |
 |---|---|
-| `src/main.js` | state → layers → `deck.setProps`; tooltip, hover/click/Esc, particle redraw loop |
-| `src/config.js` | camera, stack order, gap, years, Pension Acts, colours, hub palette, flow settings |
-| `src/data.js` | loads `data/`, TopoJSON → GeoJSON, place coords, `loadPerson` |
-| `src/stack.js` | explode/collapse via model matrix |
-| `src/frames.js` | plane outlines, plane numbers 01–06, dotted corner guides |
-| `src/focus.js` | hover focus: one layer full strength, the others faded |
-| `src/ui.js` | toggles, explode button, decade slider with Act ticks and legs strip, migration legend and threshold |
-| `src/layers/L1…L6` | one file per stack level |
+| `src/main.js` | state → layers → `deck.setProps`; tooltip, hover / click / Esc, opening view |
+| `src/config.js` | bounds, colours, stop classes, line settings, featured veterans, caveats |
+| `src/data.js` | loads `data/`, TopoJSON → GeoJSON, one curve per move (+ stop-index timestamps), county index; card data and story data on demand |
+| `src/panel.js` | side panel: filters + key; empty state (featured) → county list → veteran card |
+| `src/layers/base.js` | flat US land + state borders (1840) |
+| `src/layers/journeys.js` | journey lines, stop dots, endpoint circles, highlighted journey; GPU filters (DataFilterExtension) |
+| `src/layers/ads.js` | land ads by county (in-state filled, out-of-state ring); `adRunsLayer` for the story (not mounted) |
 
-`data/` is written by the `rx-pipeline` notebooks. Deploy: `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub Actions).
+`data/` is written by `rx-pipeline/notebooks/V01_journeys.ipynb` (`borders.topojson` by E01). The previous exploded-stack app is in `archive/v2-exploded/` (git-ignored). Deploy: `.github/workflows/pages.yml`.

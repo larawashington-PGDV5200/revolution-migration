@@ -1,76 +1,79 @@
-html, body { margin: 0; height: 100%; background: #fff; color: #222; font: 13px/1.4 system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; background: #f4efe4; color: #2a1d14; font: 13px/1.4 system-ui, sans-serif; }
 #map { position: absolute; inset: 0; }
+button { font: inherit; color: inherit; }
+a { color: #8a3b17; }
 
 #panel {
-  position: absolute; top: 12px; left: 12px; width: 210px; padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.9); border: 1px solid #ddd;
-  display: flex; flex-direction: column; gap: 8px;
-  /* T-019: three legends now; the panel scrolls rather than run under the timeline. */
-  max-height: calc(100vh - 170px); overflow-y: auto;
+  position: absolute; top: 12px; left: 12px; bottom: 12px; width: 330px; box-sizing: border-box;
+  padding: 12px 14px; background: rgba(252, 249, 242, 0.95); border: 1px solid #ddd2bf;
+  display: flex; flex-direction: column; gap: 10px; overflow: hidden;
 }
-#panel h1 { font-size: 14px; margin: 0; }
-#panel .buttons { display: flex; gap: 6px; }
-#panel fieldset { border: 1px solid #eee; margin: 0; padding: 6px 8px; }
-#toggles label { display: block; }
+#panel h1 { font-size: 15px; margin: 0; }
+#panel .sub { margin: 2px 0 0; color: #6d5d4d; font-size: 12px; }
 
-#timeline {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.9); border: 1px solid #ddd;
-  display: flex; align-items: flex-end; gap: 16px;
+#controls { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #e6dccb; padding-bottom: 8px; }
+#controls .row { display: flex; align-items: center; gap: 8px; }
+#controls .lbl { width: 56px; font-size: 11px; color: #6d5d4d; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chips button {
+  padding: 2px 7px; border: 1px solid #d8ccb8; background: #fffdf8; border-radius: 10px; cursor: pointer; font-size: 12px;
 }
-#timeline .track { flex: 1; }
-#timeline .side { width: 240px; }
-#timeline .side p { margin: 4px 0 0; font-size: 11px; color: #777; }
+.chips button[aria-pressed='true'] { background: #2a1d14; border-color: #2a1d14; color: #fffdf8; }
+.chips button i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+#key { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #6d5d4d; }
+#key i.ring { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 1.25px solid; margin-right: 6px; vertical-align: -1px; }
+button.link { align-self: flex-start; border: 0; background: none; padding: 0; color: #8a3b17; cursor: pointer; font-size: 11px; text-decoration: underline; }
 
-/* Strip, acts and ticks sit inside the thumb's travel (thumb 14px → 7px inset). */
-#strip, #acts, #ticks { position: relative; margin: 0 7px; }
-#strip { height: 36px; border-bottom: 1px solid #ccc; }
-#strip .bar { position: absolute; bottom: 0; width: 28px; transform: translateX(-50%); background: #bbb; }
-#strip .bar.on { background: #555; }
-#acts { height: 24px; }
-#acts .act {
-  position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: #666; white-space: nowrap;
-}
-#acts .act.low { top: 11px; }
-#acts .act::after {
-  content: ''; position: absolute; left: 50%; top: 100%; height: calc(24px + 6px); border-left: 1px solid #999;
-}
-#acts .act.low::after { height: calc(13px + 6px); }
-#ticks { height: 14px; }
-#ticks .tick { position: absolute; transform: translateX(-50%); font-size: 10px; color: #777; }
+#content { flex: 1; overflow-y: auto; min-height: 0; }
+#content h2 { font-size: 15px; margin: 2px 0 2px; }
+#content h2.small { font-size: 12px; margin: 10px 0 4px; color: #6d5d4d; font-weight: 600; }
+#content h3 { font-size: 12px; margin: 12px 0 4px; }
+#content .intro { margin: 0; }
+#content .meta { margin: 0 0 8px; color: #6d5d4d; font-size: 12px; }
+.muted { color: #7d6d5d; font-size: 11px; }
 
-#year { width: 100%; margin: 0; height: 16px; -webkit-appearance: none; appearance: none; background: none; }
-#year::-webkit-slider-runnable-track { height: 2px; background: #ccc; }
-#year::-moz-range-track { height: 2px; background: #ccc; }
-#year::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: #333; border: 0;
+#content ul { list-style: none; margin: 0; padding: 0; }
+#content li > button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #eee5d6;
+  padding: 5px 2px; cursor: pointer;
 }
-#year::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #333; border: 0; }
+#content li > button:hover, #content li > button:focus-visible { background: #f3e9da; outline: none; }
+.featured .name { font-weight: 600; display: block; }
+.featured .route, .featured .note { display: block; font-size: 11px; color: #6d5d4d; }
+.featured i, .vets i { display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.vets button { display: grid !important; grid-template-columns: 15px 1fr auto; column-gap: 4px; align-items: center; }
+.vets .n { font-variant-numeric: tabular-nums; color: #6d5d4d; font-size: 11px; }
+.vets .tags { grid-column: 2 / 4; font-size: 11px; color: #7d6d5d; }
 
-#toggles .num { color: #888; font-variant-numeric: tabular-nums; }
+.bar { display: flex; justify-content: space-between; align-items: center; }
+.bar .crumb { font-size: 11px; color: #7d6d5d; text-transform: uppercase; letter-spacing: 0.04em; }
+.bar button { border: 0; background: none; cursor: pointer; padding: 2px 4px; color: #8a3b17; }
+.bar .close { font-size: 18px; line-height: 1; color: #6d5d4d; }
+
+ol.stops { list-style: none; margin: 0; padding: 0; }
+ol.stops li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; margin-bottom: 9px; }
+ol.stops .num {
+  width: 18px; height: 18px; border-radius: 50%; background: #2a1d14; color: #fffdf8; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+ol.stops .kind { display: block; font-size: 11px; color: #6d5d4d; }
+blockquote { margin: 3px 0 0; padding-left: 8px; border-left: 2px solid #e2a982; font-size: 12px; color: #4a3a2c; font-style: italic; }
+blockquote cite { font-style: normal; color: #7d6d5d; font-size: 11px; white-space: nowrap; }
+blockquote.pending { color: #b0a090; }
+
+#about { font-size: 11px; color: #6d5d4d; border-top: 1px solid #e6dccb; padding-top: 6px; }
+#about summary { cursor: pointer; }
+#about ul { margin: 4px 0; padding-left: 16px; }
+#about p { margin: 4px 0 0; }
 
 #hint {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0;
   padding: 10px 14px; background: #fffbe6; border: 1px solid #e6d58a;
 }
+.deck-tooltip .muted { color: #7d6d5d; }
 
-/* C4 migration legend */
-#legend p { margin: 4px 0 0; font-size: 11px; }
-#legend .muted { color: #777; }
-#legend .hubs { display: grid; grid-template-columns: repeat(3, auto); gap: 2px 8px; font-size: 11px; }
-#legend .sw { white-space: nowrap; }
-#legend .sw i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
-#legend .taper svg { vertical-align: middle; margin-right: 4px; }
-#legend label { display: block; margin-top: 6px; font-size: 11px; }
-
-/* C5/C6 legends (T-019): same type as the migration legend */
-.legend p { margin: 4px 0 0; font-size: 11px; }
-.legend .muted { color: #777; }
-.legend .keys { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 8px; font-size: 11px; margin-top: 4px; }
-.legend .keys.three { grid-template-columns: repeat(3, auto); }
-.legend .sw { white-space: nowrap; }
-.legend .sw i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
-.legend .sw i.dot { border-radius: 50%; vertical-align: middle; }
-.legend .sw i.line { height: 2px; vertical-align: middle; }
-.legend .sw i.outline { box-sizing: border-box; border: 1.25px solid; background: none; }
-.legend i.dash { display: inline-block; width: 14px; height: 0; border-top: 1.5px dashed; margin-right: 4px; vertical-align: middle; }
+/* Narrow screens: the panel becomes a bottom sheet. */
+@media (max-width: 700px) {
+  #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 48vh; border-width: 1px 0 0; padding: 10px 12px; gap: 6px; }
+  #panel .sub { display: none; }
+}

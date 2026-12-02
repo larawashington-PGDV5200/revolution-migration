@@ -601,6 +601,33 @@ Output: web/src changes; append to T-023 Result; screenshots collapsed + explode
 Report back: files changed, before/after screenshot paths.
 ```
 
+### B-045 Journeys map: archive v2, V01 export, rebuild web · coder · 2026-12-02 · T-024-journeys-map.md
+**Status:** approved by Lara 2026-12-02 (written in session, per-brief approval waived), sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Replace the exploded six-layer stack with a flat map of veteran journeys (county grain) plus land ads, and a click-a-place → veteran card interaction.
+Context: Data was re-extracted this session (A05 v2, A08 rerun); read "Decisions" and "Data" below, then web/src (deck.gl + Vite) and rx-pipeline/notebooks/V00_export.ipynb for the old export pattern.
+Do: 1) archive the current app locally, 2) write V01_journeys export, 3) strip and rebuild web/ (steps below).
+Don't: commit or push (Lara does); edit data/raw; add new data sources; add name search; build the state view; touch the Native/infrastructure research files (archive them, don't delete them from git yet: Lara decides in the retro).
+Output: rx-pipeline/notebooks/V01_journeys.ipynb; web/data/{journeys_county.json, veterans.json, ads_counties.json, borders.topojson (keep)}; rebuilt web/src; archive/v2-exploded/ (git-ignored, runs with npm run dev).
+Report back: counts per output file, screenshots of the default view, one county list open, one veteran card open; anything that didn't work; open questions.
+```
+Step 4: no screenshots; Lara reviews on the live dev server (2026-12-02).
+
+### B-045a Addendum: story data for V01 + web data · coder (same run as B-045) · 2026-12-02 · T-024a-story-data-addendum.md
+**Status:** written by Lara 2026-12-02, folded into T-024 and sent to the running coder 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Extend V01_journeys and the web data so every beat in docs/STORY.md can be driven from the exported files.
+Context: docs/STORY.md; T-024 decisions still hold. Data from A05 v2 / A08 (2026-12-02).
+Do: the additions below, in V01; keep files small; print counts that match the "Expected" column.
+Don't: build scroll beats, animation or new UI beyond T-024; re-run A05/A08; add sources; commit.
+Output: additions to web/data (below) + a short section in V01 describing them.
+Report back: counts vs expected; file sizes; anything that doesn't match.
+```
+
+### B-045b Basemap: US land + borders only · coder (same run as B-045) · 2026-12-02 · T-024-journeys-map.md
+**Status:** Lara's request 2026-12-02, sent to the running coder · output reviewed by Lara: ☐
+> Basemap = flat US land fill with state borders only. No rivers, lakes or Canada; drop water.topojson to the archive.
+
 ## Sample prompts
 
 ### P-001 Set up the sandbox · 2026-10-29 · D-004

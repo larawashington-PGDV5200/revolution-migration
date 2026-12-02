@@ -1,5 +1,7 @@
+// T-024: loads web/data (written by rx-pipeline/notebooks/V01_journeys.ipynb), TopoJSON → GeoJSON,
+// one curve per move, and the county → veterans index for the side panel.
 import { feature } from 'topojson-client';
-import { BORDER_SNAPSHOTS } from './config.js';
+import { BORDER_YEAR, LINE, stopClass } from './config.js';
 
 const getJSON = async (file) => {
   const res = await fetch(`data/${file}`);
@@ -7,92 +9,107 @@ const getJSON = async (file) => {
   return res.json();
 };
 
-const toGeo = (topo, name) => {
+const toGeo = (topo, name, keep = () => true) => {
   const fc = feature(topo, topo.objects[name]);
-  fc.features = fc.features.filter((f) => f.geometry);
+  fc.features = fc.features.filter((f) => f.geometry && keep(f));
   return fc;
 };
 
-export async function loadAll() {
-  const [bounds, borders, water, native, ads, flows, nodes, reservations, infra, removal, pathIndex, settlements] =
-    await Promise.all([
-      getJSON('relief_bounds.json'),
-      getJSON('borders.topojson'),
-      getJSON('water.topojson'),
-      getJSON('native_land.topojson'),
-      getJSON('ads_places.json'),
-      getJSON('flows.json'),
-      getJSON('nodes.json'),
-      getJSON('reservations.json'),
-      getJSON('infrastructure.topojson'),
-      getJSON('removal_routes.topojson'),
-      getJSON('paths.json'),
-      getJSON('settlements.json'),
-    ]);
+// Quadratic Bézier from a to b, bent to the left of travel. Local frame x = lon × cos(lat), so the bend
+// looks the same on screen in every direction (as the V00 flows did, mirrored).
+function curve(a, b) {
+  const k = Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180);
+  const dx = (b[0] - a[0]) * k;
+  const dy = b[1] - a[1];
+  const c = [(a[0] + b[0]) / 2 - (LINE.bend * dy) / k, (a[1] + b[1]) / 2 + LINE.bend * dx];
+  const pts = [];
+  for (let i = 1; i <= LINE.samples; i += 1) {
+    const t = i / LINE.samples;
+    const u = 1 - t;
+    pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]);
+  }
+  return pts;
+}
 
-  // C7: migration legs per decade (state level); legs with no year are counted, not drawn.
-  const stateFlows = flows.filter((f) => f.level === 'state');
-  const legsByDecade = new Map();
-  let undatedLegs = 0;
-  for (const f of stateFlows) {
-    if (f.decade == null) undatedLegs += f.legs;
-    else legsByDecade.set(f.decade, (legsByDecade.get(f.decade) ?? 0) + f.legs);
+export const stateOf = (county) => county.label.slice(-2);
+
+export async function loadAll() {
+  const [borders, J, ads] = await Promise.all([
+    getJSON('borders.topojson'),
+    getJSON('journeys_county.json'),
+    getJSON('ads_counties.json'),
+  ]);
+  const inYear = (f) => f.properties.years?.includes(BORDER_YEAR);
+
+  const counties = J.counties.map(([id, lon, lat, label], i) => ({ id, i, position: [lon, lat], label }));
+  // Already sorted by number of stops in V01, so many-stop journeys draw last (on top).
+  // Stop = [lon, lat, county index, kind index, year | null, town | null, stop index from 0].
+  const journeys = J.journeys.map((j) => {
+    const stops = j.stops.map(([lon, lat, c, k, year, town, index]) => ({
+      position: [lon, lat], county: c, kind: J.kinds[k], year, town, index,
+    }));
+    // path = one curve per move; timestamps = the stop index along it (0 at stop 1, 1 at stop 2, …), so a
+    // TripsLayer can draw a journey stop by stop with currentTime = stops drawn (T-024a).
+    const path = [stops[0].position];
+    const timestamps = [0];
+    for (let i = 1; i < stops.length; i += 1) {
+      const pts = curve(stops[i - 1].position, stops[i].position);
+      path.push(...pts);
+      timestamps.push(...pts.map((_, k) => i - 1 + (k + 1) / pts.length));
+    }
+    return {
+      id: j.id, name: j.name ?? 'Name not read', claim: j.claim, outcome: j.outcome, hasBorn: j.has_born, themes: j.themes,
+      n: j.n_stops, cls: stopClass(j.n_stops), stops, path, timestamps,
+    };
+  });
+
+  // County index → [{ journey, tags }]: every veteran who stopped there, tagged born / enlisted / moved / ended.
+  const byCounty = new Map();
+  for (const j of journeys) {
+    j.stops.forEach((s, i) => {
+      const tag = i === j.n - 1 ? 'ended' : s.kind === 'born' ? 'born' : s.kind === 'enlisted' ? 'enlisted' : 'moved';
+      if (!byCounty.has(s.county)) byCounty.set(s.county, new Map());
+      const m = byCounty.get(s.county);
+      if (!m.has(j.id)) m.set(j.id, { journey: j, tags: new Set() });
+      m.get(j.id).tags.add(tag);
+    });
   }
 
-  // C5: the "taken before 1784" zone (T-021/T-022). Kept even with null geometry, so the page note can show.
-  const before = native.objects.before_1784 ? feature(native, native.objects.before_1784).features : [];
-
-  const placeCoords = new Map();
-  for (const n of nodes) placeCoords.set(n.place_id, [n.lon, n.lat]);
-
   return {
-    relief: { image: 'data/relief.png', bounds: bounds.bounds },
-    states: toGeo(borders, 'states'),
-    counties: toGeo(borders, 'counties'),
-    rivers: toGeo(water, 'rivers'),
-    lakes: toGeo(water, 'lakes'),
-    coast: toGeo(water, 'coast'),
-    royce: toGeo(native, 'royce_cessions'),
-    stateCessions: toGeo(native, 'state_cessions'),
-    before1784: before.filter((f) => f.geometry),
-    before1784Props: before.map((f) => f.properties),
-    // T-022 addendum: areas left open (northern NY, Maine, Vermont), drawn as a dashed outline only.
-    before1784Open: native.objects.before_1784_open ? toGeo(native, 'before_1784_open').features : [],
-    ads: ads.places,
-    extent: bounds.extent,
-    flows: stateFlows,
-    legsByDecade,
-    undatedLegs,
-    // Hubs at the people-weighted centre of the state's residences (T-013); centroid if none.
-    locations: [...new Map(
-      nodes.filter((n) => n.level === 'state').map((n) => [n.place_id, {
-        id: n.place_id, lat: n.hub_lat ?? n.lat, lon: n.hub_lon ?? n.lon,
-      }]),
-    ).values()],
-    placeCoords,
-    pathIndex,
-    reservations: reservations.filter((r) => r.has_coords),
-    removal: toGeo(removal, 'trail_of_tears'),
-    infrastructure: toGeo(infra, 'infrastructure'),
-    // C6: dated settled places (T-016): post offices and Gibson urban places ≥ 2,500.
-    offices: settlements.settlements.filter((d) => d.kind === 'post_office'),
-    urban: settlements.settlements.filter((d) => d.kind === 'urban_2500'),
+    states: toGeo(borders, 'states', inYear),
+    counties,
+    journeys,
+    byId: new Map(journeys.map((j) => [j.id, j])),
+    byCounty,
+    ads,
+    kinds: J.kinds,
+    outcomes: J.outcomes, // ['successful', 'rejected', 'bounty']
+    themes: J.themes, // ['family', 'age_health', 'poverty', 'land_work']
   };
 }
 
-const pathCache = new Map();
-export async function loadPerson(data, state, naid) {
-  const part = data.pathIndex.parts.find((p) => p.state === state);
-  if (!part) return null;
-  if (!pathCache.has(part.file)) pathCache.set(part.file, await getJSON(part.file));
-  const person = pathCache.get(part.file).find((p) => p.NAID === naid);
-  if (!person) return null;
-  const stops = person.stops
-    .map((s) => ({ ...s, position: data.placeCoords.get(s.place_id) }))
-    .filter((s) => s.position);
-  return { ...person, stops };
+// Card data (snippets, pages, reasons, award): split by the last digit of the NAID when over 5 MB, so a card
+// loads only its part (~0.55 MB), once.
+let index = null;
+const parts = new Map();
+export async function loadVeteran(id) {
+  index ??= getJSON('veterans.json');
+  const v = await index;
+  if (!v.parts) return v[id];
+  const d = id.slice(-1);
+  if (!parts.has(d)) parts.set(d, getJSON(`veterans/${d}.json`));
+  return (await parts.get(d))[id];
 }
 
-export function snapshotFor(year) {
-  return [...BORDER_SNAPSHOTS].reverse().find((y) => y <= year) ?? BORDER_SNAPSHOTS[0];
+// Story data (T-024a), for the beats in docs/STORY.md; not drawn by the explore map yet. Loaded on demand.
+let story = null;
+export function loadStory() {
+  story ??= Promise.all(['applied.json', 'ads.json', 'reasons_index.json', 'story_stats.json'].map(getJSON))
+    .then(([applied, ads, reasonsIndex, stats]) => ({ applied, ads, reasonsIndex, stats }));
+  return story;
 }
+
+export const placeLabel = (data, stop) => {
+  const c = data.counties[stop.county].label;
+  return stop.town ? `${stop.town}, ${c}` : c;
+};
