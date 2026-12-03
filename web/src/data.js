@@ -109,7 +109,35 @@ export function loadStory() {
   return story;
 }
 
-export const placeLabel = (data, stop) => {
+// Context layers (T-027, written by rx-pipeline/notebooks/V02_context.ipynb), loaded the first time a
+// context toggle is turned on. Cessions sorted by year, so later cessions draw on top where Royce areas overlap.
+let context = null;
+export function loadContext() {
+  context ??= Promise.all(['cessions.topojson', 'reserves.json', 'urban_places.json'].map(getJSON))
+    .then(([topo, reserves, urban]) => {
+      const cessions = toGeo(topo, 'cessions');
+      cessions.features.sort((a, b) => a.properties.year - b.properties.year);
+      // Size by the last census listed (1840 for 100 places; earlier where the 1840 list stops at 4,226).
+      for (const u of urban) {
+        u.lastYear = Object.keys(u.pop).sort().at(-1);
+        u.lastPop = u.pop[u.lastYear];
+      }
+      urban.sort((a, b) => b.lastPop - a.lastPop); // big circles first, small ones on top
+      return { cessions, reserves, urban };
+    });
+  return context;
+}
+
+// County population (T-028, written by rx-pipeline/notebooks/S02_county_pop.ipynb), loaded the first time its
+// toggle is turned on. 1840 counties with density (people per sq mi), pop by census year and the class breaks.
+let countyPop = null;
+export function loadCountyPop() {
+  countyPop ??= getJSON('counties_1840.topojson')
+    .then((topo) => ({ counties: toGeo(topo, 'counties'), breaks: topo.meta.breaks }));
+  return countyPop;
+}
+
+export const placeLabel =(data, stop) => {
   const c = data.counties[stop.county].label;
   return stop.town ? `${stop.town}, ${c}` : c;
 };

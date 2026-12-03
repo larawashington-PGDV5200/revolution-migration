@@ -1,0 +1,87 @@
+NAID,veteran_name,claim_type,served_state,service_start,service_end,application_year,n_stops,route,ads_at_later_stops,out_of_state_ads_at_later_stops,reason_snippet_len,reason_from_state,reason_to_state,reason_dest_is_later_stop
+54272555,John Collyer,S,NC,1775,1780,1845,10,Cumberland VA[born 1737] > Pittsylvania VA[enlisted] > Wilkes NC[removed_to] > Washington VA[removed_to] > Russell VA[removed_to] > Floyd KY[removed_to] > Franklin IN[removed_to] > Mercer MO[removed_to] > Grundy MO[removed_to] > Franklin IN[now_resides 1833],65.0,9.0,210,IN,MO,True
+54114332,Gurdin Burnham,S,CT,1779,1779,1835,8,"east hartford, Hartford CT[born 1756] > Buckingham VA[removed_to] > Botetourt VA[removed_to] > Wythe VA[removed_to] > Wayne KY[removed_to] > Knox TN[removed_to] > Vigo IN[removed_to 1832] > Edgar IL[removed_to]",157.0,2.0,265,IL,IN,True
+196355089,Justin Parsons,W,MA,1777,1777,1861,7,"northampton, Hampshire MA[born 1759] > goshen, Hampshire MA[enlisted] > whiting, Addison VT[removed_to] > pittsfield, Rutland VT[removed_to] > weston, Windsor VT[removed_to] > Shelby MO[removed_to] > Windsor VT[now_resides 1832]",10.0,10.0,197,VT,OH,False
+53786918,Samuel Adams,S,MA,1776,1779,1843,6,"boston, Suffolk MA[born 1762] > dublin, Cheshire NH[removed_to] > Addison VT[removed_to] > Cuyahoga OH[removed_to 1837] > Monroe MI[removed_to] > leicester, Worcester MA[now_resides]",16.0,5.0,205,VT,OH,True
+54410312,Gideon Deming,S,CT,1775,1780,1838,5,"hartford, Hartford CT[born 1756] > granville, Hampden MA[removed_to] > washington, Berkshire MA[removed_to] > Berkshire MA[removed_to 1832] > dalton, Berkshire MA[now_resides 1832]",48.0,48.0,181,,,
+196639959,Eli Skinner,S,MA,1775,1775,1836,5,"Hartford CT[born 1760] > Hampshire MA[removed_to] > Washington VT[removed_to] > gouverneur, St. Lawrence NY[removed_to] > waitsfield, Washington VT[now_resides 1832]",6.0,6.0,320,,,
+196215740,John Lowry,S,NC,1779,1781,1839,5,Frederick VA[born 1758] > Wayne NC[enlisted] > Franklin KY[removed_to] > White IL[removed_to] > Hamilton IL[now_resides 1839],3.0,1.0,225,TN,IL,True
+111711188,David Wilkerson,S,VA,,,1832,4,Fauquier VA[born 1764] > Jessamine KY[removed_to] > Laurel KY[removed_to] > Fayette KY[now_resides 1820],72.0,9.0,181,KY,IN,False
+111415462,Jonathan Trescott,S,MA,1778,1778,1842,4,"sheffield, Lorain OH[born] > Berkshire MA[enlisted] > bath, Grafton NH[removed_to] > paris, Portage OH[now_resides 1832]",48.0,16.0,186,,,
+144067112,Job Johnson,S,RI,1775,1778,1833,4,"Washington RI[born] > sheffield, Berkshire MA[removed_to] > watervliet, Albany NY[removed_to] > Albany NY[now_resides 1832]",46.0,16.0,319,,,
+54548963,George Fauver,W,NJ,1777,1777,1845,4,Gloucester NJ[born] > Salem NJ[enlisted] > Seneca NY[removed_to] > Tompkins NY[now_resides 1832],35.0,29.0,76,,,
+54372619,James Darrow,W,CT,1781,1783,1848,4,"Fairfield CT[born] > Orange NY[removed_to] > new york, New York NY[removed_to] > nichols, Tioga NY[now_resides 1833]",34.0,12.0,66,,,
+196255043,Jacob Miller,W,VA,1781,1781,1858,4,Frederick VA[born 1762] > Jefferson KY[removed_to] > Montgomery IN[removed_to 1839] > Jefferson KY[now_resides],32.0,0.0,208,,,
+54906637,Asahel Hollister,W,CT,1777,1778,1848,4,"Hartford CT[born 1763] > pittsfield, Berkshire MA[removed_to] > arlington, Bennington VT[removed_to] > Geauga OH[now_resides 1838]",17.0,17.0,139,,,
+196421356,Simeon Porter,W,CT,,,1839,4,"Litchfield CT[born] > stockbridge, Berkshire MA[removed_to] > Addison VT[removed_to] > buffalo, Erie NY[now_resides 1832]",16.0,16.0,208,NY,VT,True
+54120979,Daniel Burroughs,S,NH,1775,1780,1842,4,"Hartford CT[born 1755] > alstead, Cheshire NH[enlisted] > Kendall IL[removed_to] > shalersville, Portage OH[now_resides 1833]",11.0,0.0,60,OH,IL,True
+54085450,George Bruce,S,VA,1775,1781,1829,4,Culpeper VA[born 1762] > Greene OH[removed_to] > Wilkes NC[removed_to 1795] > Nelson KY[now_resides],9.0,5.0,264,KY,OH,True
+111770363,Charles Wooden,S,CT,1779,1779,1839,4,"New Haven CT[born] > Tioga NY[removed_to] > scipio, Cayuga NY[removed_to] > Seneca NY[now_resides 1832]",8.0,8.0,146,,,
+144334063,Nathaniel Thurber,S,MA,1776,1779,1842,4,"Providence RI[born 1761] > rehoboth, Bristol MA[removed_to] > Providence RI[removed_to 1777] > killingly, Windham CT[now_resides 1842]",4.0,1.0,193,RI,CT,True
+54937049,Oliver Howard,S,MA,1779,1780,1838,4,"Bristol MA[born] > Plymouth MA[removed_to] > stoneham, Middlesex MA[removed_to] > lyme, New London CT[now_resides]",3.0,2.0,320,,,
+54367557,Buckner Daniel,S,VA,1779,1781,1838,4,Dinwiddie VA[born 1761] > Halifax NC[removed_to] > Rowan NC[removed_to] > Davidson NC[now_resides 1832],2.0,2.0,201,NC,IN,False
+144052477,William Jean,S,NC,,,1844,4,Brunswick VA[born] > Warren VA[enlisted] > Guilford NC[removed_to] > Stokes NC[removed_to],2.0,2.0,225,NC,MO,False
+196315339,Giles Norton,S,CT,1780,1780,1834,4,"guilford, New Haven CT[born 1766] > Greene NY[removed_to] > Cayuga NY[removed_to] > spencertown, Columbia NY[now_resides 1833]",1.0,1.0,179,,,
+111746408,William Wiman,W,VT,1781,1781,1848,4,"northfield, Hampshire MA[born] > manchester, Bennington VT[removed_to] > Perry OH[removed_to] > perry, Geauga OH[now_resides 1837]",1.0,1.0,273,VT,OH,True
+144201450,John Mc Williams,S,VA,1778,1778,1845,3,Somerset NJ[born] > Berkeley VA[removed_to] > Augusta VA[now_resides 1832],119.0,7.0,274,,,
+54303051,Charles Cornelius,S,VA,,,1837,3,Culpeper VA[born] > Madison TN[removed_to] > Goochland VA[now_resides 1832],118.0,0.0,320,TN,MS,False
+196299430,James Nance,S,VA,1779,1779,1835,3,Amelia VA[born 1762] > Wake NC[removed_to] > Amelia VA[now_resides 1832],105.0,12.0,247,,,
+54574475,Thomas Fitzsimmons,S,VA,1777,1781,1832,3,Cumberland NC[born] > Cumberland VA[enlisted] > Shelby KY[now_resides 1820],99.0,0.0,320,,,
+54542854,Matthew Farmer,S,VA,1780,1781,1834,3,Chesterfield VA[born] > St. Charles MO[removed_to] > Halifax VA[now_resides],67.0,0.0,284,VA,MS,False
+196683370,George Snapp,S,VA,1778,1778,1837,3,Bucks PA[born 1752] > Sullivan IN[removed_to] > Frederick VA[now_resides 1833],60.0,16.0,320,VA,IN,True
+144071259,Philip Johnson,W,NY,1781,1781,1865,3,"Dutchess NY[born 1764] > Oneida NY[enlisted] > palatine, Montgomery NY[now_resides 1832]",44.0,1.0,158,NY,MI,False
+144119672,Benjamin Mac Afee,W,NJ,1776,1778,1852,3,"Middlesex NJ[born] > Bradford PA[removed_to] > wantage, Sussex NJ[now_resides 1832]",42.0,14.0,308,NJ,PA,True
+54375281,Robert Davenport,S,NY,1775,1776,1839,3,"Orange NY[born 1757] > susquehanna, Luzerne PA[removed_to] > monroe, Orange NY[now_resides]",32.0,11.0,320,NY,OH,False
+54085716,Wynsen Bruizee,S,NY,,,1845,3,Columbia NY[born] > Dutchess NY[removed_to] > Columbia NY[now_resides 1832],31.0,8.0,86,,,
+54904811,Joseph Holland,S,CT,1776,1781,1838,3,"new london, New London CT[born 1760] > Broome NY[removed_to] > amenia, Dutchess NY[now_resides 1832]",30.0,7.0,129,,,
+53824872,Mark Andrews,S,MA,1775,1779,1834,3,"berkley, Bristol MA[born 1760] > turner, Oxford ME[removed_to 1789] > Kennebec ME[now_resides 1832]",30.0,4.0,199,ME,NY,False
+144079239,Ethel Jones,S,CT,1779,1779,1834,3,"preston, New London CT[born 1765] > Wayne PA[removed_to] > great barrington, Berkshire MA[now_resides 1832]",29.0,16.0,311,,,
+54805219,Winans Harris,W,NJ,1780,1780,1855,3,"elizabethtown, Essex NJ[born 1760] > Rockland NY[removed_to] > minisink, Orange NY[now_resides 1832]",25.0,4.0,320,,,
+196324692,Abraham Osborn,S,NY,1775,1775,1832,3,"morristown, Morris NJ[born] > Orange NY[enlisted 1775] > enfield, Tompkins NY[now_resides 1832]",25.0,4.0,324,NY,MI,False
+196294258,Ephraim Munson,W,CT,1778,1780,1840,3,"New Haven CT[born 1763] > Litchfield CT[enlisted] > bethlehem, Litchfield CT[now_resides 1832]",22.0,4.0,300,CT,VT,False
+54840674,Comfort Healey,S,VT,,,1841,3,"Bristol MA[born 1763] > guilford, Windham VT[removed_to 1781] > chesterfield, Cheshire NH[now_resides]",11.0,0.0,256,,,
+196623058,John Shirtliff,S,CT,1775,1778,1838,3,"tolland, Tolland CT[born 1755] > chesterfield, Cheshire NH[removed_to 1775] > swanton, Franklin VT[now_resides 1833]",11.0,0.0,233,,,
+53781847,Edward Adams,W,MA,1776,1777,1840,3,"Middlesex MA[born] > templeton, Worcester MA[removed_to] > concord, Essex VT[now_resides 1832]",9.0,9.0,320,NH,VT,True
+111452899,William Van Gerder,S,NJ,1779,1782,1837,3,"Orange NY[born 1758] > Tioga NY[removed_to] > athens, Bradford PA[now_resides 1833]",8.0,8.0,121,,,
+54707294,Daniel Grant,S,VA,1776,1782,1829,3,Fauquier VA[born 1759] > Rush IN[removed_to] > Fleming KY[now_resides 1820],8.0,6.0,141,KY,IN,True
+196712968,Robert Stanton,R,NY,1777,1781,1836,3,"exeter, Kent RI[born 1762] > Erie PA[removed_to] > Washington NY[now_resides 1832]",5.0,1.0,207,,,
+196726995,Benjamin Stone,S,NH,,,1837,3,"concord, Middlesex MA[born 1753] > bolton, Worcester MA[enlisted] > westminster, Windham VT[now_resides 1832]",5.0,5.0,261,,,
+53935378,Ezekiel Beebe,S,MA,1775,1777,1836,3,"new london, New London CT[born 1754] > rutland, Rutland VT[removed_to] > ludlow, Hampden MA[now_resides]",4.0,4.0,242,,,
+144097930,Peter Keyes,S,NH,1779,1780,1836,3,"hollis, Hillsborough NH[born 1761] > strafford, Orange VT[removed_to] > Rutland VT[now_resides 1832]",4.0,4.0,178,VT,NY,False
+196282583,Jeremiah Morrill,S,MA,1775,1776,1838,3,"south hampton, Rockingham NH[born 1752] > methuen, Essex MA[enlisted] > danville, Caledonia VT[now_resides 1832]",3.0,3.0,159,,,
+53997004,John Bliss,W,CT,1777,1779,1848,3,"middletown, Newport RI[born] > Windham CT[enlisted] > Clearfield PA[removed_to]",3.0,1.0,178,,,
+53953709,Stephen Bennett,S,Cont,,,1835,3,"ipswich, Essex MA[born] > woburn, Middlesex MA[removed_to] > Bennington VT[now_resides 1835]",3.0,3.0,91,,,
+111648480,Kanard Younger,S,MD,1778,1783,1833,3,Frederick MD[born 1760] > Bullitt KY[removed_to] > Henry KY[now_resides 1833],2.0,0.0,308,KY,IN,False
+54082182,William Brown,S,Cont,1777,1779,1835,3,Pittsylvania VA[born 1760] > Guilford NC[enlisted] > Monroe MS[now_resides],2.0,2.0,126,MS,AL,False
+54001901,Elias Boardman,W,MA,,,1843,3,"chelsea, Suffolk MA[born] > reading, Middlesex MA[enlisted] > Orleans NY[now_resides 1832]",2.0,2.0,273,NY,KY,False
+144123970,Samuel Magee,W,NY,,,1868,3,"kingston, Ulster NY[born 1763] > schoharie, Schoharie NY[removed_to 1770] > germantown, Columbia NY[now_resides]",1.0,1.0,162,,,
+196739488,Ezekiel H Teel,S,NJ,,,1834,2,"Cape May NJ[born] > philadelphia, Philadelphia PA[now_resides 1832]",106.0,1.0,290,,,
+111682002,Christopher White,S,VA,1779,1781,1835,2,Mecklenburg VA[born] > Halifax VA[now_resides 1832],67.0,0.0,182,,,
+111663949,John West,S,VA,1776,1780,1836,2,Caroline VA[born 1757] > Pittsylvania VA[now_resides 1832],49.0,0.0,183,VA,OH,False
+53820163,Lewis Anderson,S,NJ,,,1834,2,Monmouth NJ[born 1757] > Middlesex NJ[now_resides 1832],36.0,14.0,146,,,
+196252487,Abner Miller,W,NY,,,1857,2,"bedford, Westchester NY[born] > Ulster NY[now_resides 1832]",33.0,0.0,319,,,
+196316484,Timothy Noyes,S,MA,1775,1775,1832,2,"bradford, Essex MA[born 1751] > hanover, Grafton NH[now_resides 1832]",32.0,0.0,95,,,
+54718585,James Green,W,CT,1778,1778,1832,2,"Westchester NY[born 1750] > chemung, Orange NY[now_resides]",25.0,4.0,274,,,
+196402744,Larkin Pilkinton,S,VA,1778,1780,1844,2,Essex VA[born 1762] > Jefferson KY[removed_to 1778],16.0,0.0,288,KY,IL,False
+54160509,Rufus Carpenter,W,MA,1780,1780,1843,2,"providence, Providence RI[born 1764] > cheshire, Berkshire MA[now_resides 1832]",16.0,16.0,119,,,
+196077204,Eliphalet Hurlbert,W,CT,,,1839,2,"enfield, Hartford CT[born 1743] > stockbridge, Berkshire MA[now_resides 1832]",16.0,16.0,292,MA,CT,False
+196244060,Isaac Merriam,S,MA,1780,1780,1832,2,"concord, Middlesex MA[born 1762] > northumberland, Coos NH[now_resides 1832]",12.0,4.0,233,NH,NY,False
+144166293,James Maynard,S,CT,1779,1779,1832,2,New London CT[born 1752] > Cheshire NH[now_resides 1832],11.0,0.0,321,,,
+144249785,Daniel Spalding,S,MD,1782,1782,1832,2,Accomack VA[born] > Baltimore MD[now_resides],10.0,10.0,320,MD,OH,False
+196284896,John Morrow,S,PA,1778,1778,1852,2,Chester PA[born 1760] > Harrison KY[now_resides 1852],8.0,0.0,290,,,
+111463578,Frederick Vaughan,S,CT,1780,1782,1845,2,"lebanon, Windham CT[born 1766] > Tioga NY[now_resides 1833]",8.0,8.0,170,,,
+111780524,John Wordin,S,CT,1776,1776,1832,2,"Fairfield CT[born 1741] > wilkesbarre, Luzerne PA[now_resides 1832]",7.0,7.0,204,PA,NY,False
+196361643,Joshua Pattrick,S,CT,1776,1777,1839,2,"Windham CT[born 1762] > eaton, Luzerne PA[now_resides 1833]",7.0,7.0,221,,,
+196377380,Robert Pennell,S,NY,,,1838,2,"cohasset, Norfolk MA[born 1761] > Washington NY[removed_to 1778]",5.0,1.0,137,VT,NY,True
+111742499,Samuel Wilson,W,MA,,,1848,2,"new braintree, Worcester MA[born] > Washington NY[now_resides]",5.0,1.0,134,NY,VT,False
+196478901,Tiddeman Remington,S,RI,,,1838,2,"jamestown, Newport RI[born 1760] > mendon, Worcester MA[now_resides]",5.0,5.0,121,RI,MA,True
+144232166,Philemon Saunders,S,VA,,,1853,2,Fluvanna VA[born] > Franklin VA[now_resides 1832],4.0,0.0,234,VA,KY,False
+196365393,Josiah Pearson,W,MA,,,1848,2,"shrewsbury, Worcester MA[born 1756] > rutland, Rutland VT[now_resides 1845]",4.0,4.0,252,NY,VT,True
+196442989,Noah Priest,S,VT,1781,1782,1836,2,Hartford CT[born 1766] > Rutland VT[now_resides 1832],4.0,4.0,229,,,
+54799129,Uriah Harrington,W,MA,1780,1780,1854,2,"rutland, Worcester MA[born 1760] > rutland, Rutland VT[now_resides 1832]",4.0,4.0,126,,,
+54711072,William Graves,S,VT,1779,1779,1832,2,"sunderland, Franklin MA[born 1760] > Rutland VT[now_resides 1832]",4.0,4.0,211,,,
+196155846,Jacob Lawrence,S,PA,1781,1781,1846,2,Frederick VA[born] > Fayette PA[now_resides],2.0,2.0,320,PA,OH,False
+54593181,Jacob Forrey,S,PA,1776,1776,1837,2,York PA[born 1755] > Fayette PA[now_resides],2.0,2.0,163,PA,IN,False
+196461038,Naphtali Raymond,S,CT,,,1833,2,"norwalk, Fairfield CT[born] > brooklyn, Kings NY[now_resides 1832]",2.0,0.0,204,,,
+54068549,David Brown,S,RI,1775,1778,1833,2,"newport, Newport RI[born 1757] > providence, Providence RI[now_resides 1820]",1.0,0.0,115,,,
+196148425,Leavitt Lane,S,MA,1778,1778,1835,2,"hingham, Plymouth MA[born 1761] > hudson, Columbia NY[removed_to]",1.0,1.0,148,,,

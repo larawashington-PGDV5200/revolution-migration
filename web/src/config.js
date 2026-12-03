@@ -81,3 +81,36 @@ export const STATE_NAMES = {
   NH: 'New Hampshire', NJ: 'New Jersey', NY: 'New York', OH: 'Ohio', PA: 'Pennsylvania', RI: 'Rhode Island',
   SC: 'South Carolina', TN: 'Tennessee', TX: 'Texas', VA: 'Virginia', VT: 'Vermont', WI: 'Wisconsin',
 };
+
+// T-027: context layers (Native land, settlement), under journeys and ads; off by default.
+// Cessions: time as colour, light = 1784 → dark = 1840, a plum ramp apart from the rust lines and the
+// teal ads. Fill is translucent so the paper and the lines above still read.
+export const CESSION = {
+  years: [1784, 1840],
+  ramp: ['#efe6ec', '#d6bccf', '#b58cac', '#8a5e84', '#5a3352'],
+  alpha: 150,
+  edge: [252, 249, 242, 140], // thin paper line between polygons
+  ticks: [1784, 1800, 1820, 1840],
+};
+export const RESERVE = { fill: [58, 31, 54], radius: 3.5 };
+// Largest towns (B-050b): Gibson (1998) 1840 top 100 (≥ 4,226) + an earlier census for 11 places (10 carried from 1830,
+// Raleigh 1820). Solid fill,
+// so they read apart from the stop dots and endpoint circles. Radius px = min + per × √pop of the last census listed
+// (New York 1840, 312,710 → ~16 px).
+export const URBAN = { min: 2, per: 0.025, ink: [74, 64, 56] };
+export const CONTEXT_TOGGLES = [
+  { id: 'cessions', label: 'Native land ceded' },
+  { id: 'reserves', label: 'Reserves' },
+  { id: 'urban', label: 'Largest towns' },
+  { id: 'countyPop', label: 'County population' }, // T-028
+];
+
+// T-028: 1840 counties shaded by people per square mile (Forstall 1996; AHCB borders on census day, 1840-06-01).
+// Classed, light sand → ochre, opaque and drawn under every other layer, so it reads as ground and stays lighter
+// than the plum cessions, teal ads and rust journeys. Breaks come from the file (meta.breaks: the census's own
+// 19th-century classes, < 2, 2–6, 6–18, 18–45, 45–90, 90+); one colour per class.
+export const COUNTY_POP = {
+  ramp: ['#efe3c0', '#e8d39f', '#dfbf7c', '#d3a85b', '#c38f3f', '#ad7629'],
+  none: [252, 249, 242, 255], // no census match: blank paper
+  edge: [252, 249, 242, 150],
+};

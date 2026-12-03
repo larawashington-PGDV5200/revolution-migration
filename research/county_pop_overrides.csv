@@ -1,0 +1,9 @@
+state,forstall_name,years,place_id,note
+District Of Columbia,DIST. OF COLUMBIA,1810 1820 1830 1840,dcs_washington,"Forstall's DC total (Washington city + Georgetown + remainder; excludes Alexandria County, Forstall DC note 1) = AHCB Washington County, DC (1801-1871)"
+Virginia,Arlington,1800,dcs_fairfax,"1800 Alexandria part of DC; AHCB names it Fairfax - DC part (1798-1801); later years match vas_arlington by ID"
+Michigan,Mackinac,1810,mit_michilimackinacdistrict,"1810 census reported Wayne County by four civil districts (Forstall MI note 6)"
+Michigan,Wayne,1810,mit_detroitdistrict,"as above: Detroit district"
+Michigan,Monroe,1810,mit_eriedistrict,"as above: Erie district (River Raisin)"
+Michigan,Macomb,1810,mit_hurondistrict,"as above: Huron district"
+Indiana,Delaware,1820,ins_adamsnp,"AHCB names this area Delaware New Purchase in 1820 (later Adams New Purchase)"
+Indiana,Wabash (old),1820,ins_wabashnp,"AHCB Wabash New Purchase"

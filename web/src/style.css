@@ -22,6 +22,17 @@ a { color: #8a3b17; }
 .chips button i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
 #key { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #6d5d4d; }
 #key i.ring { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 1.25px solid; margin-right: 6px; vertical-align: -1px; }
+/* T-027 context toggles and key */
+.chips button:disabled { opacity: 0.45; cursor: default; }
+#context-key { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #6d5d4d; }
+#context-key[hidden] { display: none; }
+#context-key i.ring { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 1.25px solid; margin-right: 6px; vertical-align: -1px; }
+#context-key .ramp { display: flex; flex-direction: column; gap: 2px; }
+#context-key .ramp i.bar { display: block; height: 8px; width: 100%; border: 1px solid #e6dccb; box-sizing: border-box; }
+#context-key .ticks { position: relative; height: 12px; }
+#context-key .ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+#context-key .ticks span:first-child { transform: none; }
+#context-key .ticks span:last-child { transform: translateX(-100%); }
 button.link { align-self: flex-start; border: 0; background: none; padding: 0; color: #8a3b17; cursor: pointer; font-size: 11px; text-decoration: underline; }
 
 #content { flex: 1; overflow-y: auto; min-height: 0; }
@@ -77,3 +88,8 @@ blockquote.pending { color: #b0a090; }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 48vh; border-width: 1px 0 0; padding: 10px 12px; gap: 6px; }
   #panel .sub { display: none; }
 }
+/* T-028 county population key: classed swatches */
+#context-key .classes { display: flex; flex-direction: column; gap: 3px; }
+#context-key .classes .row { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+#context-key .classes .cls { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#context-key .classes .cls i { display: inline-block; width: 12px; height: 9px; margin-right: 4px; vertical-align: -1px; border: 1px solid #e6dccb; box-sizing: border-box; }

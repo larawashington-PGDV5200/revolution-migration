@@ -628,6 +628,92 @@ Report back: counts vs expected; file sizes; anything that doesn't match.
 **Status:** Lara's request 2026-12-02, sent to the running coder · output reviewed by Lara: ☐
 > Basemap = flat US land fill with state borders only. No rivers, lakes or Canada; drop water.topojson to the archive.
 
+### B-046 A05 v2 fixes: NY County sink, stop order, years · coder · 2026-12-02 · T-025-a05-fixes.md
+**Status:** approved by Lara 2026-12-02, sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Fix three A05 v2 extraction errors, then rerun A05 → A08 → V01 so the web data picks them up.
+Context: rx-pipeline/notebooks/A05_residences.ipynb (v2, written by Claude); T-024 Result, open questions 1–3; docs/DATA.md.
+Do: fixes 1–3 below, each with a before/after count printed in A05; rerun A05, A08, V01 with nbconvert.
+Don't: change triggers or the journey rule beyond what is listed; add sources; edit data/raw; commit or push; take screenshots.
+Output: edited A05 (5.4, 5.5, 5.7 + Notes); rerun A08 and V01; refreshed web/data; Result section in this file.
+Report back: before/after counts per fix, journey counts by n_stops vs T-024, featured veterans still valid, anything odd.
+```
+
+### B-047 Opening-veteran shortlist · data-analyst · 2026-12-02 · T-026-story-v3-master.md (A)
+**Status:** under master brief T-026 (approved by Lara 2026-12-02, per-brief approval waived, D-032); held until T-025 Result landed, sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Propose 3–5 opening veterans with quotes and image crops, for Lara to choose one.
+Context: criteria above; data/processed/{residences,households,reasons}.parquet; data/interim/ads.parquet; web/data/veterans/*.json; docs/DATA.md.
+Do: 1) after T-025 lands, rerun the filter (count before/after); 2) rank by number of stops, quote quality (reason statement length, not formulaic), ad count at the later stop, out-of-state ad bonus, scan legibility unknown; 3) for the top 10, read the declaration pages (transcription/OCR) and pull: birthplace line, service line, reason quote, any striking line; 4) for the top 5, fetch page images (pension `pageImageURL`) and find the quote's block via RevX_OCR_results block_level bbox (collection = pension; page numbers zero-indexed in bbox data, see DATA.md) and crop; 5) for each, pick 1–3 ads naming his later county, crop via the ad's `iiif_service` + `block_bbox`, and quote the selling language.
+Don't: download raw datasets (query remotely, save only crops and a small table); edit notebooks; commit.
+Output: docs/storyboard/shortlist/ (crops as PNG/JPG, NAID-named) + docs/storyboard/SHORTLIST.md (one section per veteran: stops, service years, quotes with page numbers, ad crops + quoted language, why he's interesting, caveats).
+Report back: the 58 → n count after T-025, top 5 with one-line pitches, crop success rate, anything that blocks.
+```
+
+### B-048 County population source · researcher · 2026-12-02 · T-026-story-v3-master.md (B)
+**Status:** under master brief T-026 (approved by Lara 2026-12-02, per-brief approval waived, D-032), sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Confirm a public, redistributable county population source for 1790/1800–1840.
+Context: Forstall, Richard L. 1996. Population of States and Counties of the United States: 1790–1990 (US Census Bureau). NHGIS is out (no redistribution). Counties must join to Newberry AHCB counties (data/processed/places.parquet).
+Do: find the machine-readable version (Census Bureau site or a reliable mirror); check licence (public domain?), coverage per census year, county naming vs historical counties, and how parent/child counties are handled; compare with one alternative (e.g., ICPSR 2896 terms).
+Don't: download into data/raw; adopt any source without Lara's OK.
+Output: research/R12-county-population.md (source, licence, coverage table, join plan, risks; Chicago author-date).
+Report back: recommendation + the join risk in one line.
+```
+
+### B-049 Story v3 wording and facts · historian · 2026-12-02 · T-026-story-v3-master.md (C)
+**Status:** under master brief T-026 (approved by Lara 2026-12-02, per-brief approval waived, D-032), sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Check the claims beats 6–7 and the opening veteran will make.
+Context: docs/STORY.md (to be rewritten), research/R1, R4, R7, R10, R11; PLAN.md "Open for Lara's Native pass" items 5–6 (USFS dates one day early; area 492 attribute).
+Do: 1) draft 2–3 sentences for beat 6 (cessions shaded by year; nation names as treaties name them; co-location not cause; what's missing); 2) settle the open Native checks above; 3) one sentence on who wrote pension declarations (clerk vs applicant; signatures and marks); 4) one sentence on urban places vs rural frontier settlement for beat 7.
+Don't: write code or data files.
+Output: research/R13-story-v3-wording.md, Chicago author-date.
+Report back: the beat 6 text and any claim that can't be supported.
+```
+
+### B-050 Context layers back · coder · 2026-12-02 · T-027-context-layers.md
+**Status:** under master brief T-026 (approved by Lara 2026-12-02, per-brief approval waived, D-032), sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Restore Native cessions (shaded by year) and urban places as web data and toggleable layers in the flat map.
+Context: archive/v2-exploded/data/{native_land.topojson,reservations.json,settlements.json}; rx-pipeline/notebooks/C01_native.ipynb, S01_settlements.ipynb; current web/ (T-024 Result in tasks/T-024-journeys-map.md). Decisions in tasks/T-026-story-v3-master.md.
+Do: 1) export from C01/S01 outputs (or copy from the archive if unchanged) only what the layers need: cession polygons with cession year + nation as named, reserves as points, Gibson urban places (≥ 2,500) with census-year populations; drop post offices, pre-1784 zone and removal routes unless trivially kept; 2) add layers: cessions coloured by year on a sequential scale (legend 1784 → 1840), reserves as points, urban places as labelled points sized by 1840 population; 3) toggles in the panel; tooltips (nation, year; place, pop); 4) keep county-population layer as a stub for when B lands.
+Don't: build story mode/Scrollama; change journeys/ads behaviour; add sources; commit.
+Output: web/data files + web/src/layers/{native.js,settlements.js} + panel toggles; Result section in tasks/T-027.
+Report back: counts per file, sizes, build passes, anything dropped.
+```
+Orchestrator notes in T-027: archive path is archive/v2-exploded/data/; don't touch V01 (T-025 reruns it).
+
+### B-050a Context layers: towns label + opacity · coder (same run as B-050) · 2026-12-02 · T-027-context-layers.md
+**Status:** Lara's decisions 2026-12-02, sent to the coder · output reviewed by Lara: ☐
+> Rename the towns toggle/key to "Towns 4,000+" (1840 list = Gibson top 100 ≥ 4,226 + 10 carried from 1830); make town circles fully opaque so they differ from journey stops/endpoints; Royce 504, 417, 418, 430 stay out (Lara's call). No V01 edits, no commit, build must pass.
+
+### B-050b Towns relabel · coder (sent with the B-051 run) · 2026-12-02 · T-027-context-layers.md
+**Status:** Lara's decision 2026-12-02 · output reviewed by Lara: ☐
+> Rename the towns toggle/key to "Largest towns"; keep the 11 earlier-census places with their "Not in the 1840 list" tooltip note; update About the data wording.
+
+### B-051 County population layer (Forstall → 1840 density) · coder · 2026-12-02 · T-028-county-population.md
+**Status:** under master brief T-026; Lara adopted Forstall and chose "1840 density" 2026-12-02, sent 2026-12-02 · output reviewed by Lara: ☐
+```text
+Goal: Add a county population layer to the flat map: 1840 counties shaded by people per square mile, with each county's 1790–1840 census series in the tooltip.
+Context: research/R12-county-population.md (source, join plan, risks); data/raw/gis/newberry-ahcb-counties/; data/processed/places.parquet; T-027 Result (context layers, countyPopLayers stub in web/src/layers/settlements.js).
+Do: 1) fetch Forstall Part III (.txt, Wayback 2013 capture per R12) into data/raw/census_forstall/ + a MANIFEST row; 2) new notebook rx-pipeline/notebooks/S02_county_pop.ipynb: parse 1790–1840 columns ("---" = null, never 0), join to AHCB counties on (state, normalised name) existing on census day, hand override table research/county_pop_overrides.csv, print match report per state; 3) 1840 county polygons from AHCB (as of 1840-06-01), area in an equal-area projection, density = pop 1840 / sq mi; flag counties whose borders changed 1790–1840 (split or gained/lost area); 4) export web/data/counties_1840.topojson (simplified, < 1.5 MB) with id, name, state, density, pop by year, changed flag; 5) fill the countyPopLayers stub: choropleth on a light sand → ochre sequential scale (classed, ~5 bins, legend in /sq mi), under every other layer; enable the "County population" toggle; tooltip = county, state, density, series 1790–1840, "borders changed" note where flagged; unmatched counties drawn hatched or blank with "no census match" in the tooltip.
+Don't: re-allocate population across splits; edit V01 or its outputs; change journeys, ads, cessions or towns; add sources beyond Forstall; commit or push; screenshots.
+Output: data/raw/census_forstall/ + MANIFEST row; S02_county_pop.ipynb; data/interim/county_pop.parquet (place_id, year, pop); research/county_pop_overrides.csv; web/data/counties_1840.topojson; layer + toggle; Result section here.
+Report back: match rate before/after overrides (overall + worst 5 states), 1840 counties drawn vs matched, file size, density bin breaks, build passes, run command + what to click.
+```
+
+### B-046a A05: pre-trigger removal years + update counts · coder (resumed B-046) · 2026-12-03 · T-025-a05-fixes.md
+**Status:** approved by Lara 2026-12-03, sent 2026-12-03 · output reviewed by Lara: ☐
+```text
+Goal: Recover removal years written just before the trigger, then update every number that cites T-024 counts.
+Context: T-025 Result (Odd 1); Lara 2026-12-03: yes to pre-trigger years for removals, keep the "until" guard, update V01 text + STORY.md.
+Do: 1) A05 5.5: for removed_to only, if no plausible year after the trigger, take "in [the year / the fall of …] YEAR when/where/and (he/I) removed…" within ~60 chars before the trigger, same plausibility rules; keep the "until" guard. Print before/after dated removals. 2) Rerun A05 → A08 → V01 (revx kernel); widen V01's count assertion only if needed. 3) Update V01 markdown counts and docs/STORY.md numbers (journeys, n_stops split, dated removals, ≤1810, rejection, awards, has_born) from story_stats.json / V01 output. 4) npm run build.
+Don't: change other triggers or fixes; touch web/src or web/index.html (parallel work); commit; take screenshots.
+Output: A05, V01, docs/STORY.md, refreshed web/data; append to T-025 Result.
+Report back: dated removals before/after (vs 5,890 / 1,950), ≤1810, featured veterans' years, every STORY.md number changed (old → new).
+```
+
 ## Sample prompts
 
 ### P-001 Set up the sandbox · 2026-10-29 · D-004

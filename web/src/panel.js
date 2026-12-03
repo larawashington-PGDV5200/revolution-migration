@@ -1,8 +1,13 @@
 // T-024: the side panel. Filters and key on top; below, one of three views:
 // empty (intro + featured veterans) → county list (who stopped there) → veteran card.
-import { STOP_CLASSES, FEATURED, INTRO, CAVEATS, KIND_LABELS, CLAIMS, COLORS, STATE_NAMES } from './config.js';
-import { loadVeteran, placeLabel, stateOf } from './data.js';
+import {
+  STOP_CLASSES, FEATURED, INTRO, CAVEATS, KIND_LABELS, CLAIMS, COLORS, STATE_NAMES,
+  CESSION, RESERVE, URBAN, CONTEXT_TOGGLES, COUNTY_POP,
+} from './config.js';
+import { loadVeteran, loadCountyPop, placeLabel, stateOf } from './data.js';
 import { shownJourneys } from './layers/journeys.js';
+import { cessionColor } from './layers/native.js';
+import { urbanRadius } from './layers/settlements.js';
 
 const THEME_LABELS = { family: 'family', age_health: 'age and health', poverty: 'poverty', land_work: 'land and work' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -46,6 +51,55 @@ export function initPanel(state, data, render) {
     update();
     render();
   });
+
+  // T-027 context toggles: each chip switches one layer on or off (all off at first).
+  const contextChips = document.getElementById('context-chips');
+  contextChips.innerHTML = CONTEXT_TOGGLES.map(({ id, label, soon }) =>
+    `<button type="button" data-v="${id}" aria-pressed="false"${soon ? ' disabled title="Coming: county census source under review"' : ''}>${label}</button>`).join('');
+  contextChips.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    state[b.dataset.v] = !state[b.dataset.v];
+    update();
+    render();
+  });
+
+  // Context key: shown only for the layers that are on.
+  const contextKey = document.getElementById('context-key');
+  const [y0, y1] = CESSION.years;
+  const stops = CESSION.ramp.map((_, i) => {
+    const y = y0 + ((y1 - y0) * i) / (CESSION.ramp.length - 1);
+    return `${css(cessionColor(y), CESSION.alpha / 255)} ${(100 * i) / (CESSION.ramp.length - 1)}%`;
+  }).join(', ');
+  const ticks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - y0)) / (y1 - y0)}%">${y}</span>`).join('');
+  const keyParts = {
+    cessions: `<div class="k ramp"><span>Native land ceded to the United States, by year</span>
+      <i class="bar" style="background:linear-gradient(to right, ${stops})"></i><span class="ticks">${ticks}</span></div>`,
+    reserves: `<span class="k"><i class="ring" style="background:${css(RESERVE.fill)};border-color:#fcf9f2"></i>Native reserve (dates in the tooltip)</span>`,
+    urban: `<span class="k"><i class="ring" style="width:${2 * urbanRadius(10000)}px;height:${2 * urbanRadius(10000)}px;background:${css(URBAN.ink)};border-color:#fcf9f2"></i>largest towns (size = people at the last census listed; 10,000 shown)</span>`,
+  };
+  // T-028: county population key, one swatch per class; the breaks come with the data file.
+  let popBreaks = null;
+  const popKey = () => {
+    if (!popBreaks) return '<span class="k">County population: loading…</span>';
+    const b = popBreaks;
+    const labels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
+    const sw = (hex, label) => `<span class="cls"><i style="background:${hex}"></i>${label}</span>`;
+    return `<div class="k classes"><span>People per square mile, 1840 (county population ÷ land area)</span>
+      <span class="row">${COUNTY_POP.ramp.map((hex, i) => sw(hex, labels[i])).join('')}
+      ${sw(css(COUNTY_POP.none.slice(0, 3)), 'no census match')}</span></div>`;
+  };
+  const updateContextKey = () => {
+    if (state.countyPop && !popBreaks) {
+      loadCountyPop().then((c) => {
+        popBreaks = c.breaks;
+        updateContextKey();
+      }).catch(() => {});
+    }
+    const on = [...Object.keys(keyParts), 'countyPop'].filter((k) => state[k]);
+    contextKey.hidden = !on.length;
+    contextKey.innerHTML = on.map((k) => (k === 'countyPop' ? popKey() : keyParts[k])).join('');
+  };
 
   document.getElementById('key').innerHTML = `
     <span class="k"><i class="ring end" style="border-color:${css(COLORS.end, 0.75)};background:${css(COLORS.end, 0.18)}"></i>journeys end here (size = veterans)</span>
@@ -175,6 +229,8 @@ export function initPanel(state, data, render) {
   function update() {
     press(stopChips, state.stops == null ? '' : String(state.stops));
     press(adChips, state.ads);
+    for (const b of contextChips.children) b.setAttribute('aria-pressed', String(Boolean(state[b.dataset.v])));
+    updateContextKey();
     if (state.locked) cardView();
     else if (state.county != null) countyView();
     else emptyView();

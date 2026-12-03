@@ -2,10 +2,12 @@
 // click a line or a name = lock + veteran card; Esc steps back.
 import { Deck, WebMercatorViewport } from '@deck.gl/core';
 import { BOUNDS, VIEW, FIT_PAD } from './config.js';
-import { loadAll, placeLabel } from './data.js';
+import { loadAll, loadContext, loadCountyPop, placeLabel } from './data.js';
 import { baseLayers } from './layers/base.js';
 import { adsLayers, adsTooltip } from './layers/ads.js';
 import { journeyLayers, endpoints } from './layers/journeys.js';
+import { nativeLayers, nativeTooltip } from './layers/native.js';
+import { urbanLayers, urbanTooltip, countyPopLayers, countyPopTooltip } from './layers/settlements.js';
 import { initPanel, route } from './panel.js';
 
 const state = {
@@ -19,7 +21,16 @@ const state = {
   county: null, // selected county (index into data.counties)
   hover: null, // NAID under the pointer (map line or a name in the panel)
   locked: null, // NAID whose card is open
+
+  // T-027 context layers, off by default; data loaded on the first toggle.
+  cessions: false,
+  reserves: false,
+  urban: false,
+  countyPop: false, // T-028: 1840 county density, its own file (loaded on first toggle)
 };
+let ctx = null;
+let countyPop = null;
+const wantsContext = () => state.cessions || state.reserves || state.urban;
 
 const hint = document.getElementById('hint');
 hint.textContent = 'Loading data…';
@@ -30,7 +41,9 @@ hint.hidden = true;
 const base = baseLayers(data); // never changes
 function buildLayers() {
   const { under, over } = journeyLayers(data, state);
-  return [...base, ...under, ...adsLayers(data, state), ...over];
+  // Context layers sit under journeys and ads; county population (T-028) under every other layer.
+  const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state), ...urbanLayers(ctx, state)];
+  return [...base, ...context, ...under, ...adsLayers(data, state), ...over];
 }
 
 const n = (x) => x.toLocaleString();
@@ -52,6 +65,9 @@ function getTooltip({ object, layer }) {
   let html = null;
   if (layer.id === 'ends') html = `${countyLine(object.county)}<br><em>Click for the list</em>`;
   else if (layer.id.startsWith('ads-')) html = adsTooltip(object);
+  else if (layer.id === 'cessions' || layer.id === 'reserves') html = nativeTooltip(layer.id, object);
+  else if (layer.id === 'urban') html = urbanTooltip(object);
+  else if (layer.id === 'county-pop') html = countyPopTooltip(object);
   else if (layer.id === 'journeys') html = `<strong>${object.name}</strong><br>${route(data, object)} · ${object.n} stops<br><em>Click for his card</em>`;
   else if (layer.id === 'stops') {
     html = `<strong>${object.j.name}</strong>: ${placeLabel(data, object)}<br><em>Click for everyone who stopped in ${data.counties[object.county].label}</em>`;
@@ -61,6 +77,24 @@ function getTooltip({ object, layer }) {
 
 let panel;
 function render() {
+  if (wantsContext() && !ctx) {
+    loadContext().then((c) => {
+      ctx = c;
+      render();
+    }).catch(() => {
+      hint.textContent = 'Could not load the context layers.';
+      hint.hidden = false;
+    });
+  }
+  if (state.countyPop && !countyPop) {
+    loadCountyPop().then((c) => {
+      countyPop = c;
+      render();
+    }).catch(() => {
+      hint.textContent = 'Could not load the county population layer.';
+      hint.hidden = false;
+    });
+  }
   deck.setProps({ layers: buildLayers() });
 }
 

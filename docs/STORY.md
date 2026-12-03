@@ -1,42 +1,39 @@
-# Story outline (draft, 2026-12-02)
+# Story outline v3 (draft, 2026-12-02)
 
-Scroll-driven narrative before the explore map (T-024). Counts are from A05 v2 / A08 (2026-12-02).
-**Verify** = needs the historian before it goes on the page.
+Scroll-driven story before the explore map. Replaces the v2 outline (pension-file beats; see git history).
+Decisions: `tasks/T-026-story-v3-master.md`. Wording checks: `research/R13-story-v3-wording.md`.
+Counts from A05 v2 after T-025 and B-046a (2026-12-03). **Verify** = check before it goes on the page.
+
+The opening follows one veteran, still to be picked from `docs/storyboard/SHORTLIST.md`. The draft text below uses
+the top-ranked candidate, **Simeon Porter** (NAID 196421356), as the working example; swap in the chosen veteran.
 
 ## Beats
 
 | # | Text (draft) | Map | Data |
 |---|---|---|---|
-| 0 | **Where did the soldiers of the Revolution go?** | empty map, 1840 state outlines | — |
-| 1 | Roughly 175,000–250,000 Americans served as Continental soldiers or militia between 1775 and 1783. No one knows exactly: men re-enlisted and were counted twice. **Verify.** | text / large number | estimates (American Battlefield Trust; others) |
-| 2 | About 80,000 pension and bounty-land files survive at the National Archives. This collection holds 78,745: 36,105 veterans' claims, 25,599 widows', 11,145 rejected, 3,227 bounty land only. | text; optional unit bar by type | `files` |
-| 3 | Most applications recorded where the applicant lived. | dots at each applied-from place (town or county) | 62,576 claims with a place; **42,263** drawable at town/county. Widow files = widow's home |
-| 4 | Some also recorded where he was born. | dots with no birthplace fade; lines grow from the application point back to the birthplace | 16,147 with a birthplace; **6,526** located at both ends |
-| 5 | Some recorded every move in between. Counter 2 → 3 → 4 → 5+ places. | lines redraw stop by stop; fewer each step | 5,605 → 1,644 → 443 → 153 veterans |
-| 5a | **Land ads interlude.** While they moved, newspapers advertised land, mostly local, but also in Kentucky, New York and Maine. | out-of-state ad rings (1783–1810) over the lines; in-state ads as a fainter layer | ~5,300 in-state, ~1,660 out-of-state ads; peak 1790s–1800s; of 5,890 dated removals, 4,199 dated ≤ 1810 (rough) |
-| 6 | Why did they move? Quotes, one theme at a time: family · age and health · poverty · land and work. | journeys of veterans giving that reason light up | 1,638 files with a reason statement (family 1,537); only **279** have a located journey |
-| 7 | **The more they moved, the harder it was to prove.** Among veterans who described their lives, 1 in 8 who stayed in one place was rejected; 1 in 4 who recorded five or more places. | journeys coloured successful vs rejected | rejection 13% (1 place) → 19 → 22 → 23 → 25% (5+) |
-| 8 | What a pension was worth. Typical awards + what bounty land was. | examples (cards), no map layer | 1,730 S files state a yearly rate: median $80; most common $96 ($8 a month); middle half $36–105. 3,068 files give bounty acres |
-| 9 | Explore: featured veterans + view all. | T-024 map | — |
-
-### Beat 8 content
-- **Tag:** S and W = *successful*, R = *rejected*, BLWT = bounty land only (untagged).
-- **Average award:** median about $80 a year in veterans' own successful files; $96 ($8 a month) is the most common rate. Show 3–4 real examples with the quote and page (a private, a sergeant, an officer, a widow). **Verify** which Act set which rate (1818 Act $8/month for privates; 1832 Act up to full pay by length of service).
-- **Bounty land:** warrants for acres, not money: 100 acres for a private, more for officers (200–450 in this data), 160 acres under the 1855 Act. Federal warrants were located in reserved military districts (e.g., the US Military District in Ohio); some states had their own bounty lands. Many warrants were sold or assigned rather than settled. Files almost never say where the land was (about 300 mention a state or district). **Verify** all of this.
+| 1 | **Birth.** "Born in the town of Bethlehem formerly called Woodbury in the County of Litchfield and State of Connecticut…" *from his declaration, p. 4* | zoom to his birth county; county outline only | `residences` born stop; crop `shortlist/196421356_p4_birth_moves.jpg` |
+| 2 | **Service.** "In the fall of the year of 1774 … at the first alarm at Boston … I Equip'd and turn'd out with the Militia." Service years ~1775–1779 (**verify** p. 5–6). | line to his enlistment place if stated, else his served state; service years as a label | `service`, `households`; crop `_p4_service.jpg` |
+| 3 | **The move.** Stockbridge, Massachusetts, 1778; Addison County, Vermont, 1794; near Buffalo, 1826; then back to Vermont "on account of his age and infirmity" (p. 24). | line grows stop by stop; years only where he states them | **hand-checked stop list** (A05 lacks his return to VT); crop `_p24_reason.jpg` |
+| 4 | **Land for sale.** A Hartford paper, 1783, sells a farm "in the town of Pittsfield, Berkshire County … an unfailing stream of water". Ads sold places, not to him. | the ad crop pinned to the county; marketing words highlighted | `ads.parquet` (`iiif_service` + `block_bbox`); crop `sn84023855_1783-10-14…_ad.jpg` |
+| 5 | **Zoom out.** He was one of **8,505** veterans whose declarations let us draw a journey at county level: 6,027 with 2 places, 1,823 with 3, 489 with 4, 166 with 5 or more. | every journey with 2+ stops (Periscopic-style), drawn at once | `journeys_county.json`, `story_stats.json` |
+| 6 | **Land ceded.** Each shaded area is land that a treaty ceded to the United States, coloured by the year of the treaty, from 1784 to 1840. Nations are named as the treaties name them, and the lines are the ones US commissioners drew (Royce 1899); the dots are reserves that Native communities kept inside ceded land, some only for a few years. Cessions and veterans' moves are shown together, not as cause and effect, and the map leaves out land taken before 1784 or by the states, as well as where people actually lived. | cessions shaded by year (plum ramp, no slider); reserves as points; journeys faint on top | `cessions.topojson` (260), `reserves.json` (59) |
+| 7 | **Settlement.** The circles are the largest towns: about one American in twenty lived in an urban place in 1790, about one in ten in 1840 (Gibson 1998; **verify** %). The frontier filled up as farms and rural counties, which the county shading shows and the circles do not. | 1840 county density (people / sq mi, census classes); largest towns as solid circles | `counties_1840.topojson` (Forstall 1996), `urban_places.json` (111) |
+| 8 | **Explore.** | flat map; toggles: journeys, ads, Native land ceded, reserves, largest towns, county population | T-024 + T-027 + T-028 |
 
 ## Watchouts
-1. **Not the population.** Pension applicants were veterans (or widows) alive and willing to apply in 1818–1850s. Never say "Americans moved"; say "veterans in these files".
-2. **"Most", not "every".** 14% of claims have no place; 20k more are state-only and can't be drawn as dots.
-3. **Widow files** give the widow's home, sometimes after the veteran died. Label or separate.
-4. **Order, not dates.** Most moves have no year; stop order is the order told in the declaration.
-5. **Extraction error.** Regex on declarations: ~90–95% right for born/enlisted, ~85% for moves (spot check; A07 re-label pending). Army marches sometimes read as moves.
-6. **Reasons explain late moves**, mostly to live near children; they come from pension transfers, not first moves. Only 279 located journeys carry one.
-7. **Rejection comparison:** compare within files with a readable declaration (13% → 25%). The overall S+R rate is 24% because files with no readable declaration are 39% rejected. The "harder to prove" explanation is a hypothesis: **verify**.
-8. **"Successful"** = the file sits under an allowed claim; some files also hold earlier rejected attempts.
-9. **Ads:** surviving papers skew to VA, PA, DC; most ads are local land. Ads and moves line up in place and roughly in time; that is co-location, not cause. Dated-move years are rough (the year nearest "removed").
-10. **Award amounts** come from a regex over all pages (v0, unchecked): officers, arrears and monthly rates can inflate the max per file. Use as examples, checked by reading the page.
-11. **Soldier totals** are estimates with a wide range; cite and give the range.
+1. **One veteran is not typical.** Say so when zooming out (beat 5): most journeys have 2 places; his has 4–5.
+2. **"From his declaration", never "in his hand".** A clerk or attorney usually wrote it from what he said; he signed or made his mark (R13 §3). Avoid formulaic clerk phrases as quotes. W files: the declaration may be the widow's.
+3. **Not the population.** Pension applicants were veterans alive and willing to apply, mostly 1818–1850s. Say "veterans in these files".
+4. **Co-location, not cause.** Cessions, ads and moves share the map; no wording that one caused another.
+5. **Urban vs rural.** The town circles are not "all places ≥ 2,500": 1840 = Gibson's top 100 (≥ 4,226) + 11 places from an earlier census. Don't claim veterans moved mostly to rural places (not measured).
+6. **County density** uses 1840 borders; 640 counties changed borders 1790–1840, so a county's series can drop at a split. 3.5% of 1840 counties have no census match (mostly unenumerated, e.g. northern Michigan).
+7. **Order, not dates.** Stop order is the order told in the declaration; 3,947 moves carry a year (2,881 of them by 1810).
+8. **Extraction error.** Stops come from regex (A05 v2). The opening veteran's stops are hand-checked; the 8,505 are not (A07 re-label pending). Reasons usually describe the *last* move, which A05 often holds only at state level (SHORTLIST Finding 1).
+9. **Ads** date 1777–1799 for the shortlist; they name the place, not the veteran. Surviving papers skew to VA, PA, DC. Some "ad" rows are notices or news: read every ad shown.
+10. **Cession dates** in tooltips are one day early until C01 is fixed (R13 §2a); years are right.
 
-## Sources to cite (to confirm)
-- American Battlefield Trust, "Militia, Minutemen, and Continentals."
-- National Archives, M804 description (about 80,000 files).
+## Cut from v2
+Outcome beat (rejected vs successful, awards), pension-file counts beats, reasons-by-theme beat, exploded view (parked, `v2-exploded` tag).
+
+## Sources to cite
+Royce (1899) via USDA Forest Service (2022); Gibson (1998); Forstall (1996); Newberry AHCB; American Revolution Institute (n.d.). Full entries in R12 and R13.
