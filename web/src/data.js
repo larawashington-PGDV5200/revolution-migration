@@ -101,6 +101,30 @@ export async function loadVeteran(id) {
   return (await parts.get(d))[id];
 }
 
+// T-033 declaration scans (written by rx-pipeline/scripts/W01_scans.py): page images hotlinked from NARA, split by the
+// last digit of the NAID like the card data. { decl, top, pages: { "4": "medialive/…jpg" } }; null when the part or
+// the entry is missing, so the card shows its text as before.
+export const SCAN_PREFIX = 'https://catalog.archives.gov/';
+export const scanURL = (path) => SCAN_PREFIX + path;
+const scanParts = new Map();
+export function loadScans(id) {
+  const d = id.slice(-1);
+  if (!scanParts.has(d)) scanParts.set(d, getJSON(`scans/${d}.json`).catch(() => null));
+  return scanParts.get(d).then((part) => part?.[id] ?? null);
+}
+
+// T-033 land-ad gallery (written by rx-pipeline/scripts/W02_ad_gallery.py): place_id → up to 6 ads with a LoC IIIF crop.
+// null when the file is missing. Image width = at most the crop's own width (no upscaling).
+let gallery = null;
+export function loadAdGallery() {
+  gallery ??= getJSON('ad_gallery.json').catch(() => null);
+  return gallery;
+}
+export function adImageURL(ad, width) {
+  const w = Number(ad.region.split(',')[2]) || width;
+  return `${ad.iiif}/${ad.region}/${Math.min(width, w)},/0/default.jpg`;
+}
+
 // Story data (T-024a), for the beats in docs/STORY.md; not drawn by the explore map yet. Loaded on demand.
 let story = null;
 export function loadStory() {
@@ -137,7 +161,7 @@ export function loadCountyPop() {
   return countyPop;
 }
 
-export const placeLabel =(data, stop) => {
+export const placeLabel = (data, stop) => {
   const c = data.counties[stop.county].label;
   return stop.town ? `${stop.town}, ${c}` : c;
 };

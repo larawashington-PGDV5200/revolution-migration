@@ -1,15 +1,13 @@
-// T-024: the side panel. Filters and key on top; below, one of three views:
-// empty (intro + featured veterans) → county list (who stopped there) → veteran card.
+// T-024: the side panel. Filters and key on top; below, one of two views: empty (intro) → county list (who
+// stopped there). The veteran card moved to the right-hand panel (drawer.js, T-033).
 import {
-  STOP_CLASSES, FEATURED, INTRO, CAVEATS, KIND_LABELS, CLAIMS, COLORS, STATE_NAMES,
-  CESSION, RESERVE, URBAN, CONTEXT_TOGGLES, COUNTY_POP,
+  STOP_CLASSES, INTRO, CAVEATS, COLORS, STATE_NAMES, CESSION, RESERVE, URBAN, CONTEXT_TOGGLES, COUNTY_POP,
 } from './config.js';
-import { loadVeteran, loadCountyPop, placeLabel, stateOf } from './data.js';
+import { loadCountyPop, stateOf } from './data.js';
 import { shownJourneys } from './layers/journeys.js';
 import { cessionColor } from './layers/native.js';
 import { urbanRadius } from './layers/settlements.js';
 
-const THEME_LABELS = { family: 'family', age_health: 'age and health', poverty: 'poverty', land_work: 'land and work' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => x.toLocaleString();
 const css = (rgb, a = 1) => `rgba(${rgb.join(',')},${a})`;
@@ -32,11 +30,13 @@ export function initPanel(state, data, render) {
   const stopChips = document.getElementById('stop-chips');
   const chip = (value, label, swatch) =>
     `<button type="button" data-v="${value}" aria-pressed="false">${swatch ? `<i style="background:${swatch}"></i>` : ''}${label}</button>`;
-  stopChips.innerHTML = chip('', 'All') + STOP_CLASSES.map((c) => chip(c.id, c.label, c.hex)).join('');
+  stopChips.innerHTML = chip('', 'All') + STOP_CLASSES.map((c) => chip(c.id, c.label, c.hex)).join('') + chip('off', 'Off');
   stopChips.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    state.stops = b.dataset.v === '' ? null : Number(b.dataset.v);
+    // "Off" hides the journey layers (to click land ads on their own); any other chip turns them back on.
+    state.journeys = b.dataset.v !== 'off';
+    if (state.journeys) state.stops = b.dataset.v === '' ? null : Number(b.dataset.v);
     update();
     render();
   });
@@ -113,7 +113,7 @@ export function initPanel(state, data, render) {
     for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.v === v));
   };
 
-  // Hover a name = highlight; click = lock + card. Shared by the featured list and the county list.
+  // Hover a name = highlight; click = lock + card in the right-hand panel.
   function wireNames(list) {
     list.addEventListener('mouseover', (e) => hoverName(e.target.closest('[data-id]')?.dataset.id ?? null));
     list.addEventListener('mouseleave', () => hoverName(null));
@@ -121,7 +121,9 @@ export function initPanel(state, data, render) {
     list.addEventListener('click', (e) => {
       const li = e.target.closest('[data-id]');
       if (!li) return;
+      li.focus(); // Safari doesn't focus a clicked button; the drawer returns focus here on close
       state.locked = li.dataset.id;
+      state.place = null;
       state.hover = null;
       update();
       render();
@@ -129,18 +131,9 @@ export function initPanel(state, data, render) {
   }
 
   function emptyView() {
-    const items = FEATURED.map(({ id, note }) => {
-      const j = data.byId.get(id);
-      if (!j) return '';
-      return `<li><button type="button" data-id="${id}"><span class="name">${esc(j.name)}</span>
-        <span class="route"><i style="background:${classHex(j.cls)}"></i>${route(data, j)} · ${j.n} stops</span>
-        <span class="note">${esc(note)}</span></button></li>`;
-    }).join('');
     content.innerHTML = `<p class="intro">${esc(INTRO)}</p>
-      <h2 class="small">Start with one of these</h2>
-      <ul class="featured">${items}</ul>
-      <p class="muted">Or click a circle on the map to see every veteran who stopped in that county. Hover a line to see whose it is.</p>`;
-    wireNames(content.querySelector('.featured'));
+      <p class="muted">Click a line for that veteran’s declaration, a dark circle for everyone who stopped in that county,
+        or a teal circle for the original land ads printed about that place. Hover a line to see whose it is.</p>`;
   }
 
   function countyView() {
@@ -167,73 +160,23 @@ export function initPanel(state, data, render) {
     wireNames(content.querySelector('.vets'));
   }
 
-  let cardToken = 0;
-  function cardView() {
-    const j = data.byId.get(state.locked);
-    const back = state.county != null ? `← ${esc(data.counties[state.county].label)}` : '← Featured';
-    const token = (cardToken += 1);
-    content.innerHTML = `<div class="bar"><button type="button" class="back">${back}</button>
-        <button type="button" class="close" aria-label="Close">×</button></div>
-      <h2>${esc(j.name)}</h2>
-      <p class="meta" id="card-meta">${esc(CLAIMS[j.claim] ?? j.claim)} · ${j.n} stops · ${route(data, j)}</p>
-      <ol class="stops">${j.stops.map((s, i) => `<li>
-        <span class="num">${i + 1}</span>
-        <div><strong>${esc(placeLabel(data, s))}</strong>
-        <span class="kind">${KIND_LABELS[s.kind]}${s.year != null ? ` · ${s.year}` : ''}</span>
-        <blockquote data-i="${i}" class="pending">…</blockquote></div></li>`).join('')}</ol>
-      <div id="reasons"></div>
-      <p class="muted">Quotes are the declaration text as transcribed or OCR'd, around the place found; years as stated there.
-        <a href="https://catalog.archives.gov/id/${encodeURIComponent(j.id)}" target="_blank" rel="noopener">Pension file ${esc(j.id)} at the National Archives</a></p>`;
-    content.querySelector('.back').addEventListener('click', () => {
-      state.locked = null;
-      update();
-      render();
-    });
-    content.querySelector('.close').addEventListener('click', () => {
-      state.locked = null;
-      state.county = null;
-      update();
-      render();
-    });
-    content.scrollTop = 0;
-
-    loadVeteran(j.id).then((v) => {
-      if (token !== cardToken) return; // another card opened meanwhile
-      if (!v) return;
-      const service = v.service.filter((y) => y != null);
-      const served = v.served && v.served !== 'Cont' ? `served ${STATE_NAMES[v.served] ?? v.served}` : v.served === 'Cont' ? 'served Continental line' : '';
-      const years = service.length ? (service[0] === service[1] || service.length === 1 ? `${service[0]}` : `${service[0]}–${service[1]}`) : '';
-      document.getElementById('card-meta').textContent =
-        [CLAIMS[j.claim] ?? j.claim, [served, years].filter(Boolean).join(', '), `${j.n} stops`].filter(Boolean).join(' · ');
-      content.querySelectorAll('blockquote[data-i]').forEach((q) => {
-        const [page, snippet] = v.stops[Number(q.dataset.i)] ?? [];
-        q.classList.remove('pending');
-        q.innerHTML = snippet ? `“…${esc(snippet.trim())}…” <cite>p. ${page ?? '?'}</cite>` : '';
-      });
-      // One quote per statement; its themes (family, age and health, poverty, land and work) as a tag.
-      const quotes = new Map();
-      for (const r of v.reasons) {
-        const key = `${r.page}|${r.quote}`;
-        if (!quotes.has(key)) quotes.set(key, { ...r, themes: [] });
-        quotes.get(key).themes.push(THEME_LABELS[r.theme] ?? r.theme);
-      }
-      if (quotes.size) {
-        document.getElementById('reasons').innerHTML = `<h3>Reasons for moving, in his file</h3>${[...quotes.values()]
-          .map((r) => `<blockquote>“${esc(r.quote.trim())}…” <cite>p. ${r.page} · ${r.themes.join(', ')}</cite></blockquote>`).join('')}`;
-      }
-    }).catch(() => {
-      content.querySelectorAll('blockquote.pending').forEach((q) => { q.textContent = 'Could not load the declaration text.'; });
-    });
-  }
-
+  let shownKey = null;
   function update() {
-    press(stopChips, state.stops == null ? '' : String(state.stops));
+    press(stopChips, !state.journeys ? 'off' : state.stops == null ? '' : String(state.stops));
     press(adChips, state.ads);
     for (const b of contextChips.children) b.setAttribute('aria-pressed', String(Boolean(state[b.dataset.v])));
     updateContextKey();
-    if (state.locked) cardView();
-    else if (state.county != null) countyView();
-    else emptyView();
+    // Redraw the list only when the county or a filter changed, so its scroll and focus survive opening a card.
+    const key = state.county == null ? 'empty' : [state.county, state.stops, state.outcome, state.hasBorn, state.theme].join('|');
+    if (key !== shownKey) {
+      shownKey = key;
+      if (state.county != null) countyView();
+      else emptyView();
+    }
+    for (const b of content.querySelectorAll('[data-id]')) {
+      if (b.dataset.id === state.locked) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    }
   }
 
   update();

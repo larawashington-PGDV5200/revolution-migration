@@ -54,14 +54,10 @@ export const CLAIMS = {
   BLWT: 'BLWT · bounty-land warrant',
 };
 
-// Featured in the empty side panel (checked in V01 §1.2: every stop reads right on the page, in order).
-export const FEATURED = [
-  { id: '111753435', note: 'From Goshen west to Ohio and Indiana, then back to New York at 81; claim rejected.' },
-  { id: '144222899', note: 'Five moves in twelve years: Virginia, North Carolina, back to Virginia, then Ohio.' },
-  { id: '54226180', note: 'Connecticut to the New York frontier and back east to the Berkshires.' },
-  { id: '196101173', note: 'Cape Cod to Norton, then to Maine in 1803.' },
-  { id: '54410312', note: 'Hartford to the Berkshires; later moved again to live near his daughter.' },
-];
+// T-033: right-hand source panel (veteran card, land-ad gallery) and the page viewer.
+export const DRAWER = { width: 440, margin: 12 }; // px; style.css reads the width as --drawer-w
+export const VIEWER = { zoom: 2.5, maxUpscale: 1.5 }; // zoom = × the fitted size
+export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px, at most the crop's own width
 
 export const INTRO =
   'Each line is one Revolutionary War veteran’s journey, stop by stop, as he told it in his pension declaration.';

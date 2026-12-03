@@ -61,3 +61,24 @@ export function adRunsLayer(ads, { scope = null, years = [1770, 1810] } = {}) {
     filterRange: [scope == null ? [0, 1] : [scope, scope], years],
   });
 }
+
+// The ad place open in the right panel: a light halo and a dark ring just outside its circle, drawn on top
+// of every layer so it stays findable under journeys. Not pickable (clicks go to the circle below).
+export function adPlaceRing(data, state) {
+  const d = state.place && data.ads.find((a) => a.place_id === state.place);
+  if (!d) return [];
+  const r = radius(Math.max(d.n_in_state, d.n_out_state)) + 3;
+  const ring = (id, color, width) => new ScatterplotLayer({
+    id,
+    data: [d],
+    getPosition: (a) => [a.lon, a.lat],
+    getRadius: r,
+    radiusUnits: 'pixels',
+    filled: false,
+    stroked: true,
+    getLineColor: color,
+    getLineWidth: width,
+    lineWidthUnits: 'pixels',
+  });
+  return [ring('ad-place-halo', [255, 252, 245, 230], 5), ring('ad-place-ring', COLORS.selected, 2)];
+}
