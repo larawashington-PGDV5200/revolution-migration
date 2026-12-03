@@ -68,8 +68,8 @@ export const INTRO =
 
 export const CAVEATS = [
   'Pension files describe veterans who applied (mostly 1818–1850s), not the whole population.',
-  'Only journeys whose every stop is a town or county are drawn ({n} veterans).',
-  'Stops are read from the declaration text by pattern matching: about 90–95% right for birth and enlistment places, about 85% for moves.',
+  'Only town- and county-level stops are drawn; stops named only by state are left out, so a line can skip a place the veteran named ({n} veterans with 2 or more stops).',
+  'Stops are read from the declaration text by pattern matching, not checked by hand: places told in other words are missed, and spelling, OCR errors and same-named places can put a stop in the wrong place.',
   'The order of moves is the order told in the declaration; most moves have no year.',
   'Land ads 1770–1810 mostly advertise land in the paper’s own state; surviving papers skew to Virginia, Pennsylvania and DC.',
 ];

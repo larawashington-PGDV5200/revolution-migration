@@ -64,3 +64,15 @@ A first draft took only the last year before the verb. It lost "december 1775 or
 - (b) `docs/STORY.md`, DATA.md and the A08 comparison markdown still cite the older numbers. I didn't edit them.
 - (c) The Vigo 1832 removal year is really Edgar's ("in may 1832, moved into edgar"). This is the known "year inside the next clause" miss.
 
+
+## Follow-up B-059 (Lara, 2026-12-03): roll towns up into counties
+Lara: "rollup towns and counties". Town rows already carry their county's `place_id`, so beat 7 and the Explore layer get one circle per county.
+
+### Result B-059 (2026-12-03, agent)
+**Changed:** V01 1.7 only (code, markdown, step table row, assertions). The person-level rule is unchanged. Reran V01 with nbconvert (`revx`); all assertions pass. `npm run build` passes. Only `last_residence.json` and the `last_residence` block of `story_stats.json` changed.
+- `last_residence.json` is now one row per county, grouped by `place_id`: `{place_id, lon, lat, label, state, n_veterans, n_widow_files, n_single_place, n_town_level}`. lon/lat = county centre from `places`. Label = "X Co., ST" (a parish or district keeps its name). `precision` is gone (all rows are counties). `n_town_level` = veterans whose residence named a town.
+- **1,252 counties** (before: 3,970 town and county rows). 0.20 MB (before: 0.69 MB).
+- **Totals unchanged:** 39,134 veterans, 18,894 widow files, 27,175 single-place veterans (now asserted). 13,601 veterans are town-level.
+- `story_stats.last_residence`: `places` = 1,252 counties, new `places_are` and `veterans_town_level`; `by_precision` kept.
+- **Top 10 by veterans (widow files):** Worcester Co., MA 716 (361) · Hartford Co., CT 502 (233) · Windsor Co., VT 494 (243) · Plymouth Co., MA 489 (221) · Fairfield Co., CT 469 (242) · Rutland Co., VT 422 (132) · Litchfield Co., CT 402 (169) · Kennebec Co., ME 393 (175) · Cheshire Co., NH 366 (143) · New London Co., CT 356 (211).
+- **Odd:** (a) The old town key (town|state) merged same-name towns in two counties of one state, so Ohio Co., IN never got its own row. It does now. (b) `vts` ("Vermont Co., VT", 66 veterans) is a county row in `places`, not a real county. I left it as it is.

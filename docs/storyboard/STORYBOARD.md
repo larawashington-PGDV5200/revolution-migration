@@ -1,25 +1,28 @@
-# Storyboard (draft, 2026-12-02)
+# Storyboard v3 (draft, 2026-12-03)
 
-Still frames for the beats in `docs/STORY.md`. The live, editable copy is the Claude doc
-[Revolution Migration — Storyboard](https://claude.ai/artifact/KmxL1mgHfU4opshMBAANgZ) (comment and edit there).
-This file is a snapshot of it. Still frames: `frames/*.png`, drawn from the real exported data by
-`render_frames.py` (run `.venv/bin/python docs/storyboard/render_frames.py` from the repo root). Counts come from `web/data/story_stats.json` (V01, T-024a), not from the STORY.md draft.
+Still frames for the 9 beats in `docs/STORY.md` (Gurdin Burnham opening). Frames: `frames/*.png`, drawn from the
+exported web data and Burnham's crops by `render_frames.py` (run `.venv/bin/python docs/storyboard/render_frames.py`
+from the repo root). Rough stills to agree on what each screen shows, not the final design.
+The v2 frames, script and the Claude doc snapshot are in git history (before 2026-12-03).
 
-Layer key: state borders · applied-from dots (`applied.json`) · journey lines, rust, darker = more stops
-(`journeys_county.json`) · ad circles, filled = in-state, ring = out-of-state (`ads.json`) · county endpoint circles (T-024).
+Layer order, bottom to top: county density · Native land ceded · state lines · journeys · towns · reserves · Burnham's line.
+Burnham's stops are drawn at county centres (snapped); the camera follows his line as it draws.
 
-| # | Heading | Text (draft) | On the map | Fades / changes | Data (file · n) |
+| # | Frame | Heading | On the map | Card | Data |
 |---|---|---|---|---|---|
-| 0 | Where did the soldiers of the Revolution go? | Scroll to follow them. | State borders only, flat, 1840 outlines. | — | `borders.topojson` |
-| 1 | 175,000–250,000 | Served as Continental soldiers or militia, 1775–1783; men counted twice. **Verify.** | Big number over the map. | Borders dim to ~20%. | Estimate, cited |
-| 2 | 78,745 files survive | 36,105 veterans' · 25,599 widows' · 11,145 rejected · 3,227 bounty only · 2,669 other. | Unit bar by type. No map layer. | Big number leaves. | `story_stats.files` |
-| 3 | Most said where they lived | Most claimants named their town or county. | 42,289 applied-from dots; veteran 26,637 / widow 15,652 tints. | Unit bar shrinks into dots. | `applied.json` |
-| 4 | Some said where he was born | Lines run from home back to birthplace. | 6,185 dots stay; lines grow to birthplace. | Dots without birthplace ~10%. | `applied.has_born`, `journeys_county` |
-| 5 | Some told every move | Counter 2 → 3 → 4 → 5+. | Journeys redraw by stop index: 5,590 → 1,640 → 442 → 153. | Dots fade out; shorter journeys dim. | `journeys_county` · 7,825 / 18,696 stops |
-| 5a | Land for sale | Ads mostly local, some for KY, NY, ME. | Out-of-state rings (1,660) bright; in-state (5,303) fainter. | Journeys ~30%. | `ads.json` · 6,963 runs |
-| 6.1–6.4 | Why did they move? | One quote per theme. | Theme's journeys lit + quote card. | Ads leave; others ~10%. | `reasons_index` · 1,630 statements, 278 located |
-| 7 | The more they moved, the harder it was to prove | 13% (1 place) → 25% (5+) rejected. **Verify.** | Journeys coloured successful / rejected; small bar in card. | Theme highlight clears. | `rejection_by_places` · 31,921 files |
-| 8 | What a pension was worth | Median $80/yr; most common $96. Bounty land in acres. **Verify.** | 3–4 example cards. Map dimmed. | Journeys ~10%. | `veterans/*.json` · 1,730 rates, 3,068 acres |
-| 9 | Explore | Featured veterans or click a county. | T-024 map. | Map becomes interactive. | All |
+| 1 | `f01-born` | Born in East Hartford, 1756 | close on Hartford Co., CT; one point | p. 6 crop + typed text | `burnham/54114332_p6_birth.jpg` |
+| 2 | `f02-enlisted` | Enlisted at home, May 1775 | camera stays on East Hartford; no service route | main card + side panel (service story, fireship crop) | `burnham/54114332_p7_fireship.jpg` |
+| 3 | `f03-buckingham` | To Buckingham County, where he married | line runs fast Charleston → NC (label) → Powhatan → home → Powhatan → Buckingham | p. 8 crop; 1777 ad pinned at Buckingham | `p8_postwar`, ad crop |
+| 4 | `f04-west` | West, and back to his children | earlier line faint; camera tracks VA → KY → TN → IN → IL → Vigo | reason quote, p. 4 crop | `p8_west`, `p4_reason` |
+| 5 | `f05-all-journeys` | 12,226 journeys | zoom out; all journeys draw in; his line on top | counts by places named | `journeys_county.json` |
+| 6a | `f06a-filling` | Settlement | counties fill light → dark to their 1840 class (a reveal, not a timeline); journeys faded on top | density key | `counties_1840.topojson` |
+| 6b | `f06b-towns` | Settlement | full 1840 fill; town circles grow in and take priority | density key + towns | `urban_places.json` (111) |
+| 7a–b | `f07a-1810`, `f07b-1840` | At the same time, Native land was being ceded | cessions animate in by treaty year 1784 → 1840, then reserves; journeys faded | year key | `cessions.topojson` (260), `reserves.json` (59) |
+| 8 | `f08-last-residence` | Where they ended up | one circle per county, sized by veterans; Burnham's Vigo ringed | 39,134 veterans in 1,252 counties | `last_residence.json` (B-059) |
+| 9 | `f09-explore` | Explore | all layers toggle | layer chips | all |
 
-Coverage gaps, changes from the STORY.md draft and open questions: see the doc.
+## Open
+- Beat 3: the line Charleston → Powhatan is one curve with "North Carolina" on it; check it reads as a stay, not a pass-through.
+- Beat 6: verify the urban share (1 in 20 → 1 in 10, Gibson 1998) before it goes on the page.
+- Beat 8: "Vermont Co., VT" (66 veterans) is not a real county; drop it or count as state-only.
+- Explore layer design: later.

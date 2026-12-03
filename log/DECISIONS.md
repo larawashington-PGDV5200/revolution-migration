@@ -243,3 +243,39 @@ D-001–D-003 were written after the fact (2026-10-30).
 - Story mode build after the veteran pick.
 - CLAUDE.md's project description still mentions Native reservations as a "countermovement" layer; for Lara to review.
 - Per-brief approvals were waived for this session; confirm in the retro.
+
+## D-043 Journey rule: drop state stops, not veterans · 2026-12-03
+**Why:** the old rule drew a veteran only if every stop was a town or county (8,505); a town next to its own county was drawn as a move.
+**Decided:** state-level stops are dropped and the veteran stays if 2+ town/county stops remain; same-place pairs merge (town + own county, same town twice). Methodology says the map draws only town/county-level travel.
+**Result:** 8,505 → 11,712 journeys (12,226 after T-030 and B-052).
+**In → out:** R14 audit → T-029, V01 §1.1, config.js caveat
+**Prompt:** P-008
+
+## D-044 No accuracy rate on the page · 2026-12-03
+**Why:** "90–95% / 85%" came from an informal ~60-row spot check (D-035) with no saved rows; about ±13 points.
+**Decided:** no labelled sample. The page says stops are pattern-matched, not hand-checked, and gives the reasons they can be wrong (R14 §3).
+**In → out:** D-035 → config.js caveat, R14 §3
+
+## D-045 Applied-from by state uses all records · 2026-12-03
+**Why:** files may have been updated after 1840, and the story doesn't follow a timeline, so all records give the latest information.
+**Decided:** the wider-context state view counts every claim file with a stated residence, not only those filed by 1840.
+**In → out:** R14 §4 → `research/applied_by_state.csv`
+
+## D-046 Court-opening residence and declaration pages across line breaks · 2026-12-03
+**Why:** 23,927 claim files had no stated residence, though every declaration had to name one; line breaks hid the oath phrase, and the court opening ("…NAME of PLACE in said county, aged…") wasn't read.
+**Decided:** A01 matches on whitespace-collapsed text; A05 adds the court opening as a current-residence source, excluding witnesses, heirs and attorneys.
+**Result:** stated residence 52,149 → ~55,000; journeys 11,712 → 12,400 (before B-052).
+**In → out:** R14 §5 → T-030, A01, A05
+**Prompt:** P-008
+
+## D-047 Reason statements across line breaks · 2026-12-03
+**Why:** the same line-break bug hid reason phrases and cut statements off at the line end.
+**Decided:** A01 reason_pages and A06 snippets match on collapsed text.
+**Result:** files with a reason statement 1,638 → 1,966.
+**In → out:** T-030 → A01 cell 9, A06 cell 5, story_stats `reasons`
+
+## Open (retro owed) · session 2026-12-03 (numbers audit)
+- 4,914 files still on a fallback page; ~13,000 files with only a card scanned.
+- A07 re-label for A05 v2 (still owed).
+- Task-number clash: the source-panel worktree's T-031 (declaration scans), T-032, T-033 vs T-031 (service years) here; renumber at merge.
+- Other session's decisions today (Burnham pick, beats, B-052 latest-residence rule, B-059 town→county rollup) not yet logged.

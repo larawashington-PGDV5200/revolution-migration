@@ -799,6 +799,8 @@ Output: tasks/T-033 → a "Verification" section; screenshots in the session scr
 Report back: pass/fail per Done-when line, bugs with file:line and a one-line fix, screenshots worth looking at.
 ```
 
+Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it").
+
 ## Sample prompts
 
 ### P-001 Set up the sandbox · 2026-10-29 · D-004
@@ -835,3 +837,19 @@ Report back: pass/fail per Done-when line, bugs with file:line and a one-line fi
 > reworking this AGAIN … bring back the layers of settlements, native land, and keeping land ads, but maintaining control over the narrative
 
 **Result:** `docs/STORY.md` v3 and the T-026 master task; Native cessions and settlements back as story beats + toggles.
+
+### P-008 Shouldn't everyone have declared where they lived? · 2026-12-03 · D-043, D-046
+> how come 11829 never say where they lived- don't they all need to declare where they're applying from?
+
+**Result:** R14 §5 (why the residences were missing), then T-030: about 2,900 more stated residences.
+
+### B-059 Last residence: roll towns up into counties · coder · 2026-12-03 · T-031 (service years / last residence)
+**Status:** under master brief T-026 (D-032), Lara's decision 2026-12-03 ("rollup towns and counties") · output reviewed by Lara: ☐
+```text
+Goal: Make web/data/last_residence.json one row per county (towns rolled into their county), for story beat 7 and the Explore layer.
+Context: tasks/T-031-service-years-last-residence.md (Result §3, Follow-up B-059); rx-pipeline/notebooks/V01_journeys.ipynb §1.7; data/processed/places.parquet (county centroids). Town rows already carry their county's place_id.
+Do: 1) in V01 1.7 group by place_id after the person-level rule; lon/lat = county centroid from places.parquet; label "X Co., ST" (parish/district as named); keep n_veterans, n_widow_files, n_single_place, add n_town_level (veterans whose residence named a town); 2) a person still counts once (assert the veteran and widow totals are unchanged: 39,134 / 18,894); 3) update story_stats.last_residence (places = counties; keep by_precision); 4) rerun V01 with nbconvert (revx); print the new top 10.
+Don't: change the person-level rule, A05, journeys or other web/data files; edit web/src or STORY.md; commit.
+Output: edited V01 1.7 (+ its markdown), refreshed last_residence.json and story_stats.json; Result under Follow-up B-059 in T-031.
+Report back: counties, totals check, top 10, file size, build passes.
+```

@@ -1,6 +1,6 @@
 # Opening-veteran shortlist (B-047, 2026-12-02)
 
-Five candidates for the story opener, read from their declarations. Captions: "from his declaration". Page numbers are the pension page (1-based; the OCR block data is page - 1). Crops are in `shortlist/`.
+Five candidates for the story opener, read from their declarations. Captions: "from his declaration". Page numbers are the pension page (1-based; the OCR block data is page - 1). Burnham was chosen (2026-12-03); his crops are in `burnham/`. The other candidates' crops were removed on 2026-12-03 and are in git history (commit 1eaeae6).
 
 ## Filter rule (rebuilt; the original 58-code was not saved)
 Veteran stops as in V01 (`residences`: person = veteran, kinds born / enlisted / removed_to / now_resides, no `most_frequent` fallback, consecutive duplicates merged; claims S, W, R, BLWT).

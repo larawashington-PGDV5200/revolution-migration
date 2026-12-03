@@ -1,11 +1,11 @@
-"""Render storyboard still frames from the exported web data (T-024 / V01).
+"""Render storyboard still frames for the v3 story (docs/STORY.md, Gurdin Burnham opening).
 
 Run from the repo root:  .venv/bin/python docs/storyboard/render_frames.py
-Writes docs/storyboard/frames/*.png. Rough stills to agree on what each screen shows, not the final design.
+Writes docs/storyboard/frames/*.png from the exported web data. Rough stills to agree on what each
+screen shows, not the final design. The v2 frames and script are in git history (before 2026-12-03).
 """
 import json
 import textwrap
-from collections import Counter
 from pathlib import Path
 
 import geopandas as gpd
@@ -15,41 +15,46 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import FancyBboxPatch
 from pyproj import Transformer
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "web" / "data"
+CROPS = Path(__file__).resolve().parent / "burnham"
 OUT = Path(__file__).resolve().parent / "frames"
 OUT.mkdir(exist_ok=True)
+for old in OUT.glob("*.png"):
+    old.unlink()
 
 # Palette from web/src/config.js
 PAPER, INK, MUTED = "#f4efe4", "#2a1d14", "#6d5d4d"
 LAND, STATE = "#ece4d4", "#968676"
 STOPS = {2: "#e2a982", 3: "#c97543", 4: "#a24620", 5: "#5e220c"}
-TEAL = "#266880"
-WIDOW = "#8b7aa8"
-REJECT = "#3b2a5c"
+HERO = "#8a2c0c"
+COUNTY_RAMP = ["#efe3c0", "#e8d39f", "#dfbf7c", "#d3a85b", "#c38f3f", "#ad7629"]
+CESSION = LinearSegmentedColormap.from_list("ces", ["#efe6ec", "#d6bccf", "#b58cac", "#8a5e84", "#5a3352"])
+RESERVE, TOWN = "#3a1f36", "#4a4038"
 plt.rcParams["text.parse_math"] = False
 plt.rcParams["font.family"] = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
 
-# ---------- data ----------
-proj = Transformer.from_crs("EPSG:4326", "+proj=aea +lat_1=29.5 +lat_2=45.5 +lat_0=37 +lon_0=-82 +datum=WGS84", always_xy=True)
+AEA = "+proj=aea +lat_1=29.5 +lat_2=45.5 +lat_0=37 +lon_0=-82 +datum=WGS84"
+proj = Transformer.from_crs("EPSG:4326", AEA, always_xy=True)
 
 
 def P(lon, lat):
     return proj.transform(np.asarray(lon), np.asarray(lat))
 
 
+# ---------- data ----------
 states = gpd.read_file(DATA / "borders.topojson", layer="states")
-states = states[states["years"].astype(str).str.contains("1840")].set_crs("EPSG:4326")
-states = states.to_crs(proj.target_crs)
-
+states = states[states["years"].astype(str).str.contains("1840")].set_crs("EPSG:4326").to_crs(AEA)
+counties = gpd.read_file(DATA / "counties_1840.topojson").set_crs("EPSG:4326", allow_override=True).to_crs(AEA)
+cessions = gpd.read_file(DATA / "cessions.topojson").set_crs("EPSG:4326", allow_override=True).to_crs(AEA)
 stats = json.loads((DATA / "story_stats.json").read_text())
-applied = json.loads((DATA / "applied.json").read_text())
-ax_, ay_ = P(applied["lon"], applied["lat"])
-a_widow = np.array(applied["declarant"]) == 1
-a_born = np.array(applied["has_born"]) == 1
+towns = json.loads((DATA / "urban_places.json").read_text())
+reserves = json.loads((DATA / "reserves.json").read_text())
+last = json.loads((DATA / "last_residence.json").read_text())
 
 J = json.loads((DATA / "journeys_county.json").read_text())["journeys"]
 for j in J:
@@ -57,40 +62,56 @@ for j in J:
     j["xy"] = np.column_stack([xs, ys])
     j["cls"] = min(j["n_stops"], 5)
 
-ads = json.loads((DATA / "ads.json").read_text())
-vets = {}
-for i in range(10):
-    vets.update(json.loads((DATA / "veterans" / f"{i}.json").read_text()))
+# Burnham's 15 hand-checked stops (STORY.md table), snapped to county centres (places.parquet;
+# Charleston District approximate). NC is a label on the line, not a stop.
+B = [
+    ("East Hartford, CT", -72.70, 41.78, "1756"),
+    ("Charleston, SC", -80.05, 32.90, "~1784"),
+    ("Powhatan Co., VA", -77.91, 37.54, "~1789"),
+    ("East Hartford, CT", -72.70, 41.78, "~1792"),
+    ("Powhatan Co., VA", -77.91, 37.54, "~1794"),
+    ("Buckingham Co., VA", -78.57, 37.57, "~1795"),
+    ("Campbell Courthouse", -79.10, 37.18, "~1798"),
+    ("Fincastle", -79.83, 37.55, "~1799"),
+    ("Preston's Ironworks", -81.09, 36.94, "~1801"),
+    ("Wayne Co., KY", -84.79, 36.79, "~1806"),
+    ("Knox Co., TN", -83.86, 36.01, "~1817"),
+    ("Vigo Co., IN", -87.39, 39.45, "~1821"),
+    ("Edgar Co., IL", -87.75, 39.72, "May 1832"),
+    ("Vigo Co., IN", -87.39, 39.45, "by 1835"),
+]
+bx, by = P([b[1] for b in B], [b[2] for b in B])
+BXY = np.column_stack([bx, by])
 
-EXTENT = P([-94, -66.9], [29.5, 47.6])
-xmin, xmax = EXTENT[0]
-ymin, ymax = EXTENT[1]
+LABEL_AT = {"Powhatan Co., VA": (8, -12, "left"), "Buckingham Co., VA": (-8, 6, "right"),
+            "Campbell Courthouse": (-8, -12, "right"), "Fincastle": (-8, 6, "right"), "Edgar Co., IL": (-8, 6, "right")}
+FULL = P([-94, -66.9], [29.5, 47.6])
 
 
 # ---------- drawing helpers ----------
-def curve(a, b, bend=0.2, n=16):
-    """Quadratic curve from a to b, bending left of travel (as in the app)."""
+def curve(a, b, bend=0.2, n=24):
     d = b - a
     mid = (a + b) / 2 + bend * np.array([-d[1], d[0]])
     t = np.linspace(0, 1, n)[:, None]
     return (1 - t) ** 2 * a + 2 * (1 - t) * t * mid + t**2 * b
 
 
-def segs(journeys, upto=None):
+def segs(js):
     out = []
-    for j in journeys:
-        xy = j["xy"][: (upto + 1) if upto else None]
+    for j in js:
+        xy = j["xy"]
         out += [curve(xy[i], xy[i + 1]) for i in range(len(xy) - 1)]
     return out
 
 
-def frame(num, label):
+def frame(num, label, lon=(-94, -66.9), lat=(29.5, 47.6)):
     fig = plt.figure(figsize=(16, 9), dpi=100, facecolor=PAPER)
     ax = fig.add_axes([0.28, 0.02, 0.71, 0.96])
     ax.set_facecolor(PAPER)
-    ax.set_xlim(xmin, xmax)
-    ax.set_ylim(ymin, ymax)
-    ax.set_aspect("equal")
+    (x0, x1), (y0, y1) = P(lon, lat)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
+    ax.set_aspect("equal", adjustable="datalim")
     ax.axis("off")
     fig.text(0.015, 0.965, f"FRAME {num}", fontsize=11, color=MUTED, weight="bold")
     fig.text(0.075, 0.965, label.upper(), fontsize=11, color=MUTED)
@@ -101,30 +122,39 @@ def base(ax, alpha=1.0):
     states.plot(ax=ax, color=LAND, edgecolor=STATE, linewidth=0.6, alpha=alpha, zorder=0)
 
 
-def card(fig, heading, body, y=0.86, extra=None, width=34):
+def outline(ax, z=3):
+    states.plot(ax=ax, facecolor="none", edgecolor=STATE, linewidth=0.5, zorder=z)
+
+
+def card(fig, heading, body, y=0.86, width=36):
     fig.patches.append(FancyBboxPatch((0.015, 0.06), 0.26, 0.86, boxstyle="round,pad=0,rounding_size=0.006",
                                       transform=fig.transFigure, fc="#fcf9f2", ec="#ddd2bf", lw=1, zorder=5))
-    h = textwrap.fill(heading, 20)
-    fig.text(0.03, y, h, fontsize=25, color=INK, weight="bold", va="top", zorder=6, linespacing=1.15)
-    nlines = h.count("\n") + 1
-    yb = y - 0.06 * nlines - 0.02
-    fig.text(0.03, yb, textwrap.fill(body, width), fontsize=13.5, color=INK, va="top", zorder=6, linespacing=1.45)
-    return yb - 0.035 * (textwrap.fill(body, width).count("\n") + 1) - 0.03
+    h = textwrap.fill(heading, 22)
+    fig.text(0.03, y, h, fontsize=22, color=INK, weight="bold", va="top", zorder=6, linespacing=1.15)
+    yb = y - 0.052 * (h.count("\n") + 1) - 0.02
+    b = textwrap.fill(body, width)
+    fig.text(0.03, yb, b, fontsize=12.5, color=INK, va="top", zorder=6, linespacing=1.45)
+    return yb - 0.031 * (b.count("\n") + 1) - 0.02
+
+
+def crop(fig, name, y_top, typed, h=0.16, caption=""):
+    """Scan crop on top, typed transcription under it (STORY.md: making the handwriting legible)."""
+    img = plt.imread(CROPS / name)
+    ih, iw = img.shape[:2]
+    w = min(0.23, h * iw / ih * 9 / 16)
+    a = fig.add_axes([0.03, y_top - h, w, h], zorder=7)
+    a.imshow(img, cmap="gray")
+    a.axis("off")
+    t = textwrap.fill(typed, 44)
+    fig.text(0.03, y_top - h - 0.012, t, fontsize=10.5, family="serif", color="#3a2a1c", va="top", zorder=7, linespacing=1.35)
+    yy = y_top - h - 0.012 - 0.026 * (t.count("\n") + 1)
+    if caption:
+        fig.text(0.03, yy, caption, fontsize=9, color=MUTED, va="top", zorder=7)
+    return yy - 0.03
 
 
 def note(fig, text):
-    fig.text(0.03, 0.08, textwrap.fill(text, 52), fontsize=9.5, color=MUTED, va="bottom", zorder=6, style="italic")
-
-
-def legend(fig, items, y):
-    for i, (c, t, kind) in enumerate(items):
-        yy = y - i * 0.032
-        if kind == "line":
-            fig.lines.append(plt.Line2D([0.03, 0.05], [yy, yy], color=c, lw=3, transform=fig.transFigure, zorder=6))
-        else:
-            fig.lines.append(plt.Line2D([0.04], [yy], marker="o", ms=10, mfc="none" if kind == "ring" else c, mec=c,
-                                        mew=2 if kind == "ring" else 0, transform=fig.transFigure, zorder=6))
-        fig.text(0.058, yy, t, fontsize=11, color=INK, va="center", zorder=6)
+    fig.text(0.03, 0.075, textwrap.fill(text, 56), fontsize=9.5, color=MUTED, va="bottom", zorder=6, style="italic")
 
 
 def save(fig, name):
@@ -133,217 +163,250 @@ def save(fig, name):
     print("wrote", name)
 
 
-def journeys_layer(ax, journeys, alpha=0.3, lw=0.7, color=None, z=2, upto=None, dots=True):
-    order = sorted(journeys, key=lambda j: j["cls"])  # many-stop journeys on top
+def journeys_layer(ax, js, alpha=0.3, lw=0.6, z=4):
     for cls in (2, 3, 4, 5):
-        js = [j for j in order if j["cls"] == cls]
-        if not js:
-            continue
-        c = color or STOPS[cls]
-        ax.add_collection(LineCollection(segs(js, upto), colors=c, linewidths=lw, alpha=alpha, zorder=z + cls * 0.1))
-        if dots:
-            pts = np.vstack([j["xy"][: (upto + 1) if upto else None] for j in js])
-            ax.scatter(pts[:, 0], pts[:, 1], s=1.2, color=c, alpha=min(1, alpha * 1.5), lw=0, zorder=z + cls * 0.1)
+        sel = [j for j in js if j["cls"] == cls]
+        ax.add_collection(LineCollection(segs(sel), colors=STOPS[cls], linewidths=lw, alpha=alpha, zorder=z + cls * 0.1))
 
 
-f = stats["files"]["by_claim_type"]
-main4 = ["S", "W", "R", "BLWT"]
-other = stats["files"]["total"] - sum(f[k] for k in main4)
+def burnham(ax, upto, faded_before=0, labels=True, lw=2.4, alpha=1.0, z=8):
+    """Draw his route through stop index `upto`; stops before `faded_before` drawn thin."""
+    for i in range(min(upto, len(B) - 1)):
+        c = curve(BXY[i], BXY[i + 1], bend=0.12)
+        thin = i < faded_before
+        ax.plot(c[:, 0], c[:, 1], color=HERO, lw=1.0 if thin else lw, alpha=(0.35 if thin else 1) * alpha, zorder=z,
+                solid_capstyle="round")
+    pts = BXY[: upto + 1]
+    ax.scatter(pts[:, 0], pts[:, 1], s=26, color=HERO, edgecolor=PAPER, lw=1, zorder=z + 1, alpha=alpha)
+    if labels:
+        seen = set()
+        for i in range(upto + 1):
+            name = B[i][0]
+            if name in seen or i < faded_before:
+                continue
+            seen.add(name)
+            dx, dy, ha = LABEL_AT.get(name, (7, 5, "left"))
+            txt = "Vigo Co., IN  ~1821, again by 1835" if name == "Vigo Co., IN" and upto == len(B) - 1 else f"{name}  {B[i][3]}"
+            ax.annotate(txt, BXY[i], xytext=(dx, dy), textcoords="offset points", fontsize=9.5, ha=ha,
+                        color=INK, zorder=z + 2, weight="bold" if i == upto else "normal")
 
-# ---------- Frame 0 ----------
-fig, ax = frame("0", "title")
+
+def nc_label(ax):
+    m = curve(BXY[1], BXY[2], bend=0.12)[12]
+    ax.annotate("North Carolina  ~1787", m, xytext=(8, -2), textcoords="offset points", fontsize=9.5, style="italic",
+                color=MUTED, zorder=10)
+
+
+def county_class(d, breaks=(2, 6, 18, 45, 90)):
+    return int(np.searchsorted(breaks, d, side="right"))
+
+
+counties["cls"] = [county_class(d) if m and d == d else -1 for d, m in zip(counties["density"], counties["matched"])]
+
+
+def choropleth(ax, max_cls=5):
+    for c in range(6):
+        sel = counties[counties["cls"] == c]
+        color = COUNTY_RAMP[min(c, max_cls)] if c <= max_cls else COUNTY_RAMP[max_cls]
+        sel.plot(ax=ax, color=color, edgecolor="#fcf9f2", linewidth=0.15, zorder=1)
+    counties[counties["cls"] == -1].plot(ax=ax, color="#fcf9f2", edgecolor="#e6dccb", linewidth=0.15, zorder=1)
+
+
+def town_pop(t):
+    return t["pop"][max(t["pop"], key=int)]
+
+
+def towns_layer(ax, scale=1.0, labels=True):
+    tx, ty = P([t["lon"] for t in towns], [t["lat"] for t in towns])
+    s = np.array([np.sqrt(town_pop(t)) for t in towns]) * 0.9 * scale
+    ax.scatter(tx, ty, s=s, color=TOWN, edgecolor=PAPER, lw=0.8, zorder=9)
+    if labels:
+        for t, x, y in zip(towns, tx, ty):
+            if town_pop(t) > 40000:
+                ax.annotate(t["name"], (x, y), xytext=(6, 4), textcoords="offset points", fontsize=9, color=INK, zorder=10)
+
+
+def legend_ramp(fig, colors, labels, y, title):
+    fig.text(0.03, y, title, fontsize=10, color=MUTED, zorder=6)
+    for i, (c, l) in enumerate(zip(colors, labels)):
+        fig.patches.append(plt.Rectangle((0.03 + i * 0.037, y - 0.035), 0.035, 0.018, transform=fig.transFigure, fc=c,
+                                         ec="none", zorder=6))
+        fig.text(0.03 + i * 0.037, y - 0.04, l, fontsize=8.5, color=INK, va="top", zorder=6)
+
+
+js = stats["journeys"]
+lr = stats["last_residence"]
+EAST = ((-84.0, -60.0), (31.0, 43.5))
+WEST = ((-91.0, -75.0), (34.0, 41.5))
+HOME = ((-74.2, -71.2), (40.9, 42.4))
+
+# ---------- 1 Born ----------
+fig, ax = frame("1", "born", *HOME)
 base(ax)
-card(fig, "Where did the soldiers of the Revolution go?", "Pension files, 1818–1850s, tell where veterans and their widows lived, and where they had moved from.\n\nScroll ↓")
-save(fig, "f00-title")
+burnham(ax, 0)
+y = card(fig, "Born in East Hartford, 1756", "Gurdin Burnham told the court where he was born, from the family register kept by his father.")
+y = crop(fig, "54114332_p6_birth.jpg", y, "He states that he was born in East Hartford in the State of Connecticut on the 13. day of "
+         "February 1756. this his age he gives from the family register kept by his father.", caption="from his declaration, p. 6")
+note(fig, "Close on Hartford Co., CT. Point at the county centre (snapped). Crop above, typed text below, quoted words highlighted in both.")
+save(fig, "f01-born")
 
-# ---------- Frame 1 ----------
-fig, ax = frame("1", "how many served")
-base(ax, 0.25)
-y = card(fig, "Who served?", "Americans who served as Continental soldiers or militia, 1775–1783. No one knows exactly: men re-enlisted and were counted twice.")
-ax.text(0.5, 0.52, "175,000–250,000", transform=ax.transAxes, ha="center", fontsize=64, weight="bold", color=INK)
-ax.text(0.5, 0.43, "served, 1775–1783 (estimate)", transform=ax.transAxes, ha="center", fontsize=18, color=MUTED)
-note(fig, "VERIFY with historian. Source: American Battlefield Trust (cite range).")
-save(fig, "f01-served")
-
-# ---------- Frame 2 ----------
-fig, ax = frame("2", "what survives")
-base(ax, 0.12)
-card(fig, f"{stats['files']['total']:,} files survive",
-     f"{f['S']:,} veterans' claims · {f['W']:,} widows' · {f['R']:,} rejected · {f['BLWT']:,} bounty land only · {other:,} other sheets.")
-cols = {"S": STOPS[4], "W": WIDOW, "R": REJECT, "BLWT": "#b8a27a", "other": "#cfc5b3"}
-names = {"S": "veterans' claims", "W": "widows' claims", "R": "rejected", "BLWT": "bounty land only", "other": "other sheets"}
-units = []
-for k in main4 + ["other"]:
-    n = f.get(k, other) if k != "other" else other
-    units += [k] * round(n / 100)
-per_row = 40
-w = (xmax - xmin) * 0.8 / per_row
-x0 = xmin + (xmax - xmin) * 0.1
-y0 = ymax - (ymax - ymin) * 0.15
-for i, k in enumerate(units):
-    r, c = divmod(i, per_row)
-    ax.add_patch(Rectangle((x0 + c * w, y0 - r * w), w * 0.85, w * 0.85, fc=cols[k], ec="none", zorder=3))
-legend(fig, [(cols[k], f"{names[k]}", "dot") for k in main4 + ["other"]], 0.5)
-ax.text(x0, y0 - (len(units) // per_row + 2) * w, "1 square = 100 files", fontsize=11, color=MUTED, zorder=3)
-save(fig, "f02-files")
-
-# ---------- Frame 3 ----------
-fig, ax = frame("3", "where they lived")
+# ---------- 2 Enlisted ----------
+fig, ax = frame("2", "enlisted at home", (-76.5, -67.5), (40.2, 43.2))
 base(ax)
-ax.scatter(ax_[~a_widow], ay_[~a_widow], s=2.6, color=STOPS[4], alpha=0.45, lw=0, zorder=2)
-ax.scatter(ax_[a_widow], ay_[a_widow], s=2.6, color=WIDOW, alpha=0.5, lw=0, zorder=2)
-y = card(fig, "Most said where they lived", f"When they applied, {stats['applied']['points']:,} claimants named a town or county.")
-legend(fig, [(STOPS[4], f"veteran's home  {stats['applied']['by_declarant']['veteran']:,}", "dot"),
-             (WIDOW, f"widow's home  {stats['applied']['by_declarant']['widow']:,}", "dot")], y)
-note(fig, "Not drawn: ~20,300 claims that name only a state; ~16,200 with no place. Option: one ring per state.")
-save(fig, "f03-applied")
+burnham(ax, 0)
+ax.annotate("enlisted here, May 1775", BXY[0], xytext=(8, -16), textcoords="offset points", fontsize=11, color=HERO, zorder=10)
+y = card(fig, "Enlisted at home, May 1775", "A drummer at 19, he enlisted where he was born. He served on land and at sea until 1779.")
+fig.text(0.03, y, "Side panel: his service story", fontsize=10, color=MUTED, zorder=6)
+side = fig.add_axes([0.72, 0.1, 0.26, 0.8], zorder=7)
+side.axis("off")
+side.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.01", transform=side.transAxes,
+                              fc="#fffdf8", ec="#ddd2bf"))
+side.text(0.06, 0.95, "His service, as he told it", fontsize=14, weight="bold", color=INK, va="top", transform=side.transAxes)
+items = ["1775 · drummer, Capt. Pitkin; Roxbury, Cohasset", "1776 · fireship against the Phoenix and Rose",
+         "1777–78 · Continental ship Alfred; jailed at Barbados, exchanged at Martinique", "1779 · brig Nancy; New York prison ship"]
+for i, t in enumerate(items):
+    side.text(0.06, 0.86 - i * 0.075, textwrap.fill(t, 42), fontsize=10, color=INK, va="top", transform=side.transAxes)
+img = plt.imread(CROPS / "54114332_p7_fireship.jpg")
+ia = fig.add_axes([0.735, 0.33, 0.23, 0.09], zorder=8)
+ia.imshow(img, cmap="gray")
+ia.axis("off")
+side.text(0.06, 0.27, textwrap.fill("“…left him naked & severely & powerfully burnt by the flash of powder in the explosion "
+                                    "to swim to shore a distance of two miles.”", 44), fontsize=10, family="serif",
+          color="#3a2a1c", va="top", transform=side.transAxes)
+side.text(0.06, 0.06, "from his declaration, p. 7 · “he said”: only his file supports the swim", fontsize=8.5, color=MUTED,
+          transform=side.transAxes)
+note(fig, "Camera stays on East Hartford. No service route drawn. Side panel scrolls with the card.")
+save(fig, "f02-enlisted")
 
-# ---------- Frame 4 ----------
-fig, ax = frame("4", "where he was born")
+# ---------- 3 Buckingham ----------
+fig, ax = frame("3", "to buckingham", *EAST)
 base(ax)
-ax.scatter(ax_[~a_born], ay_[~a_born], s=1.2, color=STOPS[4], alpha=0.06, lw=0, zorder=1)
-born_j = [j for j in J if j["stops"][0][3] == 0]
-ax.add_collection(LineCollection([curve(j["xy"][-1], j["xy"][0]) for j in born_j], colors=STOPS[3], linewidths=0.6, alpha=0.25, zorder=2))
-ax.scatter(ax_[a_born], ay_[a_born], s=3, color=STOPS[4], alpha=0.7, lw=0, zorder=3)
-bx = np.array([j["xy"][0] for j in born_j])
-ax.scatter(bx[:, 0], bx[:, 1], s=6, facecolor="none", edgecolor=INK, lw=0.4, alpha=0.5, zorder=3)
-y = card(fig, "Some said where he was born", f"{stats['applied']['has_born']:,} homes connect back to a birthplace. The line grows from home to birthplace.")
-legend(fig, [(STOPS[4], "home when he applied", "dot"), (INK, "birthplace", "ring"), (STOPS[3], "home → birthplace", "line")], y)
-note(fig, "Fades: the 36,000 homes with no located birthplace drop to ~10%.")
-save(fig, "f04-born")
+burnham(ax, 5, labels=True)
+nc_label(ax)
+y = card(fig, "To Buckingham County, where he married",
+         "After the war: Charleston, North Carolina, Powhatan, home, Powhatan again; then Buckingham, “there married”.")
+y = crop(fig, "54114332_p8_postwar.jpg", y, "…In about a year moved to Buckingham county in said State there married and "
+         "staid about 3 years.", h=0.12, caption="from his declaration, p. 8")
+ad = plt.imread(CROPS / "sn84024742_1777-08-08_ed1_p6_54114332_ad.jpg")
+aa = fig.add_axes([0.80, 0.30, 0.16, 0.56], zorder=9)
+aa.imshow(ad, cmap="gray")
+aa.axis("off")
+aa.set_title("Land for sale here, 1777", fontsize=10, color=INK, loc="left")
+fig.text(0.80, 0.28, textwrap.fill("“about 1200 acres of very rich TOBACCO LAND … I believe no place in Virginia is "
+                                   "healthier than hereabouts.” Virginia Gazette, 8 Aug 1777, placed by Anthony Winston.", 34),
+         fontsize=9.5, family="serif", color="#3a2a1c", va="top", zorder=9)
+note(fig, "Line runs fast through stops 2–6 (names flash), lands on Buckingham. Ad pinned there: it is for the place, ~20 years before he married.")
+save(fig, "f03-buckingham")
 
-# ---------- Frame 5.1–5.4 ----------
-counts = stats["journeys"]["by_n_stops"]
-for k in (2, 3, 4, 5):
-    fig, ax = frame(f"5.{k-1}", "every move between")
+# ---------- 4 West ----------
+fig, ax = frame("4", "west, and back", *WEST)
+base(ax)
+burnham(ax, len(B) - 1, faded_before=5)
+y = card(fig, "West, and back to his children",
+         "Campbell, Fincastle, the ironworks, the Holston; Kentucky, Tennessee, Indiana; Illinois in May 1832. Then back to Vigo:")
+y = crop(fig, "54114332_p4_reason.jpg", y, "“Having three sons and one daughter living in Indiana, only five miles from his former "
+         "residence in Illinois he moved with his wife, (both being old and infirm) so as to have the comfort and assistance "
+         "of their Children", h=0.2, caption="from his transfer, p. 4 (1835)")
+note(fig, "Camera follows the line west; the short hop back to Vigo lands with the quote. Years marked ~ are worked out from durations.")
+save(fig, "f04-west")
+
+# ---------- 5 Zoom out ----------
+fig, ax = frame("5", "zoom out: all journeys")
+base(ax)
+journeys_layer(ax, J, alpha=0.28)
+burnham(ax, len(B) - 1, labels=False, lw=2.2)
+y = card(fig, f"{js['veterans']:,} journeys",
+         f"Burnham is one of {js['veterans']:,} veterans in these files whose moves we can draw. Most name 2 places "
+         f"({js['by_n_stops']['2']:,}); {js['by_n_stops']['5+']:,} name 5 or more. He names 15.")
+for i, k in enumerate(["2", "3", "4", "5+"]):
+    yy = y - i * 0.032
+    fig.lines.append(plt.Line2D([0.03, 0.05], [yy, yy], color=STOPS[min(int(k[0]), 5) if k != "5+" else 5], lw=3,
+                                transform=fig.transFigure, zorder=6))
+    fig.text(0.058, yy, f"{k} places  {js['by_n_stops'][k]:,}", fontsize=11, color=INK, va="center", zorder=6)
+note(fig, "Camera pulls back from Vigo; lines draw in. Stop order is the order told; extracted by rule, not hand-checked.")
+save(fig, "f05-all-journeys")
+
+# ---------- 6 Settlement ----------
+dens_labels = ["<2", "2–6", "6–18", "18–45", "45–90", "90+"]
+for step, (max_cls, show_towns, tag) in enumerate([(2, False, "a-filling"), (5, True, "b-towns")]):
+    fig, ax = frame(f"6{'ab'[step]}", "settlement")
+    choropleth(ax, max_cls)
+    outline(ax)
+    journeys_layer(ax, J, alpha=0.06, lw=0.5, z=5)
+    if show_towns:
+        towns_layer(ax)
+    y = card(fig, "Settlement", "The counties fill in: people per square mile in 1840. The circles are the largest towns: "
+             "about one American in twenty lived in an urban place in 1790, about one in ten in 1840.")
+    legend_ramp(fig, COUNTY_RAMP, dens_labels, y - 0.02, "people per sq mi, 1840")
+    if show_towns:
+        fig.lines.append(plt.Line2D([0.04], [y - 0.12], marker="o", ms=10, color=TOWN, transform=fig.transFigure, zorder=6))
+        fig.text(0.058, y - 0.12, f"largest towns ({len(towns)})", fontsize=11, color=INK, va="center", zorder=6)
+    note(fig, "6a: mid-reveal, counties filling light → dark toward their 1840 class (not a timeline). 6b: full 1840 fill; "
+         "journeys stay on top, faded; town circles grow in and take priority. VERIFY the urban %.")
+    save(fig, f"f06{tag}")
+
+# ---------- 7 Native land ceded ----------
+for step, (yr, show_res, tag) in enumerate([(1810, False, "a-1810"), (1840, True, "b-1840")]):
+    fig, ax = frame(f"7{'ab'[step]}", "native land ceded")
     base(ax)
-    on = [j for j in J if j["n_stops"] >= k]
-    off = [j for j in J if j["n_stops"] < k]
-    journeys_layer(ax, off, alpha=0.05, dots=False)
-    journeys_layer(ax, on, alpha=0.45 if k < 4 else 0.8, lw=0.7 if k < 4 else 1.1, upto=None if k == 5 else k - 1)
-    n_on = len(on)
-    lbl = f"{k}+" if k == 5 else str(k)
-    y = card(fig, "Some told every move", f"Counter: {lbl} places.\n{n_on:,} veterans named at least {k} places. The line redraws one stop at a time.")
-    for i, tok in enumerate(["2", "3", "4", "5+"]):
-        on_tok = tok == lbl
-        fig.text(0.03 + i * 0.055, y - 0.02, tok, fontsize=24 if on_tok else 20, color=STOPS[5] if on_tok else "#b9ab98",
-                 weight="bold" if on_tok else "normal", zorder=6, va="top")
-        if i < 3:
-            fig.text(0.03 + i * 0.055 + 0.028, y - 0.024, "→", fontsize=16, color="#b9ab98", zorder=6, va="top")
-    legend(fig, [(STOPS[c], f"{'5+' if c == 5 else c} places  {counts['5+' if c == 5 else str(c)]:,}", "line") for c in (2, 3, 4, 5)], y - 0.1)
-    save(fig, f"f05-{k-1}-moves-{lbl.replace('+', 'plus')}")
+    sel = cessions[cessions["year"] <= yr]
+    sel.plot(ax=ax, color=[CESSION((y_ - 1784) / 56) for y_ in sel["year"]], edgecolor="#fcf9f2", linewidth=0.3,
+             alpha=0.85, zorder=2)
+    outline(ax)
+    journeys_layer(ax, J, alpha=0.1, lw=0.5, z=5)
+    if show_res:
+        rx, ry = P([r["lon"] for r in reserves], [r["lat"] for r in reserves])
+        ax.scatter(rx, ry, s=18, color=RESERVE, edgecolor=PAPER, lw=0.8, zorder=9)
+    ax.text(0.97, 0.05, str(yr), transform=ax.transAxes, ha="right", fontsize=40, weight="bold", color="#8a5e84", alpha=0.8)
+    y = card(fig, "At the same time, Native land was being ceded",
+             "Each shaded area is land that a treaty ceded to the United States, coloured by the year of the treaty, "
+             "1784 to 1840. The dots are reserves that Native communities kept inside ceded land.")
+    legend_ramp(fig, [CESSION(i / 4) for i in range(5)], ["1784", "", "1812", "", "1840"], y, "year ceded")
+    note(fig, f"{len(sel)} of 260 areas by {yr}. Settlement dims, journeys stay faded. Co-location, not cause. "
+         "Leaves out land taken before 1784 or by the states.")
+    save(fig, f"f07{tag}")
 
-# ---------- Frame 5a ----------
-fig, ax = frame("5a", "land ads interlude")
+# ---------- 8 Where they ended up ----------
+fig, ax = frame("8", "where they ended up")
 base(ax)
-journeys_layer(ax, J, alpha=0.08, dots=False)
-adx, ady = P(ads["lon"], ads["lat"])
-for scope, style in ((0, "fill"), (1, "ring")):
-    m = np.array(ads["scope"]) == scope
-    cnt = Counter(zip(np.round(adx[m], -3), np.round(ady[m], -3)))
-    xy = np.array(list(cnt.keys()))
-    s = np.array(list(cnt.values())) * 6
-    if style == "fill":
-        ax.scatter(xy[:, 0], xy[:, 1], s=s, color=TEAL, alpha=0.22, lw=0, zorder=4)
-    else:
-        ax.scatter(xy[:, 0], xy[:, 1], s=s, facecolor="none", edgecolor=TEAL, lw=1.4, alpha=0.95, zorder=5)
-a = stats["ads"]
-y = card(fig, "Land for sale", "While they moved, newspapers advertised land: mostly local, but also in Kentucky, New York and Maine.")
-legend(fig, [(TEAL, f"out-of-state land  {a['out_of_state']:,}", "ring"), (TEAL, f"in-state land  {a['in_state']:,}", "dot"),
-             (STOPS[3], "journeys (faded)", "line")], y)
-dec = a["by_decade"]
-for i, d in enumerate(sorted(dec)):
-    tot = dec[d]["in_state"] + dec[d]["out_of_state"]
-    bx_ = 0.03 + i * 0.045
-    hh = tot / 3652 * 0.12
-    fig.patches.append(Rectangle((bx_, 0.2), 0.03, hh, transform=fig.transFigure, fc=TEAL, alpha=0.5, zorder=6))
-    fig.text(bx_ + 0.015, 0.185, f"{d}s", fontsize=9, ha="center", va="top", color=MUTED, zorder=6)
-fig.text(0.03, 0.34, "Ad runs by decade (peak 1800s)", fontsize=10, color=MUTED, zorder=6)
-note(fig, "Papers skew to VA, PA, DC. Co-location, not cause.")
-save(fig, "f05a-ads")
+lx, ly = P([r["lon"] for r in last], [r["lat"] for r in last])
+n = np.array([r["n_veterans"] for r in last])
+o = np.argsort(-n)
+ax.scatter(lx[o], ly[o], s=n[o] * 1.1, color=STOPS[3], alpha=0.55, edgecolor=STOPS[5], lw=0.5, zorder=4)
+vigo = next(r for r in last if r["place_id"] == "ins_vigo")
+vx, vy = P(vigo["lon"], vigo["lat"])
+ax.scatter([vx], [vy], s=vigo["n_veterans"] * 1.1 + 30, facecolor="none", edgecolor=HERO, lw=2, zorder=6)
+ax.annotate(f"Burnham, Vigo Co. ({vigo['n_veterans']})", (vx, vy), xytext=(10, -14), textcoords="offset points",
+            fontsize=10, color=HERO, zorder=7)
+for r in sorted(last, key=lambda r: -r["n_veterans"])[:3]:
+    x_, y_ = P(r["lon"], r["lat"])
+    ax.annotate(f"{r['label']} {r['n_veterans']}", (x_, y_), xytext=(12, 6), textcoords="offset points", fontsize=9, color=INK, zorder=7)
+y = card(fig, "Where they ended up",
+         f"Every veteran in these files whose last known home we can place to a county, including the "
+         f"{lr['veterans_single_place']:,} who named only one place: {lr['veterans']:,} veterans in {lr['places']:,} counties. "
+         f"Circle size = number of veterans.")
+for i, k in enumerate([500, 100, 10]):
+    yy = y - 0.03 - i * 0.05
+    fig.lines.append(plt.Line2D([0.045], [yy], marker="o", ms=np.sqrt(k * 1.1), color=STOPS[3], alpha=0.55,
+                                transform=fig.transFigure, zorder=6))
+    fig.text(0.075, yy, f"{k} veterans", fontsize=10.5, color=INK, va="center", zorder=6)
+note(fig, "Towns rolled up into counties (B-059). Most veterans name 1–2 places; Burnham names 15.")
+save(fig, "f08-last-residence")
 
-# ---------- Frame 6.1–6.4 ----------
-themes = [("family", "Family"), ("age_health", "Age and health"), ("poverty", "Poverty"), ("land_work", "Land and work")]
-by_id = {j["id"]: j for j in J}
-for i, (t, tl) in enumerate(themes, 1):
-    fig, ax = frame(f"6.{i}", f"why: {tl.lower()}")
-    base(ax)
-    on = [by_id[k] for k, v in vets.items() if any(r["theme"] == t for r in v["reasons"]) and k in by_id]
-    journeys_layer(ax, J, alpha=0.04, dots=False)
-    journeys_layer(ax, on, alpha=0.9, lw=1.3, color=STOPS[5])
-    # one real quote: the shortest statement of this theme between 90 and 260 characters
-    cands = [(v["name"], r) for k, v in vets.items() for r in v["reasons"] if r["theme"] == t and 90 < len(r["quote"]) < 260]
-    name, r = min(cands, key=lambda c: len(c[1]["quote"])) if cands else ("—", {"quote": "", "page": ""})
-    n_all = stats["reasons"]["by_theme"][t]
-    y = card(fig, "Why did they move?", f"{tl}: {n_all:,} files give this reason; {len(on)} have a journey on the map.")
-    q = textwrap.fill("“" + r["quote"].strip().capitalize() + "”", 40)
-    fig.text(0.03, y - 0.02, q, fontsize=12, style="italic", color="#4a3a2c", va="top", zorder=6, linespacing=1.4)
-    fig.text(0.03, y - 0.04 - 0.028 * (q.count("\n") + 1), f"— {name}, page {r['page']}", fontsize=11, color=MUTED, va="top", zorder=6)
-    note(fig, "Quote picked automatically (shortest); read the page before it goes on the site.")
-    save(fig, f"f06-{i}-why-{t}")
-
-# ---------- Frame 7 ----------
-fig, ax = frame("7", "harder to prove")
-base(ax)
-succ = [j for j in J if j["outcome"] == 0]
-rej = [j for j in J if j["outcome"] == 1]
-ax.add_collection(LineCollection(segs(succ), colors=STOPS[3], linewidths=0.7, alpha=0.3, zorder=2))
-ax.add_collection(LineCollection(segs(rej), colors=REJECT, linewidths=0.7, alpha=0.3, zorder=3))
-y = card(fig, "The more they moved, the harder it was to prove",
-         "Among veterans who described their lives, 1 in 8 who named one place was rejected; 1 in 4 who named five or more.")
-rb = stats["rejection_by_places"]
-for i, k in enumerate(["1", "2", "3", "4", "5+"]):
-    pct = rb[k]["pct"]
-    yy = y - 0.03 - i * 0.04
-    fig.patches.append(Rectangle((0.06, yy - 0.012), pct / 25 * 0.16, 0.024, transform=fig.transFigure, fc=REJECT, zorder=6))
-    fig.text(0.03, yy, k, fontsize=11, va="center", color=INK, zorder=6)
-    fig.text(0.065 + pct / 25 * 0.16, yy, f"{pct:.0f}%", fontsize=11, va="center", color=INK, zorder=6)
-fig.text(0.03, y - 0.03 - 5 * 0.04, "places named → % rejected", fontsize=10, color=MUTED, zorder=6)
-legend(fig, [(STOPS[3], "successful", "line"), (REJECT, "rejected", "line")], y - 0.29)
-note(fig, f"Within {sum(rb[k]['files'] for k in ['1','2','3','4','5+']):,} S+R files with a readable declaration. Overall S+R {rb['all_s_r_pct']}%. VERIFY the explanation.")
-save(fig, "f07-rejected")
-
-# ---------- Frame 8 ----------
-fig, ax = frame("8", "what a pension was worth")
-base(ax, 0.15)
-journeys_layer(ax, J, alpha=0.04, dots=False)
-aw = stats["awards_v0"]
-card(fig, "What a pension was worth",
-     f"Typical award: ${aw['s_median_usd_year']:.0f} a year. Most common: ${aw['s_most_common_usd_year']:.0f} ($8 a month). Bounty land was paid in acres, not money.")
-pick = []
-for want in [("S", 96), ("S", 80), ("S", 240), ("W", 80)]:
-    for k, v in vets.items():
-        if v["claim"] == want[0] and v["award_usd_year"] and (want[1] is None or v["award_usd_year"] == want[1]) and k not in [p[0] for p in pick]:
-            pick.append((k, v))
-            break
-acre = next(((k, v) for k, v in vets.items() if v["blw_acres"]), None)
-cards = pick + ([acre] if acre else [])
-for i, (k, v) in enumerate(cards):
-    cx, cy = 0.33 + (i % 3) * 0.22, 0.55 - (i // 3) * 0.36
-    fig.patches.append(FancyBboxPatch((cx, cy), 0.2, 0.3, boxstyle="round,pad=0,rounding_size=0.006", transform=fig.transFigure,
-                                      fc="#fffdf8", ec="#ddd2bf", zorder=6))
-    big = f"{v['blw_acres']:.0f} acres" if (acre and k == acre[0]) else f"${v['award_usd_year']:.0f} / yr"
-    fig.text(cx + 0.012, cy + 0.27, big, fontsize=24, weight="bold", color=INK, va="top", zorder=7)
-    fig.text(cx + 0.012, cy + 0.2, f"{v['name']}\n{v['claim']} · served {v['served']}", fontsize=11, color=MUTED, va="top", zorder=7)
-    qt = v["award_quote"] if not (acre and k == acre[0]) else "bounty-land warrant"
-    fig.text(cx + 0.012, cy + 0.12, textwrap.fill(f"“{qt}”", 30) + f"\npage {v['award_page'] or '—'}", fontsize=10.5, style="italic",
-             color="#4a3a2c", va="top", zorder=7)
-note(fig, f"Examples picked automatically from regex v0 ({aw['s_files_with_amount']:,} S files with a rate). Swap for checked examples: a private, a sergeant, an officer, a widow.")
-save(fig, "f08-pension")
-
-# ---------- Frame 9 ----------
+# ---------- 9 Explore ----------
 fig, ax = frame("9", "explore")
 base(ax)
-journeys_layer(ax, J, alpha=0.3)
-ends = Counter((round(j["xy"][-1][0], -3), round(j["xy"][-1][1], -3)) for j in J)
-exy = np.array(list(ends.keys()))
-ax.scatter(exy[:, 0], exy[:, 1], s=np.array(list(ends.values())) * 2.2, facecolor="none", edgecolor="#34241a", lw=0.6, alpha=0.7, zorder=6)
-y = card(fig, "Explore", "Each line is one veteran's journey, stop by stop. Pick a veteran below or click a county.")
-featured = ["111753435", "144222899", "54226180", "196101173", "54410312"]
-for i, fid in enumerate(featured):
-    v = vets.get(fid, {"name": fid, "n_stops": "?"})
-    fig.text(0.03, y - i * 0.05, f"{v['name']}", fontsize=13, color="#8a3b17", va="top", zorder=6)
-    fig.text(0.03, y - i * 0.05 - 0.022, f"{v['n_stops']} stops · {v.get('claim', '')}", fontsize=10, color=MUTED, va="top", zorder=6)
-fig.text(0.03, 0.2, "Stops:  All · 2 · 3 · 4 · 5+        Ads:  in · out · both", fontsize=11, color=INK, zorder=6)
-note(fig, "T-024 explore map: endpoint circles sized by journeys ending there.")
+journeys_layer(ax, J, alpha=0.25)
+y = card(fig, "Explore", "Turn layers on and off. Click a county for its veterans.")
+rows = [("Veterans", ["Last known residence", "Moves (journeys)"]),
+        ("Context", ["Land ads", "County population", "Largest towns", "Native land ceded", "Reserves"])]
+yy = y
+for head, chips in rows:
+    fig.text(0.03, yy, head, fontsize=10, color=MUTED, zorder=6)
+    yy -= 0.035
+    for c in chips:
+        fig.text(0.04, yy, f"▢  {c}", fontsize=11.5, color=INK, zorder=6)
+        yy -= 0.032
+    yy -= 0.015
+note(fig, "Layer design for Explore: later.")
 save(fig, "f09-explore")
