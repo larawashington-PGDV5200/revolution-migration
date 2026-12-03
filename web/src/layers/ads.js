@@ -1,47 +1,35 @@
-// T-024: land ads by county (1770–1810). Filled = land in the paper's own state, ring = out of state.
+// T-024: land ads by county (1770–1810). T-038: one circle per county, sized by every ad naming it (the in-state /
+// out-of-state split is left to the methodology: most "out-of-state" ads are Maryland land in DC and Alexandria papers).
 import { ScatterplotLayer } from '@deck.gl/layers';
 import { DataFilterExtension } from '@deck.gl/extensions';
 import { COLORS, AD_RADIUS } from '../config.js';
 
 const radius = (n) => Math.max(AD_RADIUS.min, AD_RADIUS.per * Math.sqrt(n));
+export const adTotal = (d) => d.n_in_state + d.n_out_state;
 
 export function adsLayers(data, state) {
-  const show = state.ads; // 'both' | 'in' | 'out' | 'off'
   return [
     new ScatterplotLayer({
-      id: 'ads-in',
-      data: data.ads.filter((d) => d.n_in_state > 0),
-      visible: show === 'both' || show === 'in',
+      id: 'ads',
+      data: data.ads,
+      visible: state.ads,
       getPosition: (d) => [d.lon, d.lat],
-      getRadius: (d) => radius(d.n_in_state),
+      getRadius: (d) => radius(adTotal(d)),
       radiusUnits: 'pixels',
-      getFillColor: [...COLORS.ads, 120],
-      stroked: false,
-      pickable: true,
-    }),
-    new ScatterplotLayer({
-      id: 'ads-out',
-      data: data.ads.filter((d) => d.n_out_state > 0),
-      visible: show === 'both' || show === 'out',
-      getPosition: (d) => [d.lon, d.lat],
-      getRadius: (d) => radius(d.n_out_state),
-      radiusUnits: 'pixels',
-      filled: false,
+      getFillColor: [...COLORS.ads, 110],
       stroked: true,
-      getLineColor: [...COLORS.ads, 230],
-      getLineWidth: 1.25,
+      getLineColor: [...COLORS.ads, 200],
+      getLineWidth: 0.75,
       lineWidthUnits: 'pixels',
       pickable: true,
     }),
   ];
 }
 
+const plural = (k, one) => `${k.toLocaleString()} ${one}${k === 1 ? '' : 's'}`;
 export function adsTooltip(d) {
-  const top = d.papers.slice(0, 3).map(([t, n]) => `${t} (${n})`).join('<br>');
   const years = d.first_year === d.last_year ? d.first_year : `${d.first_year}–${d.last_year}`;
-  return `<strong>${d.label}</strong>: land ads, ${years}<br>` +
-    `${d.n_in_state} in a paper of the same state · ${d.n_out_state} in a paper of another state<br>` +
-    `<span class="muted">${top}</span>`;
+  return `<span class="t-name">${d.label}</span><br>${plural(adTotal(d), 'land ad')}, ${years}`;
 }
 
 // T-024a, for the ads beat (not on the explore map yet): one dot per ad run from ads.json (columnar, loaded
@@ -67,7 +55,7 @@ export function adRunsLayer(ads, { scope = null, years = [1770, 1810] } = {}) {
 export function adPlaceRing(data, state) {
   const d = state.place && data.ads.find((a) => a.place_id === state.place);
   if (!d) return [];
-  const r = radius(Math.max(d.n_in_state, d.n_out_state)) + 3;
+  const r = radius(adTotal(d)) + 3;
   const ring = (id, color, width) => new ScatterplotLayer({
     id,
     data: [d],

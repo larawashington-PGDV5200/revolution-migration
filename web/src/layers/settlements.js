@@ -52,8 +52,8 @@ const n = (x) => x.toLocaleString();
 export function urbanTooltip(d) {
   const series = Object.entries(d.pop).map(([y, p]) => `${y} ${n(p)}`).join(' · ');
   // The 10 carried from 1830, and Raleigh (listed for 1820 only).
-  const note = d.lastYear !== '1840' ? '<br><em>Not in the 1840 list (top 100 places, ≥ 4,226)</em>' : '';
-  return `<strong>${d.name}, ${d.state}</strong><br>${d.lastYear}: ${n(d.lastPop)} people${note}` +
+  const note = d.lastYear !== '1840' ? '<br><span class="muted">Not in the 1840 list (top 100 places, ≥ 4,226)</span>' : '';
+  return `<span class="t-name">${d.name}, ${d.state}</span><br>${d.lastYear}: ${n(d.lastPop)} people${note}` +
     `<br><span class="muted">${series}</span>`;
 }
 
@@ -95,10 +95,10 @@ const perSqMi = (d) => (d < 0.1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : n(Math.r
 export function countyPopTooltip(f) {
   const p = f.properties;
   const title = p.type ? `${p.name} ${p.type}` : p.name;
-  if (!p.matched) return `<strong>${title}</strong>, ${p.state}<br><em>No census match for 1840</em>`;
+  if (!p.matched) return `<span class="t-name">${title}</span>, ${p.state}<br><span class="muted">No census match for 1840</span>`;
   const series = Object.entries(p.pop).map(([y, v]) => `${y} ${n(v)}`).join(' · ');
   const changed = p.changed
-    ? '<br><em>Borders changed between censuses: earlier totals are for a different area.</em>' : '';
-  return `<strong>${title}</strong>, ${p.state}<br>${perSqMi(p.density)} people per sq mi in 1840 (${n(p.pop['1840'])} people, ${n(p.area)} sq mi)` +
+    ? '<br><span class="muted">Borders changed between censuses: earlier totals are for a different area.</span>' : '';
+  return `<span class="t-name">${title}</span>, ${p.state}<br>${perSqMi(p.density)} people per sq mi in 1840 (${n(p.pop['1840'])} people, ${n(p.area)} sq mi)` +
     `<br><span class="muted">${series}</span>${changed}`;
 }

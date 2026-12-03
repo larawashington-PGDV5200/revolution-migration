@@ -402,3 +402,29 @@ D-001–D-003 were written after the fact (2026-10-30).
 - NARA banners are ~2.5 MB each (no thumbnail size).
 - Real mouse clicks on the map and Safari not tested (headless only).
 - Rerun W01 after any V01 rerun.
+
+## D-065 Journey stops snap to their county; final web pass · 2026-12-03
+**Why:** town stops were drawn at the town (43% of stops) while end circles, county lists and ads sat on the county centre, so points and lines didn't meet (Lara's screenshot); 492 town geocodes sat > 60 km from their own county (same-named towns).
+**Decided:** every stop on its county's centre; stops in a row in one county merge; veterans left with < 2 counties drop (12,226 → 11,905). Applied points snap too. UI: legibility re-step (dataviz ordinal check), line + size key, map frozen to the drawn extent, archival-atlas type (Caslon + Jost), clean-up. Orchestrator wrote the code (Lara's call, as D-059).
+**Rejected:** snap without merge (321 one-county "journeys"); a web-only snap (map and stats would disagree).
+**In → out:** D-034, D-054, T-029 → T-037, V01, web/src
+**Prompt:** P-011
+
+## D-066 Legend is the layer switch; type rules; simpler cards · 2026-12-03
+**Why:** Lara found T-037's pass too light: type hierarchy inconsistent, legend messy, filters too granular (P-012).
+**Decided:** type rules at the top of `web/src/style.css` (Caslon Display title only; EB Garamond for names and quotes; italic only for quotes from the files; spaced caps only for section labels; no bold). Legend entries toggle their layers, keys in their sections (Veterans, Land ads, Native land, Settlement), panel can be hidden. Stops filter, in/out-of-state filter and "Off" chips removed. Methodology and Sources split. Viewer zoom button removed. Ad circles merged into one per county (orchestrator call, see T-038).
+**Rejected:** keeping the in/out-of-state split on the map: mostly Maryland land in DC/Alexandria papers, not migration.
+**In → out:** D-065 → T-038
+**Prompt:** P-012
+
+## D-067 County panel on the right, stacked cards, map opens on the journeys · 2026-12-03
+**Why:** Lara (P-013): the map didn't open on the activity; the county list hid under the legend; scrolling shifted the page.
+**Decided:** opening fit on 99% of stops; county panel on the right with cards stacked over it below its header (header = back); open-map click closes all panels; hide-sidebar button; docked, window-relative panel widths; fly-to on journey open, smooth zoom and inertia.
+**In → out:** D-066 → T-039
+**Prompt:** P-013
+
+## D-068 Line weight tiers with keylines; scroll fixes · 2026-12-03
+**Why:** Lara (P-014): county lines didn't stand out, hover styling inconsistent, scrolling hard.
+**Decided:** base 1 px → county 2 px + keyline → active 3 px ink + keyline; county header is the back control; one contained scroll area per panel, hover paused while the list scrolls, default wheel zoom.
+**In → out:** D-067 → T-040
+**Prompt:** P-014

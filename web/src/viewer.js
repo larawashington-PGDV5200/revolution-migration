@@ -1,5 +1,5 @@
 // T-036: page viewer. A modal <dialog> (showModal gives the focus trap and Esc): the image fits the screen; a click
-// or the Zoom button toggles ≈2.5×, and the frame scrolls (or drags) to pan. Prev / next step through the items given
+// (or Enter / Z on the focused page, T-038: no Zoom button) toggles ≈2.5×, and the frame scrolls (or drags) to pan. Prev / next step through the items given
 // (a veteran's cited pages, a place's ads). Item = { src, alt, caption, link, linkText }.
 import { VIEWER } from './config.js';
 
@@ -12,7 +12,9 @@ const count = dlg.querySelector('.v-count');
 const link = dlg.querySelector('.v-link');
 const prevB = dlg.querySelector('.v-prev');
 const nextB = dlg.querySelector('.v-next');
-const zoomB = dlg.querySelector('.v-zoom');
+const closeB = dlg.querySelector('.v-close');
+frame.tabIndex = 0;
+frame.setAttribute('aria-label', 'Page image: click, or press Enter, to zoom in or out');
 
 let items = [];
 let at = 0;
@@ -36,8 +38,6 @@ function size(fx = 0.5, fy = 0) {
   img.style.width = `${w * k}px`;
   img.style.height = `${h * k}px`;
   frame.classList.toggle('zoomed', zoomed);
-  zoomB.setAttribute('aria-pressed', String(zoomed));
-  zoomB.textContent = zoomed ? 'Fit' : 'Zoom';
   // Keep the point under the click (or the top centre) in view.
   if (zoomed) {
     frame.scrollLeft = fx * w * k - frame.clientWidth / 2;
@@ -61,7 +61,7 @@ function show(i) {
   prevB.hidden = nextB.hidden = items.length < 2;
   prevB.disabled = at === 0;
   nextB.disabled = at === items.length - 1;
-  if (document.activeElement?.disabled || !dlg.contains(document.activeElement)) zoomB.focus(); // Next on the last page
+  if (document.activeElement?.disabled || !dlg.contains(document.activeElement)) closeB.focus(); // Next on the last page
   img.alt = it.alt;
   img.src = it.src;
 }
@@ -106,7 +106,12 @@ frame.addEventListener('click', (e) => {
   toggleZoom((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
 });
 
-zoomB.addEventListener('click', () => toggleZoom(0.5, zoomed ? 0 : 0.25));
+frame.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === 'z' || e.key === 'Z') {
+    e.preventDefault();
+    toggleZoom(0.5, zoomed ? 0 : 0.25);
+  }
+});
 prevB.addEventListener('click', () => at > 0 && show(at - 1));
 nextB.addEventListener('click', () => at < items.length - 1 && show(at + 1));
 dlg.querySelector('.v-close').addEventListener('click', () => dlg.close());

@@ -1,182 +1,95 @@
-// T-024: the side panel. Filters and key on top; below, one of two views: empty (intro) → county list (who
-// stopped there). The veteran card moved to the right-hand panel (drawer.js, T-036).
+// T-024 / T-038: the left sidebar. The legend is the layer switch, in four sections (veterans, land ads, Native land,
+// settlement): each entry toggles its layer (click again to turn it off) and carries its own key, dimmed while off.
+// Then Methodology and Sources. The county list (county.js) and the cards (drawer.js) are on the right (T-039).
 import {
-  STOP_CLASSES, INTRO, CAVEATS, COLORS, STATE_NAMES, CESSION, RESERVE, URBAN, CONTEXT_TOGGLES, COUNTY_POP,
+  STOP_CLASSES, INTRO, METHOD, SOURCES, COLORS, CESSION, RESERVE, URBAN, COUNTY_POP,
 } from './config.js';
 import { loadCountyPop, stateOf } from './data.js';
-import { shownJourneys } from './layers/journeys.js';
 import { cessionColor } from './layers/native.js';
-import { urbanRadius } from './layers/settlements.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => x.toLocaleString();
 const css = (rgb, a = 1) => `rgba(${rgb.join(',')},${a})`;
-const classHex = (cls) => STOP_CLASSES.find((c) => c.id === cls).hex;
-const plural = (k, one, many = `${one}s`) => `${n(k)} ${k === 1 ? one : many}`;
 
 // "NY → OH → IN → NY": the states in the order told, repeats in a row merged.
 export const route = (data, j) =>
   j.stops.map((s) => stateOf(data.counties[s.county])).filter((s, i, a) => i === 0 || s !== a[i - 1]).join(' → ');
 
+// Cession ramp as a CSS gradient, with year ticks.
+const [Y0, Y1] = CESSION.years;
+const cessionGradient = CESSION.ramp.map((_, i) => {
+  const y = Y0 + ((Y1 - Y0) * i) / (CESSION.ramp.length - 1);
+  return `${css(cessionColor(y), CESSION.alpha / 255)} ${(100 * i) / (CESSION.ramp.length - 1)}%`;
+}).join(', ');
+const cessionTicks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - Y0)) / (Y1 - Y0)}%">${y}</span>`).join('');
+
+// One legend entry: a toggle (box + name) and its key. swatch = the box fill when the layer is on.
+const entry = (id, name, swatch, key) => `<div class="entry" data-layer="${id}">
+  <button type="button" class="toggle" data-v="${id}" aria-pressed="false"><span class="box" style="--fill:${swatch}"></span>${name}</button>
+  <div class="key">${key}</div></div>`;
+const swatches = (items) => `<span class="swatches">${items.map(([fill, label, cls = '']) =>
+  `<span class="sw ${cls}"><i style="background:${fill}"></i>${label}</span>`).join('')}</span>`;
+
 export function initPanel(state, data, render) {
-  const content = document.getElementById('content');
-  const hoverName = (id) => {
-    if (state.hover === id) return;
-    state.hover = id;
-    render();
+  const legend = document.getElementById('legend');
+
+  document.querySelector('#panel .intro').textContent = INTRO;
+
+  const ramp = `linear-gradient(to right, ${STOP_CLASSES.map((c) => c.hex).join(', ')})`;
+  const popKey = (breaks) => {
+    if (!breaks) return '<p class="note">Loading…</p>';
+    const labels = [`under ${breaks[0]}`, ...breaks.slice(1).map((v, i) => `${breaks[i]}–${v}`), `${breaks.at(-1)}+`];
+    return `${swatches(COUNTY_POP.ramp.map((hex, i) => [hex, labels[i], 'block']))}
+      <p class="note">People per square mile. Blank: no census match.</p>`;
+  };
+  legend.innerHTML = `
+    <div class="group"><h2 class="label">Veterans</h2>
+      ${entry('journeys', 'Journeys', ramp, `${swatches(STOP_CLASSES.map((c) => [c.hex, c.label, 'line']))}
+        <p class="note">Line colour: number of places named. Circles: where journeys end, sized by veterans.</p>`)}
+    </div>
+    <div class="group"><h2 class="label">Land ads</h2>
+      ${entry('ads', 'Land for sale', css(COLORS.ads, 0.6), '<p class="note">Circles: counties named in newspaper land ads, 1770–1810, sized by number of ads.</p>')}
+    </div>
+    <div class="group"><h2 class="label">Native land</h2>
+      ${entry('cessions', 'Land ceded to the United States', css(cessionColor(1812), 0.8), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
+        <span class="ticks">${cessionTicks}</span><p class="note">Shade: year of the treaty cession.</p>`)}
+      ${entry('reserves', 'Reserves', css(RESERVE.fill), '<p class="note">Points; dates on hover.</p>')}
+    </div>
+    <div class="group"><h2 class="label">Settlement</h2>
+      ${entry('urban', 'Largest towns', css(URBAN.ink), '<p class="note">Sized by population at the last census listed.</p>')}
+      ${entry('countyPop', 'County population, 1840', COUNTY_POP.ramp[3], `<div class="pop-key">${popKey(null)}</div>`)}
+    </div>`;
+
+  // County population breaks come with its data file: fill the key once loaded (first toggle).
+  let popBreaks = null;
+  const fillPopKey = () => {
+    if (popBreaks || !state.countyPop) return;
+    loadCountyPop().then((c) => {
+      popBreaks = c.breaks;
+      legend.querySelector('.pop-key').innerHTML = popKey(popBreaks);
+    }).catch(() => {});
   };
 
-  // Stops chips: All · 2 · 3 · 4 · 5+ (the chips are also the colour key).
-  const stopChips = document.getElementById('stop-chips');
-  const chip = (value, label, swatch) =>
-    `<button type="button" data-v="${value}" aria-pressed="false">${swatch ? `<i style="background:${swatch}"></i>` : ''}${label}</button>`;
-  stopChips.innerHTML = chip('', 'All') + STOP_CLASSES.map((c) => chip(c.id, c.label, c.hex)).join('') + chip('off', 'Off');
-  stopChips.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
+  legend.addEventListener('click', (e) => {
+    const b = e.target.closest('button.toggle');
     if (!b) return;
-    // "Off" hides the journey layers (to click land ads on their own); any other chip turns them back on.
-    state.journeys = b.dataset.v !== 'off';
-    if (state.journeys) state.stops = b.dataset.v === '' ? null : Number(b.dataset.v);
-    update();
-    render();
-  });
-
-  const adChips = document.getElementById('ad-chips');
-  adChips.innerHTML = [['both', 'Both'], ['in', 'In-state'], ['out', 'Out-of-state'], ['off', 'Off']]
-    .map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('');
-  adChips.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.ads = b.dataset.v;
-    update();
-    render();
-  });
-
-  // T-027 context toggles: each chip switches one layer on or off (all off at first).
-  const contextChips = document.getElementById('context-chips');
-  contextChips.innerHTML = CONTEXT_TOGGLES.map(({ id, label, soon }) =>
-    `<button type="button" data-v="${id}" aria-pressed="false"${soon ? ' disabled title="Coming: county census source under review"' : ''}>${label}</button>`).join('');
-  contextChips.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
     state[b.dataset.v] = !state[b.dataset.v];
     update();
     render();
   });
 
-  // Context key: shown only for the layers that are on.
-  const contextKey = document.getElementById('context-key');
-  const [y0, y1] = CESSION.years;
-  const stops = CESSION.ramp.map((_, i) => {
-    const y = y0 + ((y1 - y0) * i) / (CESSION.ramp.length - 1);
-    return `${css(cessionColor(y), CESSION.alpha / 255)} ${(100 * i) / (CESSION.ramp.length - 1)}%`;
-  }).join(', ');
-  const ticks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - y0)) / (y1 - y0)}%">${y}</span>`).join('');
-  const keyParts = {
-    cessions: `<div class="k ramp"><span>Native land ceded to the United States, by year</span>
-      <i class="bar" style="background:linear-gradient(to right, ${stops})"></i><span class="ticks">${ticks}</span></div>`,
-    reserves: `<span class="k"><i class="ring" style="background:${css(RESERVE.fill)};border-color:#fcf9f2"></i>Native reserve (dates in the tooltip)</span>`,
-    urban: `<span class="k"><i class="ring" style="width:${2 * urbanRadius(10000)}px;height:${2 * urbanRadius(10000)}px;background:${css(URBAN.ink)};border-color:#fcf9f2"></i>largest towns (size = people at the last census listed; 10,000 shown)</span>`,
-  };
-  // T-028: county population key, one swatch per class; the breaks come with the data file.
-  let popBreaks = null;
-  const popKey = () => {
-    if (!popBreaks) return '<span class="k">County population: loading…</span>';
-    const b = popBreaks;
-    const labels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
-    const sw = (hex, label) => `<span class="cls"><i style="background:${hex}"></i>${label}</span>`;
-    return `<div class="k classes"><span>People per square mile, 1840 (county population ÷ land area)</span>
-      <span class="row">${COUNTY_POP.ramp.map((hex, i) => sw(hex, labels[i])).join('')}
-      ${sw(css(COUNTY_POP.none.slice(0, 3)), 'no census match')}</span></div>`;
-  };
-  const updateContextKey = () => {
-    if (state.countyPop && !popBreaks) {
-      loadCountyPop().then((c) => {
-        popBreaks = c.breaks;
-        updateContextKey();
-      }).catch(() => {});
-    }
-    const on = [...Object.keys(keyParts), 'countyPop'].filter((k) => state[k]);
-    contextKey.hidden = !on.length;
-    contextKey.innerHTML = on.map((k) => (k === 'countyPop' ? popKey() : keyParts[k])).join('');
-  };
+  // Methodology (what goes on the map and why) and Sources.
+  document.querySelector('#method dl').innerHTML = METHOD
+    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d.replace('{n}', n(data.journeys.length)))}</dd>`).join('');
+  document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${esc(t)}</li>`).join('');
 
-  document.getElementById('key').innerHTML = `
-    <span class="k"><i class="ring end" style="border-color:${css(COLORS.end, 0.75)};background:${css(COLORS.end, 0.18)}"></i>journeys end here (size = veterans)</span>
-    <span class="k"><i class="ring" style="background:${css(COLORS.ads, 0.47)};border-color:transparent"></i>land ads, paper in the same state</span>
-    <span class="k"><i class="ring" style="border-color:${css(COLORS.ads, 0.9)}"></i>land ads, paper in another state</span>`;
-
-  document.querySelector('#about ul').innerHTML =
-    CAVEATS.map((t) => `<li>${esc(t.replace('{n}', n(data.journeys.length)))}</li>`).join('');
-
-  const press = (box, v) => {
-    for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.v === v));
-  };
-
-  // Hover a name = highlight; click = lock + card in the right-hand panel.
-  function wireNames(list) {
-    list.addEventListener('mouseover', (e) => hoverName(e.target.closest('[data-id]')?.dataset.id ?? null));
-    list.addEventListener('mouseleave', () => hoverName(null));
-    list.addEventListener('focusin', (e) => hoverName(e.target.closest('[data-id]')?.dataset.id ?? null));
-    list.addEventListener('click', (e) => {
-      const li = e.target.closest('[data-id]');
-      if (!li) return;
-      li.focus(); // Safari doesn't focus a clicked button; the drawer returns focus here on close
-      state.locked = li.dataset.id;
-      state.place = null;
-      state.hover = null;
-      update();
-      render();
-    });
-  }
-
-  function emptyView() {
-    content.innerHTML = `<p class="intro">${esc(INTRO)}</p>
-      <p class="muted">Click a line for that veteran’s declaration, a dark circle for everyone who stopped in that county,
-        or a teal circle for the original land ads printed about that place. Hover a line to see whose it is.</p>`;
-  }
-
-  function countyView() {
-    const c = data.counties[state.county];
-    const shown = new Set(shownJourneys(data, state).map((j) => j.id));
-    const rows = [...(data.byCounty.get(state.county)?.values() ?? [])]
-      .filter((r) => shown.has(r.journey.id))
-      .sort((a, b) => b.journey.n - a.journey.n || a.journey.name.localeCompare(b.journey.name));
-    const ended = rows.filter((r) => r.tags.has('ended')).length;
-    const filterNote = state.stops == null ? '' : ` (journeys of ${STOP_CLASSES.find((s) => s.id === state.stops).label} stops only)`;
-    const order = ['born', 'enlisted', 'moved', 'ended'];
-    content.innerHTML = `<div class="bar"><span class="crumb">County</span><button type="button" class="close" aria-label="Close">×</button></div>
-      <h2>${esc(c.label.replace(/ (\w\w)$/, ` ${STATE_NAMES[stateOf(c)] ?? stateOf(c)}`))}</h2>
-      <p class="meta">${plural(rows.length, 'veteran')} stopped here · ${plural(ended, 'journey')} ended here${filterNote}</p>
-      <ul class="vets">${rows.map(({ journey: j, tags }) => `<li><button type="button" data-id="${j.id}">
-        <i style="background:${classHex(j.cls)}"></i><span class="name">${esc(j.name)}</span>
-        <span class="n">${j.n}</span><span class="tags">${order.filter((t) => tags.has(t)).join(' · ')}</span></button></li>`).join('')}</ul>
-      ${rows.length ? '' : '<p class="muted">No journey in this filter stops here.</p>'}`;
-    content.querySelector('.close').addEventListener('click', () => {
-      state.county = null;
-      update();
-      render();
-    });
-    wireNames(content.querySelector('.vets'));
-  }
-
-  let shownKey = null;
   function update() {
-    press(stopChips, !state.journeys ? 'off' : state.stops == null ? '' : String(state.stops));
-    press(adChips, state.ads);
-    for (const b of contextChips.children) b.setAttribute('aria-pressed', String(Boolean(state[b.dataset.v])));
-    updateContextKey();
-    // Redraw the list only when the county or a filter changed, so its scroll and focus survive opening a card.
-    const key = state.county == null ? 'empty' : [state.county, state.stops, state.outcome, state.hasBorn, state.theme].join('|');
-    if (key !== shownKey) {
-      shownKey = key;
-      if (state.county != null) countyView();
-      else emptyView();
+    for (const b of legend.querySelectorAll('button.toggle')) {
+      const on = Boolean(state[b.dataset.v]);
+      b.setAttribute('aria-pressed', String(on));
+      b.closest('.entry').classList.toggle('off', !on);
     }
-    for (const b of content.querySelectorAll('[data-id]')) {
-      if (b.dataset.id === state.locked) b.setAttribute('aria-current', 'true');
-      else b.removeAttribute('aria-current');
-    }
+    fillPopKey();
   }
 
   update();

@@ -875,3 +875,23 @@ Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that 
 > not on the left panel where all of the other layers and legends are, but a separate pop-up window … on the right would be better.
 
 **Result:** T-034–T-036, B-055–B-058, right-hand source panel with NARA banner and land-ad gallery.
+
+### P-011 Final pass before the narrative · 2026-12-03 · D-065
+> we've rolled up towns into counties- still some mismatch on journey lines and points on the map- pls can we fix. also want to do an overall ux/ui pass … want aesthetic to be archival national geographic … also want to freeze the map where we aren't rendering the western states.
+
+**Result:** T-037: stops snapped to counties (11,905 journeys), UI pass. No subagent briefs (orchestrator did the work).
+
+### P-012 The UX pass isn't done · 2026-12-03 · D-066
+> Not happy with the UX pass … The current typography hierarchy is all over the place … Can we please define rules for italics? Should only be used when it's a direct quote taken from the files … for journeys and land ads, remove the off button … I don't think we need to filter by the number of journeys, since that's an inaccurate metric anyway.
+
+**Result:** T-038: legend as layer switch, type rules, Methodology + Sources, simpler cards, ad circles merged.
+
+### P-013 Panels, centring and scrolling · 2026-12-03 · D-067
+> on page load, the map isn't centered on the actual activity … also move the county panel to pop up on the right … when clicking a veteran from the county panel, keep the county panel underneath … clicking on a open place on the map should close all panels.
+
+**Result:** T-039.
+
+### P-014 Line tiers and scrolling · 2026-12-03 · D-068
+> when clicking on a county, the highlighted lines, need to add a keyline and upweight the lines … the multiple lines should be a tier down in weight from the hovered lines. the scrolling is still a bit difficult- can we just follow best practices and simplify and fix here pls.
+
+**Result:** T-040.

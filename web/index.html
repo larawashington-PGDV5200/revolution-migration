@@ -13,29 +13,33 @@
     <aside id="panel">
       <header>
         <h1>Revolution Migration</h1>
-        <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
+        <button id="collapse" type="button" class="icon-btn" aria-expanded="true" aria-controls="panel" aria-label="Hide sidebar" title="Hide sidebar">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </header>
-      <section id="controls">
-        <div class="row"><span class="lbl">Journeys</span><div id="stop-chips" class="chips" role="group" aria-label="Journeys by number of stops, or off"></div></div>
-        <div class="row"><span class="lbl">Land ads</span><div id="ad-chips" class="chips" role="group" aria-label="Land ads"></div></div>
-        <div class="row"><span class="lbl">Context</span><div id="context-chips" class="chips" role="group" aria-label="Context layers"></div></div>
-        <div id="key"></div>
-        <div id="context-key" hidden></div>
+      <div id="panel-body">
+        <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
+        <p class="intro"></p>
+        <!-- T-038: the legend is the layer switch: each entry toggles its layer; its key sits under it. Filled by panel.js -->
+        <section id="legend" aria-label="Map layers"></section>
         <button id="reset" type="button" class="link">Reset view</button>
-      </section>
-      <section id="content" aria-live="polite"></section>
-      <details id="about">
-        <summary>About the data</summary>
-        <ul></ul>
-        <p>Sources: NARA Revolutionary War pension files and Library of Congress Chronicling America (1770–1810), via
-          <a href="https://huggingface.co/RevolutionCrossroads" target="_blank" rel="noopener">Revolution Crossroads</a>.</p>
-        <p>Context layers: Native land ceded, USDA Forest Service, Tribal Ceded Lands (Royce 1899), CC BY 4.0; reserves,
-          project research (R4); largest towns: Gibson (1998), US Census Bureau working paper 27, the 1840 top 100 (≥ 4,226) plus an earlier census for 11 places not in that list.</p>
-        <p>County population: Forstall, Richard L. 1996. <em>Population of States and Counties of the United States: 1790–1990.</em>
-          Washington, DC: US Bureau of the Census (public domain). Shading = people per square mile of land in 1840; totals are as
-          reported for the county as it was at each census, not adjusted when counties split. Boundaries: Newberry Library,
-          Atlas of Historical County Boundaries.</p>
-      </details>
+        <details class="about" id="method"><summary>Methodology</summary><dl></dl></details>
+        <details class="about" id="sources"><summary>Sources</summary><ul></ul></details>
+      </div>
+    </aside>
+
+    <!-- T-039: shown when the sidebar is hidden -->
+    <button id="expand" type="button" class="icon-btn" aria-controls="panel" aria-label="Show sidebar" title="Show sidebar" hidden>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+
+    <!-- T-039: county panel on the right (src/county.js); a veteran or land-ad card stacks over it, header left readable -->
+    <aside id="county" aria-labelledby="county-title">
+      <div class="c-head">
+        <div class="bar"><span class="crumb">County</span>
+          <button type="button" class="close" aria-label="Close county">×</button></div>
+        <h2 id="county-title"></h2>
+        <p class="meta"></p>
+      </div>
+      <div class="c-body"></div>
     </aside>
 
     <!-- T-036: right-hand source panel (veteran card or land-ad gallery), filled by src/drawer.js -->
@@ -52,9 +56,8 @@
         <span class="v-count"></span>
         <button type="button" class="v-prev" aria-label="Previous page">‹ Prev</button>
         <button type="button" class="v-next" aria-label="Next page">Next ›</button>
-        <button type="button" class="v-zoom" aria-pressed="false" autofocus>Zoom</button>
         <a class="v-link" target="_blank" rel="noopener"></a>
-        <button type="button" class="v-close" aria-label="Close viewer">×</button>
+        <button type="button" class="v-close" aria-label="Close viewer" autofocus>×</button>
       </div>
       <div class="v-frame"><img alt="" hidden><p class="v-status" role="status"></p></div>
     </dialog>

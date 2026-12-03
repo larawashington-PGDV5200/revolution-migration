@@ -2,7 +2,7 @@
 // a dot at each stop; endpoint circles per county, sized by veterans whose journey ends there.
 import { PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { DataFilterExtension } from '@deck.gl/extensions';
-import { COLORS, LINE, STOP_CLASSES, END_RADIUS } from '../config.js';
+import { COLORS, LINE, STOP_CLASSES, END_RADIUS, TIERS, KEYLINE } from '../config.js';
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const CLASS_RGB = new Map(STOP_CLASSES.map((c) => [c.id, rgb(c.hex)]));
@@ -19,7 +19,7 @@ export const filterRange = (state) => [
   state.hasBorn == null ? [0, 1] : [state.hasBorn, state.hasBorn],
   [1, 1],
 ];
-const passes = (j, state, t) => filterValue(j, t).every((v, k) => v >= filterRange(state)[k][0] && v <= filterRange(state)[k][1]);
+const passes = (j, range, t) => filterValue(j, t).every((v, k) => v >= range[k][0] && v <= range[k][1]);
 
 let allStops = null;
 const stopsOf = (data) => (allStops ??= data.journeys.flatMap((j) => j.stops.map((s) => ({ ...s, j }))));
@@ -31,7 +31,8 @@ function filtered(data, state) {
   const t = themeIdx(data, state);
   const key = [state.stops, state.outcome, state.hasBorn, t].join();
   if (!cache.has(key)) {
-    const journeys = data.journeys.filter((j) => passes(j, state, t));
+    const range = filterRange(state);
+    const journeys = data.journeys.filter((j) => passes(j, range, t));
     const n = new Map();
     for (const j of journeys) {
       const c = j.stops[j.n - 1].county;
@@ -67,7 +68,7 @@ export function journeyLayers(data, state) {
       data: journeys,
       getPath: (j) => j.path,
       getColor: (j) => [...CLASS_RGB.get(j.cls), alpha(j)],
-      getWidth: LINE.width,
+      getWidth: TIERS.base.width,
       widthUnits: 'pixels',
       capRounded: true,
       jointRounded: true,
@@ -94,7 +95,31 @@ export function journeyLayers(data, state) {
       updateTriggers: { getFillColor: trigger, getFilterValue: t },
     }),
   ];
-  const layers = [
+  // Tier 2 (T-040): journeys through the selected county, on top of the base lines and the ad circles, with a keyline.
+  const layers = [];
+  if (through) {
+    const shown = new Set(filtered(data, state).journeys.map((j) => j.id));
+    const sel = [...through.keys()].filter((id) => shown.has(id)).map((id) => data.byId.get(id))
+      .sort((a, b) => a.n - b.n); // many-stop journeys on top, as in the base layer
+    const tier = (id, color, width) => new PathLayer({
+      id,
+      data: sel,
+      getPath: (j) => j.path,
+      getColor: color,
+      getWidth: width,
+      widthUnits: 'pixels',
+      capRounded: true,
+      jointRounded: true,
+      opacity: active ? 0.45 : 1, // a tier below the hovered / open veteran
+      pickable: id === 'county-lines',
+      updateTriggers: { getColor: state.county },
+    });
+    layers.push(
+      tier('county-keyline', KEYLINE, TIERS.county.width + 2 * TIERS.county.keyline),
+      tier('county-lines', (j) => [...CLASS_RGB.get(j.cls), 255], TIERS.county.width),
+    );
+  }
+  layers.push(
     new ScatterplotLayer({
       id: 'ends',
       data: ends,
@@ -110,7 +135,7 @@ export function journeyLayers(data, state) {
       pickable: true,
       updateTriggers: { getLineColor: state.county, getLineWidth: state.county },
     }),
-  ];
+  );
 
   // The selected county, also when no journey ends there.
   if (state.county != null && !ends.some((d) => d.county === state.county)) {
@@ -128,16 +153,24 @@ export function journeyLayers(data, state) {
     }));
   }
 
-  // The hovered or locked veteran: ink, on top, stops numbered in the order told.
+  // The hovered or locked veteran: ink, on top, stops numbered in the order told. A county told twice (A → B → A)
+  // gets one marker with both numbers ("1·3"), widened to fit them (T-037).
   if (active) {
-    const numbered = active.stops.map((s, i) => ({ ...s, i }));
+    const at = new Map();
+    active.stops.forEach((s, i) => {
+      const key = s.county;
+      if (!at.has(key)) at.set(key, { ...s, nums: [] });
+      at.get(key).nums.push(i + 1);
+    });
+    const numbered = [...at.values()].map((s) => ({ ...s, label: s.nums.join('·') }));
+    const markerR = (s) => 7 + 2.8 * Math.max(0, s.label.length - 1);
     layers.push(
       new PathLayer({
         id: 'active-halo',
         data: [active],
         getPath: (j) => j.path,
-        getColor: [255, 252, 245, 220],
-        getWidth: 6,
+        getColor: KEYLINE,
+        getWidth: TIERS.active.width + 2 * TIERS.active.keyline,
         widthUnits: 'pixels',
         capRounded: true,
         jointRounded: true,
@@ -147,7 +180,7 @@ export function journeyLayers(data, state) {
         data: [active],
         getPath: (j) => j.path,
         getColor: COLORS.ink,
-        getWidth: 2.5,
+        getWidth: TIERS.active.width,
         widthUnits: 'pixels',
         capRounded: true,
         jointRounded: true,
@@ -156,22 +189,20 @@ export function journeyLayers(data, state) {
         id: 'active-stops',
         data: numbered,
         getPosition: (s) => s.position,
-        getRadius: 7,
+        getRadius: markerR,
         radiusUnits: 'pixels',
         getFillColor: COLORS.ink,
         stroked: true,
-        getLineColor: [255, 252, 245, 255],
-        getLineWidth: 1.5,
+        getLineColor: KEYLINE,
+        getLineWidth: TIERS.active.keyline,
         lineWidthUnits: 'pixels',
       }),
       new TextLayer({
         id: 'active-numbers',
         data: numbered,
         getPosition: (s) => s.position,
-        // A stop told twice at one place (A → B → A) gets both numbers.
-        getText: (s) => numbered.filter((t) => t.position[0] === s.position[0] && t.position[1] === s.position[1])
-          .map((t) => t.i + 1).join('·'),
-        getSize: 10,
+        getText: (s) => s.label,
+        getSize: (s) => (s.label.length > 3 ? 9 : 10),
         getColor: [255, 252, 245, 255],
         fontFamily: 'system-ui, sans-serif',
         fontWeight: 700,

@@ -51,12 +51,12 @@ export function nativeLayers(ctx, state) {
 export function nativeTooltip(layerId, object) {
   if (layerId === 'cessions') {
     const p = object.properties;
-    return `<strong>${p.nation}</strong><br>ceded ${p.year}<br><span class="muted">Royce area ${p.royce}</span>`;
+    return `<span class="t-name">${p.nation}</span><br>ceded ${p.year}<br><span class="muted">Royce area ${p.royce}</span>`;
   }
   if (layerId === 'reserves') {
     const est = object.established ? `established ${object.established}` : 'date established not found';
     const end = object.ended ? `ended ${object.ended}` : 'no end date';
-    return `<strong>${object.name}</strong><br>${object.nation}<br>${est}; ${end}`;
+    return `<span class="t-name">${object.name}</span><br>${object.nation}<br>${est}; ${end}`;
   }
   return null;
 }
