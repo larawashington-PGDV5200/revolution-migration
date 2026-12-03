@@ -16,7 +16,7 @@
         <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
       </header>
       <section id="controls">
-        <div class="row"><span class="lbl">Stops</span><div id="stop-chips" class="chips" role="group" aria-label="Number of stops"></div></div>
+        <div class="row"><span class="lbl">Journeys</span><div id="stop-chips" class="chips" role="group" aria-label="Journeys by number of stops, or off"></div></div>
         <div class="row"><span class="lbl">Land ads</span><div id="ad-chips" class="chips" role="group" aria-label="Land ads"></div></div>
         <div class="row"><span class="lbl">Context</span><div id="context-chips" class="chips" role="group" aria-label="Context layers"></div></div>
         <div id="key"></div>
@@ -37,6 +37,27 @@
           Atlas of Historical County Boundaries.</p>
       </details>
     </aside>
+
+    <!-- T-033: right-hand source panel (veteran card or land-ad gallery), filled by src/drawer.js -->
+    <!-- DOM order = Tab order: heading → banner → stops → ×; CSS puts the bar and the banner on top. -->
+    <aside id="drawer" aria-labelledby="drawer-title">
+      <div class="d-body"></div>
+      <div class="bar"><span class="crumb"></span><button type="button" class="close" aria-label="Close panel">×</button></div>
+    </aside>
+
+    <!-- T-033: page viewer, src/viewer.js -->
+    <dialog id="viewer" aria-labelledby="viewer-caption">
+      <div class="v-bar">
+        <p id="viewer-caption"></p>
+        <span class="v-count"></span>
+        <button type="button" class="v-prev" aria-label="Previous page">‹ Prev</button>
+        <button type="button" class="v-next" aria-label="Next page">Next ›</button>
+        <button type="button" class="v-zoom" aria-pressed="false" autofocus>Zoom</button>
+        <a class="v-link" target="_blank" rel="noopener"></a>
+        <button type="button" class="v-close" aria-label="Close viewer">×</button>
+      </div>
+      <div class="v-frame"><img alt="" hidden><p class="v-status" role="status"></p></div>
+    </dialog>
 
     <p id="hint" hidden></p>
     <script type="module" src="./src/main.js"></script>
