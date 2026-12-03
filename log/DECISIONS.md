@@ -181,3 +181,65 @@ D-001–D-003 were written after the fact (2026-10-30).
 ## D-033 Tester run stopped, deferred · 2026-11-24
 **Why:** Lara stopped B-039 before it reported. She will do a full pass of the Native zones herself (T-022).
 **In → out:** T-012 workstream D → deferred
+
+## D-034 Scope reset: veteran journeys at county grain · 2026-12-02
+**Why:** layers at state, town and county grain didn't match, there were too many sources, and the Native layer felt forced.
+**Decided:** the project centres on the HF Revolution Crossroads pension files and newspaper ads; each veteran's journey (birth → enlistment → moves → last residence) is shown at county grain. Kept locally for the professor: the exploded view (`v2-exploded` tag, `archive/v2-exploded/`).
+**Rejected:** the exploded stack, infrastructure, post offices, flows and the decade timeline (cut). Replaces D-014; Native and settlements partly return in D-038.
+**In → out:** D-014, D-025, D-026 → T-024 journeys map
+**Prompt:** P-005, B-045
+
+## D-035 A05 rewritten to v2 · 2026-12-02
+**Why:** town→county placement and removal triggers were too loose; spot checks after the rewrite: ~90–95% born/enlisted, ~85% removals.
+**Decided:** method `declaration_regex_v2`; town→county via the Blevins & Helbock post-office gazetteer (CC0, read remotely); FOREIGN birthplace skipped; tighter removed_to triggers; death places dropped (last known residence is enough); new interim `service` table (service_start/end) merged into households by A08.
+**Result:** A07 labels are now stale (re-label owed). T-025 fixed three further A05 errors (its own Result).
+**In → out:** D-013, T-024 → A05 v2, A08 (cell 8.5b), `service` table
+**Prompt:** B-046
+
+## D-036 Map encoding for journeys and ads · 2026-12-02
+**Why:** Lara found it hard to see how many stops each veteran has and how to click a veteran (P-006).
+**Decided:** one line per veteran at low opacity, no width encoding; only fully located journeys; endpoint circles; colour by number of stops; no timeline. Ads split in-state (filled) and out-of-state (ring). Post offices removed. Click a county → list → veteran card. A short featured list instead of name search.
+**Deferred:** the state view (it would cover the whole dataset).
+**In → out:** D-034, P-006 → T-024 web rebuild
+**Prompt:** P-006, B-045
+
+## D-037 Stop order is narrative, service years are detail · 2026-12-02
+**Why:** most moves have no year, so the map shows the sequence of stops; service years only add detail on the individual veteran.
+**Decided:** stop order is narrative order, not dated. Service years appear only on the individual veteran. Bounty-land locations are not mapped: they are rarely stated (~300 files, state or district level).
+**In → out:** D-034, A05 v2 → journey rule in A05/V01
+
+## D-038 Story v3: Native cessions and settlements return as beats + toggles · 2026-12-02
+**Why:** the v2 STORY.md focused too much on the pension files alone; Lara wanted the wider context back "while maintaining control over the narrative" (P-007).
+**Decided:** open with one cherry-picked veteran (birth-county quote cropped from the scan, service, move + reason quote, a land ad for that place); zoom out to all journeys (Periscopic-style); Native cessions shaded by cession year with reserves as points; settlements (Gibson urban places + Forstall 1996 county population); then explore with toggles. Time is disregarded.
+**Rejected:** the decade timeline (stays cut, D-034). Partly reverses D-034 for Native and settlements.
+**In → out:** D-034, `docs/STORY.md` (v3) → T-026 master, T-027 context layers, T-028 county population
+**Prompt:** P-007, B-047–B-051
+
+## D-039 Outcome beat cut · 2026-12-02
+**Why:** Lara's call.
+**Decided:** the rejected-vs-successful and awards beat is cut. Earlier the same session a "successful" tag (S/W) and award examples had been planned in T-024a.
+**In → out:** T-024a, D-038 → `docs/STORY.md` (v3)
+
+## D-040 Rejection compared only within readable declarations · 2026-12-02
+**Why:** files with no readable declaration are 39–44% rejected, which confounds the raw comparison.
+**Decided:** compare rejection only among files with a readable declaration (13% → 25% by number of stops).
+**In → out:** A08 / V01 stats → `story_stats.json`, STORY.md numbers (refreshed in B-046a)
+
+## D-041 Shortlist criteria and scan captions · 2026-12-02
+**Why:** the strict criteria left only 7 candidates; relaxing the enlistment place gave 58. Clerks wrote most declarations, so a scan is not "in his hand".
+**Decided:** enlistment place relaxed to served state + service years. Scan crops are captioned "from his declaration". No handwriting fonts.
+**In → out:** T-026 → B-047 shortlist (`docs/storyboard/SHORTLIST.md`)
+**Prompt:** B-047
+
+## D-042 Framing: recorded, co-located, not caused · 2026-12-02
+**Why:** ads are mostly local to the paper's state, so they are not evidence that people moved toward advertised land.
+**Decided:** text says pension files "recorded where they lived", not that veterans "told the government". Show co-location, not cause.
+**In → out:** D-038 → STORY.md wording, R13 (B-049)
+
+## Open (retro owed) · session 2026-12-02
+- PLAN.md rewrite (it still describes the exploded stack).
+- A07 re-label for A05 v2.
+- Whether to remove archived files from git.
+- Story mode build after the veteran pick.
+- CLAUDE.md's project description still mentions Native reservations as a "countermovement" layer; for Lara to review.
+- Per-brief approvals were waived for this session; confirm in the retro.

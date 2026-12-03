@@ -714,6 +714,91 @@ Output: A05, V01, docs/STORY.md, refreshed web/data; append to T-025 Result.
 Report back: dated removals before/after (vs 5,890 / 1,950), ≤1810, featured veterans' years, every STORY.md number changed (old → new).
 ```
 
+### Task files from 2026-12-02 (scope reset → journeys → story v3)
+Per-brief approval waived by Lara this session; retro owed.
+- `tasks/T-024-journeys-map.md` → B-045, B-045b (T-025 → B-046, B-046a; its Result is in `tasks/T-025-a05-fixes.md`)
+- `tasks/T-024a-story-data-addendum.md` → B-045a
+- `tasks/T-026-story-v3-master.md` → sub-briefs A–D logged verbatim when dispatched: A = B-047, B = B-048, C = B-049, D = B-050 (task `tasks/T-027-context-layers.md`). B-051 (`tasks/T-028-county-population.md`) followed.
+
+### B-052 Service years fix + last-residence export · coder · 2026-12-03 · T-031-service-years-last-residence.md (renumbered from T-029: clash with T-029-journey-rule-relax)
+**Status:** under master brief T-026 (D-032), sent 2026-12-03 · output reviewed by Lara: ☐
+```text
+Goal: Fix service-year extraction in A05 and export a last-known-residence table for story beat 7 and the explore map.
+Context: docs/STORY.md (v3, beats 2 and 7); A05_residences.ipynb (service section → data/interim/service.parquet → households.service_start/end); A08; V01_journeys.ipynb; T-025 Result + addendum B-046a for the year rules already in A05.
+Do: 1) find why service years miss enlistment years written before the trigger (Burnham 54114332: "about the 12th or 15th of May 1775. he enlisted" → A05 gives 1779–1779 from "1779 when he again entered into the service"); fix so start = earliest and end = latest plausible service year (1775–1783) across all service mentions in the declaration, pre- and post-trigger, with the T-025 guards ("until", next statement); print before/after counts (files with service years, start-year histogram, start = end share) and read 15 changed rows; 2) rerun A05 → A08 → V01; 3) add a last-known-residence export (in V01 or a new V03_residence.ipynb, your call) → web/data/last_residence.json: one row per place (town or county precision only) with lon, lat, label, state, precision, n_veterans, n_widow_files, and n_single_place (people whose only located place it is); use the latest residence per file (now_resides / last stop / applied-from: state the rule); include files with only one located place; veterans and widows counted separately, never merged silently; 4) print totals: files placed, by precision, how many have no journey (1 place), top 10 places.
+Don't: change other triggers or the journey rule; build the layer or story mode; edit web/src; add sources; edit data/raw; commit or push; screenshots.
+Output: edited A05 (+ Notes), rerun A08/V01, new export file + its notebook section, Result section in this file.
+Report back: before/after service counts, Burnham's service years after the fix, last_residence counts (places, veterans, widow files, single-place), file size, the "latest residence" rule used, anything odd.
+```
+
+### B-053 Burnham fact check · historian · 2026-12-03 · T-026 (E)
+**Status:** under master brief T-026 (D-032), sent 2026-12-03 · output reviewed by Lara: ☐
+```text
+Goal: Verify the facts of Gurdin Burnham's service and moves that the story will state.
+Context: docs/STORY.md ("Opening veteran" section and beats 1–4); his declaration text is in data/interim/pages_decl.parquet (NAID 54114332, pages 4–8; read-only); pension file S31585.
+Do: 1) check: fireship attack on the Phoenix and Rose (date, place, who commanded the fireships; is a Capt. Thomas killed?); the Continental ship Alfred under Elisha Hinman, 1777–78 cruise with the Raleigh, capture off Barbados (date, captors), prisoners at Bridgetown; brig Nancy 1779 and prison ship Felicity; Capt. George Pitkin's 1775 company / Col. Pitkin; 2) check the places existed as named when he says: Wayne Co. KY, Knox Co. TN, Vigo Co. IN, Edgar Co. IL, Preston's Ironworks / Rye Valley (Wythe Co. VA); 3) check STORY.md's estimated years table for any impossibility (county formed after he says he arrived); 4) one sentence on the 1777 Buckingham ad (Anthony Winston) if a source exists.
+Don't: write code or data files; edit STORY.md.
+Output: research/R14-burnham.md, Chicago author-date; per claim: supported / partly / not found.
+Report back: claims that fail or need rewording, and any year in the stop table to change.
+```
+
+### B-054 Burnham crops + transcriptions · data-analyst · 2026-12-03 · T-026 (E)
+**Status:** under master brief T-026 (D-032), sent 2026-12-03 · output reviewed by Lara: ☐
+```text
+Goal: Make Burnham's quote crops and proofread transcriptions for the story.
+Context: docs/STORY.md beats 1–4 and "Making the handwriting legible"; docs/storyboard/SHORTLIST.md §2 and shortlist/ (existing crops, method and scale notes in SOURCES.md); docs/DATA.md.
+Do: 1) make crops: p. 7 fireship passage ("…severely & powerfully burnt … to swim to shore a distance of two miles"), p. 8 post-war line ("after the close of the revolutionary war … Buckingham county … where married"), p. 8 west line ("moved to Wayne county … finally in May 1832, moved into Edgar county"); check the existing p. 4, p. 6 crops frame the quoted words; view every crop; 2) for each quote in STORY.md beats 1–4 (and the ad), write a line-for-line transcription proofread against the page image (not the OCR alone): keep spelling and punctuation, [illegible] for gaps, note each OCR correction; 3) for the ad, mark the selling words to highlight.
+Don't: download raw datasets (fetch page images remotely, save only crops); edit notebooks or STORY.md; commit.
+Output: docs/storyboard/burnham/ (crops, NAID_page_what.jpg) + docs/storyboard/burnham/TRANSCRIPTS.md (one section per quote: crop file, page, transcription with line breaks matching the crop, OCR corrections).
+Report back: crops made and viewed, quotes where the image disagrees with the OCR, anything illegible.
+```
+
+Also 2026-12-03, no brief (Lara: "just do it"): orchestrator fixed C01 cession dates (+1 day on 12:00 UTC dates, R13 §2a), C01 WEB_DIR → archive/v2-exploded/data, reran C01 + V02.
+
+### B-055 Declaration scans sidecar · data-analyst · 2026-12-03 · T-031
+**Status:** approved by Lara 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
+```text
+Goal: Link the NARA page image of each mapped veteran's declaration page and cited pages, as web/data/scans/{0-9}.json.
+Context: tasks/T-031-declaration-scans.md (data contract, Done when); docs/DATA.md; rx-pipeline/config.py (pension rev); method notes in docs/storyboard/shortlist/SOURCES.md. Work in the worktree /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads--source-panel (data/ and .venv are linked in). Current journeys + card files (read only): /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads/web/data/{journeys_county.json,veterans/}.
+Do: 1) write rx-pipeline/scripts/W01_scans.py (args --src, --out; DuckDB); 2) NAIDs from journeys_county.json; pages = declaration page (pages_decl rule in T-031) + every page in the card's stops and reasons; 3) one remote query for pageImageURL filtered to those NAIDs, store the path after https://catalog.archives.gov/medialive/; 4) write the 10 parts; 5) check 20 random URLs (HTTP 200, image/jpeg, ranged/HEAD requests are fine) and view 5 declaration images by eye (download to the session scratchpad, not the repo), note where the text starts and set "top" only if a simple rule helps; 6) fill Result in T-031 and write web/data/scans/SOURCES.md.
+Don't: edit notebooks, other web/data files or web/src; download the full dataset or keep page images in the repo; use any ML/LLM model; commit.
+Output: rx-pipeline/scripts/W01_scans.py, web/data/scans/{0-9}.json, web/data/scans/SOURCES.md, Result in tasks/T-031.
+Report back: NAIDs covered / total and misses by reason, pages per veteran (median, max), part sizes, URL check results, what the 5 images showed, the "top" rule if any.
+```
+
+### B-056 Land-ad gallery sidecar · data-analyst · 2026-12-03 · T-032
+**Status:** approved by Lara 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
+```text
+Goal: Pick up to 6 illustrative land ads per map place, with a LoC IIIF crop and a selling-language excerpt, as web/data/ad_gallery.json.
+Context: tasks/T-032-ad-gallery.md (data contract, selection rule, Done when); docs/DATA.md; data/interim/ads.parquet; crop scale method in docs/storyboard/shortlist/SOURCES.md (block_bbox × IIIF width / OCR chunk page width; chunk sizes from bucket RevolutionCrossroads_VLM_OCR). Work in the worktree /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads--source-panel. Place ids: /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads/web/data/ads_counties.json (read only).
+Do: 1) write rx-pipeline/scripts/W02_ad_gallery.py (rerunnable); 2) apply the T-032 selection rule; the excerpt is a fixed keyword-window rule (selling words such as fertile, well watered, timber, meadow, mill seat, healthy, valuable, excellent, rich, situated), no model; 3) get the scale per page (or prove one constant holds) and build "region" in IIIF full-size pixels with a small pad, clamped; 4) view 10 crops by eye across papers and decades (fetch to the session scratchpad), fix the scale if any is off; 5) fill Result in T-032 and write web/data/ad_gallery_SOURCES.md.
+Don't: edit notebooks, other web/data files or web/src; keep images in the repo; use any ML/LLM model; commit.
+Output: rx-pipeline/scripts/W02_ad_gallery.py, web/data/ad_gallery.json, web/data/ad_gallery_SOURCES.md, Result in tasks/T-032.
+Report back: places with ≥1 ad / 282, ads total, file size, crop success rate (of 10), places with no usable ad, how the scale was found.
+```
+
+### B-057 Right-hand source panel · coder · 2026-12-03 · T-033
+**Status:** approved by Lara 2026-12-03 (agent writes the viz code for this task) · output reviewed by Lara: ☐
+```text
+Goal: Move the veteran card into a right-hand panel with the declaration scan as a banner and a page viewer, and add a land-ad gallery panel for ad circles.
+Context: tasks/T-033-source-panel.md (behaviour, files, Done when); data contracts in tasks/T-031 and T-032; web/README.md; current code web/src/{main,panel,data,config}.js, style.css, index.html. Work in /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads--source-panel/web (node_modules linked; npm run dev / build). T-031 and T-032 are writing web/data/scans/ and web/data/ad_gallery.json at the same time.
+Do: 1) build drawer.js (veteran view, ad-place view) and viewer.js (<dialog> page viewer with zoom/pan, prev/next); 2) move the card out of panel.js, remove the featured list and FEATURED; 3) ads-in/ads-out clicks, Esc order, focus return, right padding when a journey opens; 4) loadScans / loadAdGallery in data.js with quiet fallback when a file or entry is missing; 5) match the existing warm-paper style and code style; 6) test with npm run build and in the dev server (with the real sidecar files if they exist by then); fill Result in T-033 and update web/README.md.
+Don't: touch web/data/, notebooks or rx-pipeline; add dependencies; change journey/ads/context layer drawing beyond the ad click; commit.
+Output: the files listed in T-033; Result in tasks/T-033.
+Report back: what changed per file, build result, what was tested by hand (and whether the real data was present), anything left open.
+```
+
+### B-058 Verify the source panel · tester · 2026-12-03 · T-031, T-032, T-033
+**Status:** part of the plan Lara approved 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
+```text
+Goal: Verify T-031–T-033 on branch source-panel against each task's Done when, end to end with the real sidecar data.
+Context: tasks/T-031, T-032, T-033 (Results filled in); web/README.md. Worktree /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads--source-panel (web/node_modules linked). The branch's web/veterans/*.json are older than main's, so some cited pages lack scans here: not a bug.
+Do: 1) npm run build; 2) dev server + headless Chrome (Playwright as the coder did, notes in scratchpad t033/): 5 random veterans (banner, page buttons, viewer zoom/prev/next/close) and 8 ad places across states and decades (gallery renders, crops not blurred or blank, hit word marked, viewer); 3) keyboard-only path and Esc order, focus return; 4) 600 px width; 5) data checks: every ad_gallery key in ads_counties.json or a known state key, regions inside the IIIF page size, scans parts parse and URLs build; 6) review the diff for bugs (event listeners leaking on reopen, stale async card after a fast switch, XSS: all data text escaped).
+Don't: edit production code or data (report fixes instead); commit.
+Output: tasks/T-033 → a "Verification" section; screenshots in the session scratchpad t034/.
+Report back: pass/fail per Done-when line, bugs with file:line and a one-line fix, screenshots worth looking at.
+```
+
 ## Sample prompts
 
 ### P-001 Set up the sandbox · 2026-10-29 · D-004
@@ -735,3 +820,18 @@ Report back: dated removals before/after (vs 5,890 / 1,950), ≤1810, featured v
 > we are creating an isometric urban planning/architecture visualization for this revolution migration project … the different layers should tell the narrative of time, how human migration created urban infrastructure and how it affected native tribes (hypothesis).
 
 **Result:** revised `docs/PLAN.md` (six-layer exploded axonometric), then T-004 to T-009 and briefs B-013 to B-021.
+
+### P-005 Scope reset · 2026-12-02 · D-034
+> (partly paraphrased) the project has grown out of hand … focus on the pension files and newspaper data … trace each veteran from birthplace to service to last residence … "The archive can just be local, and I want to be able to run it on my computer and show my professor later." Help me make a plan, please.
+
+**Result:** T-024 journeys map; exploded stack archived (`archive/v2-exploded/`).
+
+### P-006 Make the stops and clicking legible · 2026-12-02 · D-036
+> its hard to see how many stops the veterans have … remove post offices … how do u even click a veteran
+
+**Result:** colour by number of stops, post offices removed, county click → list → veteran card, featured list.
+
+### P-007 Reworking again, with control of the narrative · 2026-12-02 · D-038
+> reworking this AGAIN … bring back the layers of settlements, native land, and keeping land ads, but maintaining control over the narrative
+
+**Result:** `docs/STORY.md` v3 and the T-026 master task; Native cessions and settlements back as story beats + toggles.

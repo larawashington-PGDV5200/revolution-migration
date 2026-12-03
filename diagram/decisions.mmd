@@ -38,3 +38,12 @@ flowchart LR
   D025 --> D031{{D-031 people-weighted hubs, top 40 flows}} --> l4([layer 4 default view])
   D007 --> D032{{D-032 master-plan approval}} --> subbriefs([B-025 to B-041])
   D032 --> D033{{D-033 tester deferred}}
+  D014 --> D034{{D-034 scope reset: veteran journeys}} --> journeysmap([T-024 journeys map])
+  D013 --> D035{{D-035 A05 v2}} --> a05v2([A05 v2, service table])
+  D034 --> D036{{D-036 map encoding}} --> webrebuild([web rebuild])
+  D034 --> D037{{D-037 narrative stop order}} --> journeyrule([journey rule])
+  D034 --> D038{{D-038 story v3, Native and settlements return}} --> storyv3([STORY.md v3, T-026-T-028])
+  D038 --> D039{{D-039 outcome beat cut}}
+  D038 --> D040{{D-040 rejection within readable declarations}} --> storystats([story_stats])
+  D038 --> D041{{D-041 shortlist criteria, scan captions}} --> shortlist([SHORTLIST])
+  D038 --> D042{{D-042 co-location, not cause}} --> wording([story wording])
