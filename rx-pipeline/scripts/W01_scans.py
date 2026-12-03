@@ -1,4 +1,4 @@
-"""W01 declaration scans (T-031): NARA page image paths for every mapped veteran.
+"""W01 declaration scans (T-034): NARA page image paths for every mapped veteran.
 
 For each NAID in journeys_county.json: the declaration page (first `declaration` key page in
 pages_decl, else the `fallback` key page, else the page of the first quoted stop) plus every

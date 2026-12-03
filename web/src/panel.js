@@ -1,5 +1,5 @@
 // T-024: the side panel. Filters and key on top; below, one of two views: empty (intro) → county list (who
-// stopped there). The veteran card moved to the right-hand panel (drawer.js, T-033).
+// stopped there). The veteran card moved to the right-hand panel (drawer.js, T-036).
 import {
   STOP_CLASSES, INTRO, CAVEATS, COLORS, STATE_NAMES, CESSION, RESERVE, URBAN, CONTEXT_TOGGLES, COUNTY_POP,
 } from './config.js';

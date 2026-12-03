@@ -1,4 +1,4 @@
-"""W02 land-ad gallery per place (T-032, brief B-056).
+"""W02 land-ad gallery per place (T-035, brief B-056).
 
 Picks up to 6 illustrative land ads per map place from data/interim/ads.parquet,
 with a LoC IIIF crop region and a selling-language excerpt (fixed keyword rule, no model).
@@ -31,6 +31,12 @@ BUCKET = "RevolutionCrossroads/RevolutionCrossroads_VLM_OCR"
 UA = {"User-Agent": "rx-pipeline/0.1 (academic research script)"}
 
 N_PER_PLACE = 6
+# The same tract re-advertised in new wording: keep only the most recent (Lara, 2026-12-03). Older ads, and
+# any reprint of them, are dropped and the slot refills from the next candidate.
+SAME_TRACT_OLDER = {
+    "sn84024736_1808-09-20_ed1_p3_2-Text-28",  # vas_kingwilliam, William Brooke estate; kept 1810-03-16
+    "sn84024011_1803-09-03_ed1_p1_0-Text-14",  # vas_westmoreland, Henry Lee deed of trust; kept 1805-11-19
+}
 PAD_X, PAD_Y = 80, 40  # IIIF full-size px added left/right and top/bottom (OCR boxes can clip italic line ends)
 EXCERPT_MAX = 240   # characters, before the ellipses
 LEN_CAP = 1500      # text length counts for rank only up to this (very long blocks are multi-notice)
@@ -190,6 +196,7 @@ def same_ad(a, b) -> bool:
 def pick(group: pd.DataFrame, cache, log):
     """Round-robin across decades (non-legal first), best rank first; skip ads whose crop can't be scaled."""
     chosen = []
+    dropped = [ad for ad in group.itertuples() if ad.ad_id in SAME_TRACT_OLDER]
     for legal in (False, True):
         pool = group[group.legal == legal]
         queues = {d: list(g.itertuples()) for d, g in pool.groupby("decade", sort=False)}  # keeps rank order
@@ -198,6 +205,9 @@ def pick(group: pd.DataFrame, cache, log):
                 q = queues[d]
                 while q:
                     ad = q.pop(0)
+                    if ad.ad_id in SAME_TRACT_OLDER or any(same_ad(ad, x) for x in dropped):
+                        log["same_tract"] = log.get("same_tract", 0) + 1
+                        continue
                     if any(same_ad(ad, c[0]) for c in chosen):  # a reprint of an ad already picked
                         log["dupes"] += 1
                         continue

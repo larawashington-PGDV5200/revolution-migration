@@ -1,4 +1,4 @@
-# T-033 Right-hand source panel: veteran card with scans, land-ad gallery
+# T-036 Right-hand source panel: veteran card with scans, land-ad gallery (renumbered from T-033 at merge)
 
 Written 2026-12-03. Lara approved: the coder agent writes this (exception to "Lara writes the viz code"); panel on the right; hotlinked NARA scans; featured veterans removed. Branch `source-panel`.
 
@@ -21,11 +21,11 @@ Move the veteran card out of the left panel into a right-hand panel that shows t
 ## Files
 - New: `web/src/drawer.js`, `web/src/viewer.js`.
 - Edit: `web/index.html`, `web/src/main.js` (ad clicks, Esc, padding), `web/src/panel.js` (card and featured out), `web/src/data.js` (`loadScans(id)`, `loadAdGallery()`, `SCAN_PREFIX`), `web/src/config.js` (drop `FEATURED`; drawer width), `web/src/style.css`, `web/README.md` (file table).
-- Don't touch `web/data/` (T-031 and T-032 write there in parallel) or notebooks.
+- Don't touch `web/data/` (T-034 and T-035 write there in parallel) or notebooks.
 
 ## Done when
 - `npm run build` passes; no console errors in dev.
-- With T-031/T-032 data present: 5 veterans show a banner and the viewer pages; 5 ad places show galleries; a missing entry degrades quietly.
+- With T-034/T-035 data present: 5 veterans show a banner and the viewer pages; 5 ad places show galleries; a missing entry degrades quietly.
 - Keyboard only: open from the county list, Tab through the drawer, open/close the viewer, Esc back out, focus returns.
 - Narrow width (≤ 700 px): drawer becomes a sheet and nothing overlaps unusably.
 
@@ -40,15 +40,15 @@ Done 2026-12-03 by the coder agent. Not committed.
 - `web/src/viewer.js` (new): `<dialog>` + `showModal()`. Image fit to the frame; a click or Zoom toggles 2.5× at the click point; scroll or drag to pan; prev / next (buttons, ← →) across the veteran's cited pages or the place's ads; "Loading…"; on error "Image could not load" + link. Focus returns to the opener.
 - `web/src/main.js`: `state.place`; `ads-in` / `ads-out` clicks open the place (one of veteran / place at a time); "Click for the original ads" in the ad tooltip; Esc order viewer → drawer → county list; `fitJourney`: if any point of the opened journey sits outside the area between the panels, ease (700 ms, none with reduced motion) to fit it with right padding = drawer width; zoom capped at max(current, 6); skipped on narrow screens. The view state is now tracked (`onViewStateChange`) so the check uses the current camera.
 - `web/src/panel.js`: card and featured list removed; empty state = intro + click hint. The county list redraws only when the county or a filter changes, so its scroll and focus survive opening a card; the open veteran is marked `aria-current`.
-- `web/src/data.js`: `SCAN_PREFIX` (`https://catalog.archives.gov/`, per T-031's change: paths start with `medialive/` or `medialz/`), `scanURL`, `loadScans(id)`, `loadAdGallery()`, `adImageURL(ad, width)` (width capped at the crop's own width). Both loaders return `null` on a missing file or entry.
+- `web/src/data.js`: `SCAN_PREFIX` (`https://catalog.archives.gov/`, per T-034's change: paths start with `medialive/` or `medialz/`), `scanURL`, `loadScans(id)`, `loadAdGallery()`, `adImageURL(ad, width)` (width capped at the crop's own width). Both loaders return `null` on a missing file or entry.
 - `web/src/config.js`: `FEATURED` dropped; `DRAWER` (440 px), `VIEWER` (zoom 2.5), `AD_IMAGE` (request widths 800 / 1600).
 - `web/index.html`: `<aside id="drawer">`, `<dialog id="viewer">`. `web/src/style.css`: drawer, banner, gallery, viewer; narrow (≤ 700 px) drawer = full-height opaque sheet, viewer full screen. `web/README.md`: file table.
 
 **How it was tested**
 - `npm run build` passes.
 - Dev server, headless Chrome (Playwright from another local project, with the system Chrome). The Chrome extension was not connected. Headless canvas clicks never reach deck's async picking, and that is also true of the untouched HEAD copy, so map clicks were driven through `onClick` with a temporary test hook that was then removed. Hover tooltips on the canvas were checked for real.
-- Real T-031 scans present: 5 veterans (111408407, 111415462, 111421230, 111422039, 111428040) show a banner and 3–5 page links each; the viewer loaded the NARA JPGs (2000 px), zoomed, went to the next page and closed. A missing scans part (404 injected for `scans/1.json`) gives no banner and the text as before.
-- `ad_gallery.json` was not there yet (T-032 running): the place view shows "No ad images for this place yet." A mock gallery (fake IIIF URLs) checked the layout, the `<mark>` on `hit`, the "Image could not load" fallback and the viewer. **Real crops not yet viewed.**
+- Real T-034 scans present: 5 veterans (111408407, 111415462, 111421230, 111422039, 111428040) show a banner and 3–5 page links each; the viewer loaded the NARA JPGs (2000 px), zoomed, went to the next page and closed. A missing scans part (404 injected for `scans/1.json`) gives no banner and the text as before.
+- `ad_gallery.json` was not there yet (T-035 running): the place view shows "No ad images for this place yet." A mock gallery (fake IIIF URLs) checked the layout, the `<mark>` on `hit`, the "Image could not load" fallback and the viewer. **Real crops not yet viewed.**
 - Keyboard: county list → Enter opens the card, focus on the heading; Tab through the page buttons; "View full page" → viewer (focus on Zoom), Enter zooms, → next page; Esc closes the viewer (focus back on the button), Esc closes the drawer (focus back on the list row), Esc closes the county list. No console errors except the injected 404.
 - 1440 × 900 and 600 × 900 screenshots: the journey eases into view clear of the drawer; on narrow screens the drawer is a full sheet and the viewer is full screen.
 
@@ -58,7 +58,7 @@ Done 2026-12-03 by the coder agent. Not committed.
 
 **Open**
 - Real gallery checked for 2 places only (mds_washington, vas_fairfax), not 5.
-- 331 of 12,546 cited pages (veterans/*.json stops + reasons) have no entry in `scans/*.pages` (e.g. 111505050 p. 11), against T-031's contract. They show as plain "p. N".
+- 331 of 12,546 cited pages (veterans/*.json stops + reasons) have no entry in `scans/*.pages` (e.g. 111505050 p. 11), against T-034's contract. They show as plain "p. N".
 - Declaration JPGs are ~2.5 MB each; the banner loads the full image (NARA has no thumbnail size).
 - The selected ad place is not marked on the map (that would change the ads layer drawing, out of scope).
 - A county click still closes an open veteran (as before), so hovering names in the list keeps highlighting.
@@ -66,7 +66,7 @@ Done 2026-12-03 by the coder agent. Not committed.
 ## Verification
 2026-12-03, tester. Scripts and screenshots: session scratchpad `t034/`. Dev server on a scratch copy of `web/` (`src` + one line `window.__t034 = {onClick, data, state}` appended to main.js, data symlinked), because headless canvas clicks do not reach deck picking; `web/` itself untouched. Server stopped.
 
-**Verdict: PASS** (T-031 to T-033 Done-when lines all met; 3 minor findings, no blocker).
+**Verdict: PASS** (T-034 to T-036 Done-when lines all met; 3 minor findings, no blocker).
 
 Checks
 - `npm run build`: passes (154 ms, no warnings besides the chunk size already allowed).
@@ -79,8 +79,8 @@ Checks
 - Fast switching (vet A, vet B, ad, vet C in one tick; then three ad places in a row): only the last view is in the DOM (1 heading, 0 stale galleries, 6 cards of the last place). `token` guard works.
 - XSS: veterans and gallery JSON rewritten in transit with `<img onerror>`, `<script>`, `<b>`, quotes in name-adjacent fields (stops, reasons, paper, excerpt, price, hit): 0 injected nodes, 0 script runs, 0 dialogs. Regex metacharacters in `hit` do not throw.
 - Listeners: drawer/viewer listeners are bound once to persistent nodes; per-view listeners go on freshly created nodes; no leak on reopen.
-- Data (T-031): 12,226 NAIDs in 10 parts (357-381 KB each), all parse, `decl` always in `pages`, `top` in [0,1), every path `medialive|medialz/....jpg`, URL builds as `https://catalog.archives.gov/` + path. 832 of the branch's 8,505 journeys have no scan entry, and 2,156 of 20,811 cited pages have no scan (older branch data; renders as plain "p. N").
-- Data (T-032): 269 keys = 247 `ads_counties.json` places + 22 state keys (CT, DC, ... Northwest Territory); the 8 of 255 without a gallery are kys_boyle, kys_spencer, ncs_beaufort, ncs_guilford, ncs_johnston, pas_fayette, vas_roanoke and wvs_putnam (all on T-032's no-usable-ad list). 1,254 ads, <= 6 per place, date-ordered, no duplicate crops. All 1,164 IIIF `info.json` fetched (0 failures): 0 of 1,254 regions outside the page. 7 crops are under 150 x 60 px.
+- Data (T-034): 12,226 NAIDs in 10 parts (357-381 KB each), all parse, `decl` always in `pages`, `top` in [0,1), every path `medialive|medialz/....jpg`, URL builds as `https://catalog.archives.gov/` + path. 832 of the branch's 8,505 journeys have no scan entry, and 2,156 of 20,811 cited pages have no scan (older branch data; renders as plain "p. N").
+- Data (T-035): 269 keys = 247 `ads_counties.json` places + 22 state keys (CT, DC, ... Northwest Territory); the 8 of 255 without a gallery are kys_boyle, kys_spencer, ncs_beaufort, ncs_guilford, ncs_johnston, pas_fayette, vas_roanoke and wvs_putnam (all on T-035's no-usable-ad list). 1,254 ads, <= 6 per place, date-ordered, no duplicate crops. All 1,164 IIIF `info.json` fetched (0 failures): 0 of 1,254 regions outside the page. 7 crops are under 150 x 60 px.
 
 Findings (minor)
 1. `web/src/drawer.js` (veteranView template, `.banner-slot` before `h2#drawer-title`; the `×` also precedes it): focus lands on the heading, so "View full page" and "×" are only reachable by Shift+Tab; Tab goes straight to the stops. Fix: after focusing the heading, nothing needed for the spec; if wanted, move the banner after the heading in the DOM and place it above with CSS `order`.
@@ -90,7 +90,7 @@ Findings (minor)
 Not verified: real mouse picking on the canvas (headless limit); Safari focus behaviour; a slow NARA image (2.5 MB banner) on a real connection.
 
 ## Addendum 2026-12-03 (orchestrator, Lara's request)
-- **Widow's files:** a "Widow's file" tag beside the name for every W claim; banner caption and alt text say "Widow's declaration" when T-031 marks `who: "widow"`.
+- **Widow's files:** a "Widow's file" tag beside the name for every W claim; banner caption and alt text say "Widow's declaration" when T-034 marks `who: "widow"`.
 - **Journeys off:** the Stops row is now "Journeys" with an "Off" chip; off removes the journey lines, stop dots and end circles so land-ad circles can be clicked on their own; any other chip turns journeys back on. The drawer stays open.
 - Tested headless (hook in a scratch copy): layers go from `journeys,stops,ads-in,ads-out,ends` to `ads-in,ads-out` and back; widow tag and caption on 111404942; no console errors; build passes.
 - **Selected ad place marked (Lara: "yes add"):** `adPlaceRing` in `layers/ads.js` draws a light halo + dark ring (`COLORS.selected`) just outside the open place's circle, on top of every layer, not pickable; gone when the panel closes. Headless check: layers gain `ad-place-halo,ad-place-ring` on open and drop them on Esc; no errors; build passes.

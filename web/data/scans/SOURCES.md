@@ -1,6 +1,6 @@
 # Declaration scans (`scans/{0-9}.json`)
 
-NARA page images for every veteran drawn on the map (T-031). Built by `rx-pipeline/scripts/W01_scans.py`; nothing is hosted here: the page hotlinks NARA.
+NARA page images for every veteran drawn on the map (T-034). Built by `rx-pipeline/scripts/W01_scans.py`; nothing is hosted here: the page hotlinks NARA.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ NARA page images for every veteran drawn on the map (T-031). Built by `rx-pipeli
 | Declaration page | `data/interim/pages_decl.parquet` (A01): lowest key page (`offs = 0`) with `kind = 'declaration'`, else `fallback`, else the first quoted stop |
 | Cited pages | card stops `[page, snippet]` and `reasons[].page` (not `award_page`) |
 | Image | `pageImageURL`, `RevolutionCrossroads/nara_revolutionary_war_pension_files` rev `90f9086…` (pinned in `rx-pipeline/config.py`), one remote DuckDB query for the wanted (NAID, page) pairs |
-| URL | `https://catalog.archives.gov/` + stored path. The path keeps its root, `medialive/` (12,047 pages) or `medialz/` (12,122): NARA uses both, so the T-031 prefix `…/medialive/` was widened to the host. |
+| URL | `https://catalog.archives.gov/` + stored path. The path keeps its root, `medialive/` (12,047 pages) or `medialz/` (12,122): NARA uses both, so the T-034 prefix `…/medialive/` was widened to the host. |
 | `top` | 0 for everyone; no rule (see below) |
 
 Shape: `{ NAID: { "decl": page, "top": 0.0, "pages": { "page": path } } }`, part = last digit of the NAID.

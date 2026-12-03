@@ -1,4 +1,4 @@
-# SOURCES: ad_gallery.json (T-032, B-056, 2026-12-03)
+# SOURCES: ad_gallery.json (T-035, B-056, 2026-12-03)
 
 Up to 6 illustrative land ads per place, each with a LoC IIIF crop and a short excerpt. Illustrative, not complete.
 Built by `rx-pipeline/scripts/W02_ad_gallery.py` (rerunnable; page sizes cached in `data/interim/w02_page_sizes.json`).
@@ -64,3 +64,5 @@ In 2 of 10, the OCR split the ad, so the opening or closing line falls outside t
 - Excerpts and crops are OCR blocks. Block edges follow the OCR, not the ad, so some crops split or merge ads.
 - `usd_acre` is null everywhere until the currency check (PLAN §3a). `price` is as printed.
 - The place is the county that ads.parquet assigned (the first one the ad names). An ad that names several counties appears under the first.
+
+**2026-12-03 addendum (Lara: "drop one, keep most recent").** The same tract re-advertised in new wording keeps only the most recent ad: `SAME_TRACT_OLDER` in W02 drops the older ad and any reprint of it, and the slot refills. Dropped: vas_kingwilliam 1808-09-20 (William Brooke estate; kept 1810-03-16), vas_westmoreland 1803-09-03 (Henry Lee deed of trust; kept 1805-11-19). Replacements (West Point 1802-11-15; John Rose executors 1803-09-28) viewed by eye: both framed. Still 1,085 ads.

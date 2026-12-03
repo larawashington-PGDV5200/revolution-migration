@@ -101,7 +101,7 @@ export async function loadVeteran(id) {
   return (await parts.get(d))[id];
 }
 
-// T-033 declaration scans (written by rx-pipeline/scripts/W01_scans.py): page images hotlinked from NARA, split by the
+// T-036 declaration scans (written by rx-pipeline/scripts/W01_scans.py): page images hotlinked from NARA, split by the
 // last digit of the NAID like the card data. { decl, top, pages: { "4": "medialive/…jpg" } }; null when the part or
 // the entry is missing, so the card shows its text as before.
 export const SCAN_PREFIX = 'https://catalog.archives.gov/';
@@ -113,7 +113,7 @@ export function loadScans(id) {
   return scanParts.get(d).then((part) => part?.[id] ?? null);
 }
 
-// T-033 land-ad gallery (written by rx-pipeline/scripts/W02_ad_gallery.py): place_id → up to 6 ads with a LoC IIIF crop.
+// T-036 land-ad gallery (written by rx-pipeline/scripts/W02_ad_gallery.py): place_id → up to 6 ads with a LoC IIIF crop.
 // null when the file is missing. Image width = at most the crop's own width (no upscaling).
 let gallery = null;
 export function loadAdGallery() {

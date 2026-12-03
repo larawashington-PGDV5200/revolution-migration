@@ -1,4 +1,4 @@
-// T-033: page viewer. A modal <dialog> (showModal gives the focus trap and Esc): the image fits the screen; a click
+// T-036: page viewer. A modal <dialog> (showModal gives the focus trap and Esc): the image fits the screen; a click
 // or the Zoom button toggles ≈2.5×, and the frame scrolls (or drags) to pan. Prev / next step through the items given
 // (a veteran's cited pages, a place's ads). Item = { src, alt, caption, link, linkText }.
 import { VIEWER } from './config.js';

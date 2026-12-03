@@ -60,3 +60,15 @@ flowchart LR
   D042 --> D053{{D-053 story v3: 9 beats}} --> story9([STORY.md])
   D052 --> D054{{D-054 last residence by county}} --> lastres([last_residence.json])
   D053 --> D055{{D-055 storyboard v3}} --> frames([STORYBOARD.md, 11 frames])
+  D036 --> D056{{D-056 card in right-hand panel}} --> drawer([T-036 source panel])
+  D051 --> D057{{D-057 NARA scans linked, not hosted}} --> scansj([T-034 scans json])
+  D057 --> drawer
+  D036 --> D058{{D-058 featured veterans removed}} --> drawer
+  D024 --> D059{{D-059 agent writes T-036}} --> drawer
+  D018 --> D060{{D-060 ad gallery, 6 per place, rule excerpt}} --> adgal([T-035 ad_gallery.json])
+  adgal --> drawer
+  D057 --> D061{{D-061 widow tag, regulations form skipped}} --> scansj
+  D061 --> drawer
+  D057 --> D062{{D-062 award page not linked}}
+  D056 --> D063{{D-063 journeys off, ad ring, tooltip}} --> mapctl([main.js, layers/ads.js])
+  t031 --> D064{{D-064 tasks renumbered T-034 to T-036}} --> tasks3436([T-034 to T-036])

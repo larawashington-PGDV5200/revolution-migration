@@ -322,10 +322,64 @@ D-001–D-003 were written after the fact (2026-10-30).
 **Decided:** docs/storyboard/STORYBOARD.md + 11 frames (render_frames.py) rewritten; v2 frames and the Claude-doc snapshot link superseded (in git history). Shortlist crops removed (in git at 1eaeae6); SOURCES.md and candidates_86.csv kept.
 **In → out:** D-053 → docs/storyboard/
 
+## D-056 Veteran card moves to a right-hand panel · 2026-12-03
+**Why:** Lara: "not on the left panel where all of the other layers and legends are, but a separate pop-up window … on the right would be better."
+**Decided:** the veteran card opens in a right-hand panel (drawer.js); the left panel keeps layers, legends and the county list.
+**In → out:** D-036 → T-036 source panel
+**Prompt:** B-057
+
+## D-057 Original scans linked from NARA, not hosted · 2026-12-03
+**Why:** it has to scale to all ~12k mapped veterans; pre-cropping meant ≈ 25 GB of downloads and ~500 MB of crops for Pages. Lara approved ("2. ok").
+**Decided:** the declaration page shows as a banner, linked straight from catalog.archives.gov (two roots, medialive/ and medialz/); a full page viewer steps through the cited pages.
+**Rejected:** downloading the pages and hosting pre-cut crops.
+**In → out:** D-041, D-051 → T-034 web/data/scans/, T-036 viewer
+**Prompt:** B-055, B-057
+
+## D-058 Featured veterans removed · 2026-12-03
+**Why:** the story will follow one main veteran (Burnham); every other veteran is found by exploring the page.
+**Decided:** the featured list and FEATURED are removed; no hand crops are made.
+**Rejected:** the short featured list from D-036.
+**In → out:** D-036 → T-036 source panel
+**Prompt:** B-057
+
+## D-059 An agent writes the source-panel viz code · 2026-12-03
+**Why:** Lara's call ("1 agent to write"). Exception to "Lara writes the viz code", as in D-024.
+**In → out:** D-024 → T-036 (drawer.js, viewer.js, panel.js, data.js)
+**Prompt:** B-057
+
+## D-060 Land-ad gallery: up to 6 ads per place, rule-based excerpt · 2026-12-03
+**Why:** illustrative, not complete: more than 6 would be unnecessary (Lara).
+**Decided:** up to 6 illustrative ads per map place as LoC IIIF crops (scale per page from the OCR chunk size); excerpt by a fixed selling-word rule; no model (model gate untouched).
+**Fixes (same day):** reprints de-duplicated (169 removed → 1,085 ads); a bare "healthy" is not a selling word (it described enslaved people in sale ads); the same tract re-advertised in new wording keeps only the most recent ad (Lara: "drop one, keep most recent"; vas_kingwilliam Brooke 1808 and vas_westmoreland Henry Lee 1803 dropped, slots refilled).
+**In → out:** D-018 → T-035 web/data/ad_gallery.json
+**Prompt:** B-056
+
+## D-061 Widow's files tagged; printed regulations form skipped · 2026-12-03
+**Why:** Lara: "show widow files and add tag/distinction that its a widow file." Regulations form skipped because it is printed instructions, not a declaration (orchestrator fix, found while checking widow pages).
+**Decided:** a "Widow's file" tag on every W claim; banner caption "Widow's declaration" when the page reads as hers (789 of 3,016). Regulations-form banners 684 → 6.
+**In → out:** D-057 → W01 (`who: widow`), T-036 drawer
+**Prompt:** no brief (orchestrator)
+
+## D-062 Award page not linked · 2026-12-03
+**Why:** the panel doesn't show the award amount, and pension awards aren't the focus: the project is about veterans' movement (Lara).
+**Rejected:** a link to the pension award page in the card.
+**In → out:** D-057 → T-036 drawer
+
+## D-063 Journeys "Off" chip, selected ad place ringed, tooltip under the cursor · 2026-12-03
+**Why:** Lara: "add function to turn off moves layer so i can click on land ads separately"; ring: "yes add"; tooltip: "fix tooltip location- appears in top left corner".
+**Decided:** a Journeys "Off" chip removes lines, stops and end circles so ad circles can be clicked alone; the open ad place gets a ring on the map; the tooltip sits under the cursor.
+**In → out:** D-056 → main.js, layers/ads.js, index.html, style.css
+**Prompt:** no brief (orchestrator)
+
+## D-064 Source-panel tasks renumbered at merge · 2026-12-03
+**Why:** the worktree's T-031–T-033 clashed with T-031 (service years) on main.
+**Decided:** T-031 declaration scans → T-034; T-032 ad gallery → T-035; T-033 source panel → T-036. B-055–B-058 keep their text as sent, with a note.
+**In → out:** open item "Task-number clash" → tasks/T-034–T-036, merge d29885c
+
 ## Open (retro owed) · session 2026-12-03 (numbers audit)
 - 4,914 files still on a fallback page; ~13,000 files with only a card scanned.
 - A07 re-label for A05 v2 (still owed).
-- Task-number clash: the source-panel worktree's T-031 (declaration scans), T-032, T-033 vs T-031 (service years) here; renumber at merge.
+- ~~Task-number clash~~: closed by D-064 (T-034–T-036).
 
 ## Open (retro owed) · session 2026-12-03 (story v3)
 - Forstall MANIFEST row (Lara).
@@ -338,3 +392,13 @@ D-001–D-003 were written after the fact (2026-10-30).
 - docs/DATA.md and the A08 comparison table cite old numbers.
 - Story-mode build task (Scrollama, camera follow, TripsLayer) not yet written.
 - Explore layer design.
+
+## Open (retro owed) · session 2026-12-03 (source panel)
+- Remove the worktree folder revolutionary-xroads--source-panel and the local branch source-panel (Lara).
+- Merge d29885c not pushed yet (Lara pushes).
+- 6 banners are still the printed regulations form.
+- Ad places are where the ad names a county, not always where the land lies (e.g. vas_westmoreland 1803-09-28: John Rose "late of Westmoreland", land in KY/OH).
+- 130 of 255 map places have fewer than 6 ads.
+- NARA banners are ~2.5 MB each (no thumbnail size).
+- Real mouse clicks on the map and Safari not tested (headless only).
+- Rerun W01 after any V01 rerun.

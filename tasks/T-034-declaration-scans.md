@@ -1,4 +1,4 @@
-# T-031 Declaration scans for every veteran card (web sidecar)
+# T-034 Declaration scans for every veteran card (web sidecar) (renumbered from T-031 at merge: clash with T-031-service-years-last-residence)
 
 Written 2026-12-03. Lara approved the plan (right panel with the declaration scan as a banner; hotlink NARA, nothing hosted; no hand crops, featured veterans are being removed). Branch `source-panel` (worktree `revolutionary-xroads--source-panel`).
 

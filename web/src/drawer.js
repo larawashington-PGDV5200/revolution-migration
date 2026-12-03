@@ -1,4 +1,4 @@
-// T-033: the right-hand source panel. One thing at a time: a veteran (declaration scan as a banner, then the
+// T-036: the right-hand source panel. One thing at a time: a veteran (declaration scan as a banner, then the
 // transcribed stops and quotes) or a land-ad place (a gallery of original ads). Non-modal: the map stays usable.
 // Opened by setting state.locked or state.place; main.js calls sync() on every render.
 import { CLAIMS, KIND_LABELS, STATE_NAMES, AD_IMAGE } from './config.js';
@@ -76,7 +76,7 @@ export function initDrawer(state, data, { refresh, onJourney }) {
       const pg = (p) => (has(p) ? `<button type="button" class="pg" data-page="${p}">p. ${p}</button>` : `p. ${p ?? '?'}`);
 
       if (sc && has(sc.decl)) {
-        // T-031 "who": "widow" = the declaration page reads as the widow's own (W files only).
+        // T-034 "who": "widow" = the declaration page reads as the widow's own (W files only).
         const widow = sc.who === 'widow';
         const declWho = widow ? 'Widow’s d' : 'D';
         pages = Object.keys(sc.pages).sort((a, b) => a - b).map((p) => ({

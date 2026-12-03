@@ -54,7 +54,7 @@ export const CLAIMS = {
   BLWT: 'BLWT · bounty-land warrant',
 };
 
-// T-033: right-hand source panel (veteran card, land-ad gallery) and the page viewer.
+// T-036: right-hand source panel (veteran card, land-ad gallery) and the page viewer.
 export const DRAWER = { width: 440, margin: 12 }; // px; style.css reads the width as --drawer-w
 export const VIEWER = { zoom: 2.5, maxUpscale: 1.5 }; // zoom = × the fitted size
 export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px, at most the crop's own width

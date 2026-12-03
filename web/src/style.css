@@ -81,7 +81,7 @@ blockquote.pending { color: #b0a090; }
 }
 .deck-tooltip .muted { color: #7d6d5d; }
 
-/* T-033 right-hand source panel: slides in from the right; non-modal (the map stays usable). */
+/* T-036 right-hand source panel: slides in from the right; non-modal (the map stays usable). */
 #drawer {
   position: absolute; top: 12px; right: 12px; bottom: 12px; width: var(--drawer-w, 440px); max-width: calc(100vw - 24px);
   box-sizing: border-box; background: rgba(252, 249, 242, 0.97); border: 1px solid #ddd2bf;
@@ -123,7 +123,7 @@ button.pg { border: 0; background: none; padding: 0; color: #8a3b17; cursor: poi
 .ad .failed { display: block; padding: 18px 8px; text-align: center; }
 mark { background: #f0dcae; color: inherit; padding: 0 1px; }
 
-/* T-033 page viewer (<dialog>): image fit to the screen, zoom ≈2.5×, scroll or drag to pan. */
+/* T-036 page viewer (<dialog>): image fit to the screen, zoom ≈2.5×, scroll or drag to pan. */
 #viewer {
   width: min(1100px, 96vw); height: 94vh; max-width: none; max-height: none; box-sizing: border-box; padding: 0;
   border: 1px solid #ddd2bf; background: #fcf9f2; color: #2a1d14;

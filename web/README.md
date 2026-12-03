@@ -13,7 +13,7 @@ npm run build
 | `src/config.js` | bounds, colours, stop classes, line settings, caveats; right-panel width, viewer zoom, ad image widths |
 | `src/data.js` | loads `data/`, TopoJSON → GeoJSON, one curve per move (+ stop-index timestamps), county index; card data, declaration scans (`loadScans`, NARA hotlinks) and the land-ad gallery (`loadAdGallery`, LoC IIIF) on demand, `null` when missing |
 | `src/panel.js` | left panel: filters + key; empty state (intro) → county list |
-| `src/drawer.js` | right panel (T-033): veteran card with the declaration scan as a banner and "p. N" page links, or a land-ad place with its gallery of original ads; focus in and back out |
+| `src/drawer.js` | right panel (T-036): veteran card with the declaration scan as a banner and "p. N" page links, or a land-ad place with its gallery of original ads; focus in and back out |
 | `src/viewer.js` | page viewer (`<dialog>`): fit to screen, zoom ≈2.5× and pan, prev / next, link to the original |
 | `src/layers/base.js` | flat US land + state borders (1840) |
 | `src/layers/journeys.js` | journey lines, stop dots, endpoint circles, highlighted journey; GPU filters (DataFilterExtension) |

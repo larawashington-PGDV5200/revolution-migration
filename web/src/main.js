@@ -1,5 +1,5 @@
 // T-024: state → layers → deck.setProps. Hover a line or a name = highlight; click a circle = county list;
-// click a line or a name = lock + veteran card (right-hand panel, T-033); click an ad circle = that place's ads;
+// click a line or a name = lock + veteran card (right-hand panel, T-036); click an ad circle = that place's ads;
 // Esc steps back: viewer → right-hand panel → county list.
 import { Deck, WebMercatorViewport, LinearInterpolator } from '@deck.gl/core';
 import { BOUNDS, VIEW, FIT_PAD, DRAWER } from './config.js';
@@ -25,7 +25,7 @@ const state = {
   county: null, // selected county (index into data.counties)
   hover: null, // NAID under the pointer (map line or a name in the panel)
   locked: null, // NAID whose card is open
-  place: null, // land-ad place_id whose gallery is open (T-033; one of locked / place at a time)
+  place: null, // land-ad place_id whose gallery is open (T-036; one of locked / place at a time)
 
   // T-027 context layers, off by default; data loaded on the first toggle.
   cessions: false,
@@ -145,7 +145,7 @@ function fitted() {
   return { longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(VIEW.minZoom, fit.zoom), pitch: 0, bearing: 0, ...VIEW };
 }
 
-// T-033: when a journey opens and part of it sits under a panel, ease the view to fit it, clear of both panels.
+// T-036: when a journey opens and part of it sits under a panel, ease the view to fit it, clear of both panels.
 // The camera stays put when the journey is already in view. Not on narrow screens (the drawer covers the map).
 const narrow = window.matchMedia('(max-width: 700px)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

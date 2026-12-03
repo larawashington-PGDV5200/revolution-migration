@@ -1,4 +1,4 @@
-# T-032 Land-ad gallery per place (web sidecar)
+# T-035 Land-ad gallery per place (web sidecar) (renumbered from T-032 at merge)
 
 Written 2026-12-03. Lara approved: up to 6 ads per place, illustrative not complete; excerpts by a fixed selling-word rule (no model). Branch `source-panel`.
 
@@ -50,3 +50,4 @@ Mechanical selection and URL building; Lara asked for it.
   - Fail `date_ok`: kys_boyle, kys_spencer, vas_roanoke, wvs_putnam
   - Issue not in the bucket: ncs_beaufort, ncs_guilford, ncs_johnston, pas_fayette
 - **Contract additions:** optional `"legal": true` on 28 legal-notice fill-ins. `hit` is null on 192 ads.
+- **Addendum 2026-12-03 (orchestrator, Lara: "drop one, keep most recent"):** same-tract re-ads keep only the most recent (`SAME_TRACT_OLDER` in W02): vas_kingwilliam 1808 and vas_westmoreland 1803 dropped, slots refilled; 1,085 ads, 0 repeated texts.

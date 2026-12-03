@@ -755,7 +755,7 @@ Report back: crops made and viewed, quotes where the image disagrees with the OC
 
 Also 2026-12-03, no brief (Lara: "just do it"): orchestrator fixed C01 cession dates (+1 day on 12:00 UTC dates, R13 §2a), C01 WEB_DIR → archive/v2-exploded/data, reran C01 + V02.
 
-### B-055 Declaration scans sidecar · data-analyst · 2026-12-03 · T-031
+### B-055 Declaration scans sidecar · data-analyst · 2026-12-03 · T-034-declaration-scans.md (renumbered from T-031 at merge: clash with T-031-service-years-last-residence; brief text below as sent)
 **Status:** approved by Lara 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
 ```text
 Goal: Link the NARA page image of each mapped veteran's declaration page and cited pages, as web/data/scans/{0-9}.json.
@@ -766,7 +766,7 @@ Output: rx-pipeline/scripts/W01_scans.py, web/data/scans/{0-9}.json, web/data/sc
 Report back: NAIDs covered / total and misses by reason, pages per veteran (median, max), part sizes, URL check results, what the 5 images showed, the "top" rule if any.
 ```
 
-### B-056 Land-ad gallery sidecar · data-analyst · 2026-12-03 · T-032
+### B-056 Land-ad gallery sidecar · data-analyst · 2026-12-03 · T-035-ad-gallery.md (renumbered from T-032 at merge; brief text as sent)
 **Status:** approved by Lara 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
 ```text
 Goal: Pick up to 6 illustrative land ads per map place, with a LoC IIIF crop and a selling-language excerpt, as web/data/ad_gallery.json.
@@ -777,7 +777,7 @@ Output: rx-pipeline/scripts/W02_ad_gallery.py, web/data/ad_gallery.json, web/dat
 Report back: places with ≥1 ad / 282, ads total, file size, crop success rate (of 10), places with no usable ad, how the scale was found.
 ```
 
-### B-057 Right-hand source panel · coder · 2026-12-03 · T-033
+### B-057 Right-hand source panel · coder · 2026-12-03 · T-036-source-panel.md (renumbered from T-033 at merge; brief text as sent)
 **Status:** approved by Lara 2026-12-03 (agent writes the viz code for this task) · output reviewed by Lara: ☐
 ```text
 Goal: Move the veteran card into a right-hand panel with the declaration scan as a banner and a page viewer, and add a land-ad gallery panel for ad circles.
@@ -788,8 +788,8 @@ Output: the files listed in T-033; Result in tasks/T-033.
 Report back: what changed per file, build result, what was tested by hand (and whether the real data was present), anything left open.
 ```
 
-### B-058 Verify the source panel · tester · 2026-12-03 · T-031, T-032, T-033
-**Status:** part of the plan Lara approved 2026-12-03 ("go and start agents") · output reviewed by Lara: ☐
+### B-058 Verify the source panel · tester · 2026-12-03 · T-034, T-035, T-036 (renumbered from T-031–T-033 at merge; brief text as sent)
+**Status:** part of the plan Lara approved 2026-12-03 ("go and start agents"); Lara confirmed plan approval covers it · output reviewed by Lara: ☐
 ```text
 Goal: Verify T-031–T-033 on branch source-panel against each task's Done when, end to end with the real sidecar data.
 Context: tasks/T-031, T-032, T-033 (Results filled in); web/README.md. Worktree /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads--source-panel (web/node_modules linked). The branch's web/veterans/*.json are older than main's, so some cited pages lack scans here: not a bug.
@@ -799,7 +799,30 @@ Output: tasks/T-033 → a "Verification" section; screenshots in the session scr
 Report back: pass/fail per Done-when line, bugs with file:line and a one-line fix, screenshots worth looking at.
 ```
 
-Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it"). Then (Lara: "yes add"): orchestrator added the selected ad-place ring (`adPlaceRing`, layers/ads.js + main.js).
+### B-056a Ad gallery: drop reprints · data-analyst (resumed B-056 run) · 2026-12-03 · T-035-ad-gallery.md
+**Status:** orchestrator follow-up inside T-035's approved scope, sent after the tester's screenshot showed a repeated ad; not separately approved · output reviewed by Lara: ☐
+```text
+Follow-up fix in T-032 scope: galleries repeat the same ad. 109 places have repeated text, 170 extra copies of 1,254 (e.g. vas_goochland: Virginia gazette 1775-05-13 and 1775-06-03 are the same "VALUABLE Tract of LAND on James River" ad — reprints the B01 run grouping didn't merge). In W02, dedupe within a place by text similarity before picking (e.g. normalised first ~150 chars, or a shingle/Jaccard ≥ ~0.6 on word 5-grams — no model), keep the best-ranked printing, then refill from the next candidates. Rerun, report the new counts (places ≥1, ads, places still <6), recheck 0 repeated texts, and update the Result in T-032 + ad_gallery_SOURCES.md. Same Don'ts as before.
+```
+
+### B-057a Source panel: tab order + clipped-crop cue · coder (resumed B-057 run) · 2026-12-03 · T-036-source-panel.md
+**Status:** orchestrator follow-up on the tester's findings (B-058), inside T-036's approved scope; not separately approved · output reviewed by Lara: ☐
+```text
+Two small follow-ups from the tester (T-033 scope, same Don'ts): 1) drawer.js veteran view: the banner and × come before h2#drawer-title in the DOM, so with focus on the heading, "View full page" and × are only reachable by Shift+Tab. Put the heading first in DOM order (keep the banner on top visually via CSS order/grid) so Tab goes heading → View full page → stops; keep × reachable (e.g. last, or first after heading). 2) style.css:112 max-height 360px clips tall ad crops silently (e.g. mds_washington 5489 px): add a visible cue on clipped crops (a bottom fade + "Click to see the whole ad" label) only when the image is actually taller than the box. Build, quick check, add a line to the Result in T-033.
+```
+
+### B-059 Last residence: roll towns up into counties · coder · 2026-12-03 · T-031 (service years / last residence)
+**Status:** under master brief T-026 (D-032), Lara's decision 2026-12-03 ("rollup towns and counties") · output reviewed by Lara: ☐
+```text
+Goal: Make web/data/last_residence.json one row per county (towns rolled into their county), for story beat 7 and the Explore layer.
+Context: tasks/T-031-service-years-last-residence.md (Result §3, Follow-up B-059); rx-pipeline/notebooks/V01_journeys.ipynb §1.7; data/processed/places.parquet (county centroids). Town rows already carry their county's place_id.
+Do: 1) in V01 1.7 group by place_id after the person-level rule; lon/lat = county centroid from places.parquet; label "X Co., ST" (parish/district as named); keep n_veterans, n_widow_files, n_single_place, add n_town_level (veterans whose residence named a town); 2) a person still counts once (assert the veteran and widow totals are unchanged: 39,134 / 18,894); 3) update story_stats.last_residence (places = counties; keep by_precision); 4) rerun V01 with nbconvert (revx); print the new top 10.
+Don't: change the person-level rule, A05, journeys or other web/data files; edit web/src or STORY.md; commit.
+Output: edited V01 1.7 (+ its markdown), refreshed last_residence.json and story_stats.json; Result under Follow-up B-059 in T-031.
+Report back: counties, totals check, top 10, file size, build passes.
+```
+
+Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it"). Then (Lara: "yes add"): orchestrator added the selected ad-place ring (`adPlaceRing`, layers/ads.js + main.js). Then (Lara: "fix tooltip location- appears in top left corner"): orchestrator moved the map tooltip under the cursor (margin, not transform). Then (Lara: "drop one, keep most recent"): orchestrator added SAME_TRACT_OLDER to W02 and reran it.
 
 ## Sample prompts
 
@@ -848,13 +871,7 @@ Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that 
 
 **Result:** STORY.md v3 as 9 beats, T-031, B-059, storyboard v3.
 
-### B-059 Last residence: roll towns up into counties · coder · 2026-12-03 · T-031 (service years / last residence)
-**Status:** under master brief T-026 (D-032), Lara's decision 2026-12-03 ("rollup towns and counties") · output reviewed by Lara: ☐
-```text
-Goal: Make web/data/last_residence.json one row per county (towns rolled into their county), for story beat 7 and the Explore layer.
-Context: tasks/T-031-service-years-last-residence.md (Result §3, Follow-up B-059); rx-pipeline/notebooks/V01_journeys.ipynb §1.7; data/processed/places.parquet (county centroids). Town rows already carry their county's place_id.
-Do: 1) in V01 1.7 group by place_id after the person-level rule; lon/lat = county centroid from places.parquet; label "X Co., ST" (parish/district as named); keep n_veterans, n_widow_files, n_single_place, add n_town_level (veterans whose residence named a town); 2) a person still counts once (assert the veteran and widow totals are unchanged: 39,134 / 18,894); 3) update story_stats.last_residence (places = counties; keep by_precision); 4) rerun V01 with nbconvert (revx); print the new top 10.
-Don't: change the person-level rule, A05, journeys or other web/data files; edit web/src or STORY.md; commit.
-Output: edited V01 1.7 (+ its markdown), refreshed last_residence.json and story_stats.json; Result under Follow-up B-059 in T-031.
-Report back: counties, totals check, top 10, file size, build passes.
-```
+### P-010 Card to its own right-hand panel · 2026-12-03 · D-056
+> not on the left panel where all of the other layers and legends are, but a separate pop-up window … on the right would be better.
+
+**Result:** T-034–T-036, B-055–B-058, right-hand source panel with NARA banner and land-ad gallery.
