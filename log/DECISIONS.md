@@ -274,8 +274,67 @@ D-001–D-003 were written after the fact (2026-10-30).
 **Result:** files with a reason statement 1,638 → 1,966.
 **In → out:** T-030 → A01 cell 9, A06 cell 5, story_stats `reasons`
 
+## D-048 Context layers: opaque towns, "Largest towns", four Royce areas out · 2026-12-02
+**Why:** opaque town circles read apart from stop dots; "≥ 2,500" and "4,000+" were wrong labels (Gibson 1840 top 100 plus 11 from earlier censuses). The four Royce removal-destination areas (504, 417, 418, 430) have a date that may be an assignment, not a cession.
+**Decided:** label "Largest towns"; towns drawn opaque; Royce 504, 417, 418, 430 stay out.
+**In → out:** D-038 → T-027 context layers
+**Prompt:** B-050a, B-050b
+
+## D-049 County population: Forstall (1996) as 1840 density · 2026-12-02
+**Why:** R12 found Forstall Part III the public, redistributable source for 1790–1840 county populations.
+**Decided:** adopt Forstall; show an 1840 density choropleth in 6 census classes (<2 / 2–6 / 6–18 / 18–45 / 45–90 / 90+). Lara fetched the raw file herself (agents can't write data/raw).
+**Open:** MANIFEST row still owed by Lara.
+**In → out:** D-038, R12 → T-028 county population
+**Prompt:** B-048, B-051
+
+## D-050 C01 cession dates: +1 day fix, no brief · 2026-12-03
+**Why:** USFS dates stored at 12:00 UTC fell on the previous day (R13 §2a).
+**Decided:** +1 day on those dates, done by the orchestrator at Lara's request ("no brief needed just do it"). No cession year changed.
+**In → out:** R13 §2a → C01, V02
+
+## D-051 Opening veteran: Gurdin Burnham · 2026-12-03
+**Why:** best fit on the shortlist (docs/storyboard/SHORTLIST.md); S31585, NAID 54114332. A05 had 8 of his 15 stops, in the wrong order, so all 15 were hand-checked.
+**Decided:** NC is a label on the line, no point; sea service is a text card only; service is the enlistment point only (camera on East Hartford, service story in the side panel); legibility = scan crop plus typed transcription under it (docs/storyboard/burnham/TRANSCRIPTS.md, Lara to check).
+**In → out:** D-041, B-047 → B-053, B-054
+**Prompt:** B-053, B-054
+
+## D-052 Service years from text; latest residence = latest dated page · 2026-12-03
+**Why:** start years written just before the verb ("May 1775. he enlisted") were missed (Burnham 1779–1779 instead of 1775–1779); the most precise residence was not the last one (Burnham ended in Edgar, not Vigo).
+**Decided:** the service start year is also read from a date just before "he enlisted"; now_resides takes the latest dated page, not the most precise.
+**Result:** files with service years 33,039 → 36,469; journeys 12,400 → 12,226.
+**In → out:** D-037, D-046 → T-031 (service years, last residence), A05
+**Prompt:** B-052
+
+## D-053 Story v3 tightened to 9 beats · 2026-12-03
+**Why:** Lara wanted a faster story (P-009).
+**Decided:** 1 born; 2 enlisted (one service beat); 3 Buckingham + 1777 land ad (the ad is for the place); 4 west and back to his children (reason quote); 5 zoom out to all 12,226 journeys; 6 settlement (county density fills light → dark to its 1840 class, a reveal and not time-accurate; journeys faded on top; town circles grow in and take priority); 7 Native land ceded animates in + reserves ("at the same time", not cause); 8 last-residence circles; 9 explore, all layers toggling (veteran layers = last residence, moves; details later).
+**In → out:** D-038, D-042 → docs/STORY.md
+**Prompt:** P-009
+
+## D-054 Last residence rolled up to counties · 2026-12-03
+**Why:** town and county rows split the same county in two.
+**Decided:** one circle per county: 1,252 counties, 39,134 veterans (27,175 with only one place); top Worcester MA 716.
+**In → out:** D-052 → V01 §1.7, last_residence.json
+**Prompt:** B-059
+
+## D-055 Storyboard v3 replaces v2 · 2026-12-03
+**Why:** the 9-beat story changed the frames.
+**Decided:** docs/storyboard/STORYBOARD.md + 11 frames (render_frames.py) rewritten; v2 frames and the Claude-doc snapshot link superseded (in git history). Shortlist crops removed (in git at 1eaeae6); SOURCES.md and candidates_86.csv kept.
+**In → out:** D-053 → docs/storyboard/
+
 ## Open (retro owed) · session 2026-12-03 (numbers audit)
 - 4,914 files still on a fallback page; ~13,000 files with only a card scanned.
 - A07 re-label for A05 v2 (still owed).
 - Task-number clash: the source-panel worktree's T-031 (declaration scans), T-032, T-033 vs T-031 (service years) here; renumber at merge.
-- Other session's decisions today (Burnham pick, beats, B-052 latest-residence rule, B-059 town→county rollup) not yet logged.
+
+## Open (retro owed) · session 2026-12-03 (story v3)
+- Forstall MANIFEST row (Lara).
+- Lara to proofread docs/storyboard/burnham/TRANSCRIPTS.md.
+- Verify the urban share (1 in 20 → 1 in 10, Gibson) before using it.
+- "Vermont Co., VT" pseudo-county (66 veterans) in last_residence.
+- Burnham's Vigo 1832 year in A05 is Edgar's.
+- Beat 3 NC curve may read as pass-through.
+- Check Johnston (1889) before citing the 1775 roll.
+- docs/DATA.md and the A08 comparison table cite old numbers.
+- Story-mode build task (Scrollama, camera follow, TripsLayer) not yet written.
+- Explore layer design.

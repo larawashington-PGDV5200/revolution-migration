@@ -799,7 +799,7 @@ Output: tasks/T-033 → a "Verification" section; screenshots in the session scr
 Report back: pass/fail per Done-when line, bugs with file:line and a one-line fix, screenshots worth looking at.
 ```
 
-Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it").
+Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it"). Then (Lara: "yes add"): orchestrator added the selected ad-place ring (`adPlaceRing`, layers/ads.js + main.js).
 
 ## Sample prompts
 
@@ -842,6 +842,11 @@ Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that 
 > how come 11829 never say where they lived- don't they all need to declare where they're applying from?
 
 **Result:** R14 §5 (why the residences were missing), then T-030: about 2,900 more stated residences.
+
+### P-009 Tighten the story · 2026-12-03 · D-053
+> condense service beats into 1, camera on place of enlistment. his service story… will be on the side. then want to get to buckingham quickly with marriage + land ad, and then the final moves with reason to be near his story. want to tighten the whole thing. settlements first for context… then narrative about 'at the same time, native land was being ceded'… then want to end on a final view of all of the last known residence… then explore mode
+
+**Result:** STORY.md v3 as 9 beats, T-031, B-059, storyboard v3.
 
 ### B-059 Last residence: roll towns up into counties · coder · 2026-12-03 · T-031 (service years / last residence)
 **Status:** under master brief T-026 (D-032), Lara's decision 2026-12-03 ("rollup towns and counties") · output reviewed by Lara: ☐
