@@ -32,6 +32,13 @@ function curve(a, b) {
 }
 
 export const stateOf = (county) => county.label.slice(-2);
+export const adCount = (a) => a.n_in_state + a.n_out_state;
+// Great-circle distance in miles between two [lon, lat] points.
+export function miles([lon1, lat1], [lon2, lat2]) {
+  const r = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(a));
+}
 
 export async function loadAll() {
   const [borders, J, ads] = await Promise.all([
@@ -75,6 +82,20 @@ export async function loadAll() {
     });
   }
 
+  // T-041: county index → the land-ad places listed in its Land ads tab. A place whose id is a journey county goes there
+  // (245 of 255); the rest (counties no journey stops in, mostly pre-1790 ones such as Bute or Tryon, NC) go to the nearest
+  // journey county by centroid.
+  const countyIdx = new Map(counties.map((c) => [c.id, c.i]));
+  const adsByCounty = new Map();
+  for (const a of ads) {
+    const at = [a.lon, a.lat];
+    a.county = countyIdx.get(a.place_id) ?? counties.reduce((best, c) => (miles(at, c.position) < miles(at, best.position) ? c : best)).i;
+    a.direct = countyIdx.has(a.place_id);
+    if (!adsByCounty.has(a.county)) adsByCounty.set(a.county, []);
+    adsByCounty.get(a.county).push(a);
+  }
+  for (const list of adsByCounty.values()) list.sort((x, y) => adCount(y) - adCount(x));
+
   return {
     states: toGeo(borders, 'states', inYear),
     counties,
@@ -82,6 +103,7 @@ export async function loadAll() {
     byId: new Map(journeys.map((j) => [j.id, j])),
     byCounty,
     ads,
+    adsByCounty,
     kinds: J.kinds,
     outcomes: J.outcomes, // ['successful', 'rejected', 'bounty']
     themes: J.themes, // ['family', 'age_health', 'poverty', 'land_work']
@@ -133,31 +155,25 @@ export function loadStory() {
   return story;
 }
 
-// Context layers (T-027, written by rx-pipeline/notebooks/V02_context.ipynb), loaded the first time a
-// context toggle is turned on. Cessions sorted by year, so later cessions draw on top where Royce areas overlap.
+// Native land (T-027, written by rx-pipeline/notebooks/V02_context.ipynb), loaded the first time its view opens.
+// Cessions sorted by year, so later cessions draw on top where Royce areas overlap. (T-041: largest towns removed.)
 let context = null;
 export function loadContext() {
-  context ??= Promise.all(['cessions.topojson', 'reserves.json', 'urban_places.json'].map(getJSON))
-    .then(([topo, reserves, urban]) => {
+  context ??= Promise.all(['cessions.topojson', 'reserves.json'].map(getJSON))
+    .then(([topo, reserves]) => {
       const cessions = toGeo(topo, 'cessions');
       cessions.features.sort((a, b) => a.properties.year - b.properties.year);
-      // Size by the last census listed (1840 for 100 places; earlier where the 1840 list stops at 4,226).
-      for (const u of urban) {
-        u.lastYear = Object.keys(u.pop).sort().at(-1);
-        u.lastPop = u.pop[u.lastYear];
-      }
-      urban.sort((a, b) => b.lastPop - a.lastPop); // big circles first, small ones on top
-      return { cessions, reserves, urban };
+      return { cessions, reserves };
     });
   return context;
 }
 
 // County population (T-028, written by rx-pipeline/notebooks/S02_county_pop.ipynb), loaded the first time its
-// toggle is turned on. 1840 counties with density (people per sq mi), pop by census year and the class breaks.
+// view opens. 1840 counties with density (people per sq mi) and pop by census year. T-041: class breaks from config
+// (log-spaced), not the file's census classes.
 let countyPop = null;
 export function loadCountyPop() {
-  countyPop ??= getJSON('counties_1840.topojson')
-    .then((topo) => ({ counties: toGeo(topo, 'counties'), breaks: topo.meta.breaks }));
+  countyPop ??= getJSON('counties_1840.topojson').then((topo) => ({ counties: toGeo(topo, 'counties') }));
   return countyPop;
 }
 

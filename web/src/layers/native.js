@@ -6,22 +6,24 @@ import { CESSION, RESERVE } from '../config.js';
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const RAMP = CESSION.ramp.map(rgb);
 
-// Year → colour on the sequential ramp (linear between the ramp stops).
+// Year → colour on the sequential ramp (linear between the ramp stops). T-041: earliest = darkest, latest = lightest.
 export function cessionColor(year) {
   const [y0, y1] = CESSION.years;
-  const t = Math.min(1, Math.max(0, (year - y0) / (y1 - y0))) * (RAMP.length - 1);
+  const t = Math.min(1, Math.max(0, (y1 - year) / (y1 - y0))) * (RAMP.length - 1);
   const i = Math.min(RAMP.length - 2, Math.floor(t));
   const f = t - i;
   return RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * f));
 }
 
+// T-041: one Native land view (state.view), cessions and reserves together.
 export function nativeLayers(ctx, state) {
   if (!ctx) return [];
+  const visible = state.view === 'native';
   return [
     new GeoJsonLayer({
       id: 'cessions',
       data: ctx.cessions,
-      visible: state.cessions,
+      visible,
       filled: true,
       stroked: true,
       getFillColor: (f) => [...cessionColor(f.properties.year), CESSION.alpha],
@@ -33,7 +35,7 @@ export function nativeLayers(ctx, state) {
     new ScatterplotLayer({
       id: 'reserves',
       data: ctx.reserves,
-      visible: state.reserves,
+      visible,
       getPosition: (d) => [d.lon, d.lat],
       getRadius: RESERVE.radius,
       radiusUnits: 'pixels',

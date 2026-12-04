@@ -1,6 +1,8 @@
 // T-024: state → layers → deck.setProps. Hover a line or a name = highlight; click a circle = county list;
 // click a line or a name = lock + veteran card (right-hand panel, T-036); click an ad circle = that place's ads;
 // Esc steps back: viewer → right-hand panel → county list.
+// T-041: a county click flies in to its journeys, hides every other journey and folds the legend into the title box.
+// Native land and Settlement are views of their own (state.view), shown instead of the journeys and ads.
 // Type (T-038 rules in style.css): Caslon Display for the title only; EB Garamond for names and places (roman) and
 // quotes from the files (italic); Jost for spaced-caps section labels; system-ui for interface text. Self-hosted.
 import '@fontsource/libre-caslon-display/latin-400.css';
@@ -8,13 +10,13 @@ import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/jost/latin-500.css';
 import { Deck, WebMercatorViewport, FlyToInterpolator } from '@deck.gl/core';
-import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT } from './config.js';
+import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS } from './config.js';
 import { loadAll, loadContext, loadCountyPop, placeLabel } from './data.js';
 import { baseLayers } from './layers/base.js';
 import { adsLayers, adsTooltip, adPlaceRing } from './layers/ads.js';
-import { journeyLayers, endpoints } from './layers/journeys.js';
+import { journeyLayers, endpoints, shownJourneys } from './layers/journeys.js';
 import { nativeLayers, nativeTooltip } from './layers/native.js';
-import { urbanLayers, urbanTooltip, countyPopLayers, countyPopTooltip } from './layers/settlements.js';
+import { countyPopLayers, countyPopTooltip } from './layers/settlements.js';
 import { initPanel, route } from './panel.js';
 import { initDrawer } from './drawer.js';
 import { initCounty } from './county.js';
@@ -29,20 +31,42 @@ const state = {
   theme: null, // null | 'family' | 'age_health' | 'poverty' | 'land_work'
 
   ads: true, // land-ad circles on / off (legend entry)
+  view: 'journeys', // T-041: 'journeys' | 'native' (cessions + reserves) | 'settlement' (1840 county population)
   county: null, // selected county (index into data.counties)
+  countyTab: 'vets', // T-041: county panel tab, 'vets' | 'ads'
   hover: null, // NAID under the pointer (map line or a name in the panel)
   locked: null, // NAID whose card is open
   place: null, // land-ad place_id whose gallery is open (T-036; one of locked / place at a time)
-
-  // T-027 context layers, off by default; data loaded on the first toggle.
-  cessions: false,
-  reserves: false,
-  urban: false,
-  countyPop: false, // T-028: 1840 county density, its own file (loaded on first toggle)
 };
+// T-041: the legend box folds into the title box while a county is open (autoFolded), and comes back when it closes,
+// unless the reader used the fold button meanwhile.
+const panelEl = document.getElementById('panel');
+let autoFolded = false;
+function setLegend(show) {
+  panelEl.classList.toggle('collapsed', !show);
+  const b = document.getElementById('collapse');
+  b.setAttribute('aria-expanded', String(show));
+  b.setAttribute('aria-label', show ? 'Hide legend' : 'Show legend');
+  b.title = b.getAttribute('aria-label');
+  // (first called from render(), after the deck exists)
+  deck.setProps({ initialViewState: (view = clampView({ ...view, width: window.innerWidth, height: window.innerHeight })) });
+}
+let wasOpen = false; // a county was open at the last render
+function foldLegend() {
+  const open = state.county != null;
+  if (open && !wasOpen && !panelEl.classList.contains('collapsed')) {
+    autoFolded = true;
+    setLegend(false);
+  } else if (!open && wasOpen && autoFolded) {
+    autoFolded = false;
+    setLegend(true);
+  }
+  wasOpen = open;
+}
+
+// Context data, loaded the first time its view opens.
 let ctx = null;
 let countyPop = null;
-const wantsContext = () => state.cessions || state.reserves || state.urban;
 
 const hint = document.getElementById('hint');
 hint.textContent = 'Loading data…';
@@ -52,10 +76,10 @@ hint.hidden = true;
 
 const base = baseLayers(data); // never changes
 function buildLayers() {
+  const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state)];
+  if (state.view !== 'journeys') return [...base, ...context];
   // Journeys off: no lines, stops or end circles, so the land-ad circles under them can be clicked.
   const { under, over } = state.journeys ? journeyLayers(data, state) : { under: [], over: [] };
-  // Context layers sit under journeys and ads; county population (T-028) under every other layer.
-  const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state), ...urbanLayers(ctx, state)];
   return [...base, ...context, ...under, ...adsLayers(data, state), ...over, ...adPlaceRing(data, state)];
 }
 
@@ -82,7 +106,6 @@ function getTooltip({ object, layer }) {
   if (layer.id === 'ends') html = countyLine(object.county);
   else if (layer.id === 'ads') html = adsTooltip(object);
   else if (layer.id === 'cessions' || layer.id === 'reserves') html = nativeTooltip(layer.id, object);
-  else if (layer.id === 'urban') html = urbanTooltip(object);
   else if (layer.id === 'county-pop') html = countyPopTooltip(object);
   else if (isLine(layer.id)) html = `<span class="t-name">${object.name}</span><br>${route(data, object)}`;
   else if (layer.id === 'stops') html = `<span class="t-name">${object.j.name}</span><br>${placeLabel(data, object)}`;
@@ -93,7 +116,7 @@ let panel;
 let drawer;
 let county;
 function render() {
-  if (wantsContext() && !ctx) {
+  if (state.view === 'native' && !ctx) {
     loadContext().then((c) => {
       ctx = c;
       render();
@@ -102,7 +125,7 @@ function render() {
       hint.hidden = false;
     });
   }
-  if (state.countyPop && !countyPop) {
+  if (state.view === 'settlement' && !countyPop) {
     loadCountyPop().then((c) => {
       countyPop = c;
       render();
@@ -112,6 +135,7 @@ function render() {
     });
   }
   deck.setProps({ layers: buildLayers() });
+  foldLegend();
   county?.sync();
   // T-039: a card opened while the county panel is open stacks over it, below the county header.
   document.getElementById('drawer').classList.toggle('stacked', state.county != null);
@@ -139,8 +163,15 @@ function onClick({ layer, object }) {
     return;
   }
   if (layer.id === 'ends' || layer.id === 'stops') {
+    const same = state.county === object.county;
     state.county = object.county;
     state.locked = null;
+    state.place = null;
+    state.hover = null;
+    panel.update();
+    render();
+    if (!same) fitCounty(object.county);
+    return;
   } else if (isLine(layer.id)) {
     state.locked = object.id;
     state.place = null;
@@ -153,13 +184,14 @@ function onClick({ layer, object }) {
   render();
 }
 
-// The map area not covered by the left panel (left on wide screens, a bottom sheet on narrow ones).
+// The map area not covered by the legend box (left on wide screens, a bottom sheet on narrow ones). The title box alone
+// (legend folded) is small enough to float over the map, so it doesn't count.
 function mapArea() {
   const { innerWidth: width, innerHeight: height } = window;
   const el = document.getElementById('panel');
   if (el.classList.contains('collapsed')) return { left: 0, right: width, top: 0, bottom: height };
   // (the right-hand panels open and close; the clamp and the opening fit ignore them)
-  const p = el.getBoundingClientRect();
+  const p = document.getElementById('panel-body').getBoundingClientRect();
   const wide = p.top < height / 2 && p.right < width / 2;
   return wide ? { left: p.right, right: width, top: 0, bottom: height } : { left: 0, right: width, top: 0, bottom: p.top };
 }
@@ -181,6 +213,10 @@ function fitted() {
 // must cover the area (up to LIMIT_SLACK px of paper at an edge); when smaller, it must stay inside the area.
 function clampView(vs) {
   if (!vs.width || !vs.height) return vs;
+  // On load deck reports one view state at the canvas default (300 × 150) before it sizes to the window; clamping that
+  // against the window-sized map area shifted the opening view ~12° west. Clamp only at the real map size.
+  const m = document.getElementById('map');
+  if (Math.abs(vs.width - m.clientWidth) > 1 || Math.abs(vs.height - m.clientHeight) > 1) return vs;
   const v = new WebMercatorViewport(vs);
   const a = mapArea();
   const [x0, y0] = v.project([LIMIT[0], LIMIT[3]]);
@@ -233,6 +269,35 @@ function fitJourney(j) {
   flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
 }
 
+// T-041: a county click flies in to its journeys: the middle of their stops (FOCUS.q quantiles, so one far stop doesn't
+// zoom the map back out) plus the county itself, in the map area left of the county panel.
+const quantile = (xs, q) => xs[Math.min(xs.length - 1, Math.max(0, Math.round(q * (xs.length - 1))))];
+function fitCounty(c) {
+  if (narrow.matches) return;
+  const { innerWidth: width, innerHeight: height } = window;
+  const left = mapArea().left;
+  const right = width - (document.getElementById('county').offsetWidth || 0);
+  if (right - left < 200) return;
+  const shown = new Set(shownJourneys(data, state).map((j) => j.id));
+  const pts = [...(data.byCounty.get(c)?.keys() ?? [])].filter((id) => shown.has(id))
+    .flatMap((id) => data.byId.get(id).stops.map((s) => s.position));
+  const here = data.counties[c].position;
+  const lons = pts.map((p) => p[0]).sort((a, b) => a - b);
+  const lats = pts.map((p) => p[1]).sort((a, b) => a - b);
+  const [q0, q1] = FOCUS.q;
+  const w = Math.min(here[0], quantile(lons, q0) ?? here[0]);
+  const e = Math.max(here[0], quantile(lons, q1) ?? here[0]);
+  const s = Math.min(here[1], quantile(lats, q0) ?? here[1]);
+  const nn = Math.max(here[1], quantile(lats, q1) ?? here[1]);
+  const top = document.querySelector('#panel .title-box').getBoundingClientRect().bottom;
+  const pad = FOCUS.pad;
+  const fit = new WebMercatorViewport({ width, height }).fitBounds([[w, s], [e, nn]], {
+    padding: { left: left + pad, right: width - right + pad, top: Math.min(top + 16, height / 3), bottom: pad },
+    maxZoom: FOCUS.maxZoom,
+  });
+  flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
+}
+
 const deck = new Deck({
   parent: document.getElementById('map'),
   initialViewState: view,
@@ -251,7 +316,19 @@ const deck = new Deck({
   layers: buildLayers(),
 });
 
-panel = initPanel(state, data, render);
+// T-041: switch view (journeys | native | settlement). A context view closes the county and any card.
+function toView(v) {
+  state.view = v;
+  if (v !== 'journeys') {
+    state.county = null;
+    state.locked = null;
+    state.place = null;
+    state.hover = null;
+  }
+  panel.update();
+  render();
+}
+panel = initPanel(state, data, { render, toView });
 const refresh = () => {
   panel.update();
   render();
@@ -272,19 +349,12 @@ window.addEventListener('keydown', (e) => {
   panel.update();
   render();
 });
-// T-039: hide the sidebar to see the whole map; a small button at the top left brings it back.
-const panelEl = document.getElementById('panel');
+// T-041: the legend folds into the title box (its button, or a county click); the title box always stays.
 const collapseB = document.getElementById('collapse');
-const expandB = document.getElementById('expand');
-function setSidebar(show) {
-  panelEl.classList.toggle('collapsed', !show);
-  collapseB.setAttribute('aria-expanded', String(show));
-  expandB.hidden = show;
-  (show ? collapseB : expandB).focus({ preventScroll: true });
-  deck.setProps({ initialViewState: (view = clampView({ ...view, width: window.innerWidth, height: window.innerHeight })) });
-}
-collapseB.addEventListener('click', () => setSidebar(false));
-expandB.addEventListener('click', () => setSidebar(true));
+collapseB.addEventListener('click', () => {
+  autoFolded = false; // the reader decides from here on
+  setLegend(panelEl.classList.contains('collapsed'));
+});
 document.getElementById('reset').addEventListener('click', () => {
   view = fitted();
   deck.setProps({ initialViewState: view });

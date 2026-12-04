@@ -1,22 +1,30 @@
 // T-039: the county panel, on the right like the veteran and land-ad cards. Opened by a click on an end circle or a stop
 // (state.county). When a veteran or a land-ad place opens on top (drawer.js), this panel stays underneath: its header
-// (county name and counts) stays readable above the card, the list below is covered, and a click on the header goes
-// back to the list (closes the card). main.js calls sync() on every render.
-import { STOP_CLASSES, STATE_NAMES } from './config.js';
-import { stateOf } from './data.js';
+// stays readable above the card, the list below is covered, and a click on the header goes back to the list (closes the
+// card). main.js calls sync() on every render.
+// T-041: two tabs under the county name: Veterans (default; everyone who stopped there) and Land ads (the ad places listed
+// under this county, data.adsByCounty; for a county no ad names, the nearest ad place, with its distance). A land-ad row
+// opens the ad gallery card, so ads can be reached while the journeys cover their circles. Under a card, the header
+// shrinks to the county name (counts and tabs hidden).
+import { STATE_NAMES } from './config.js';
+import { adCount, miles } from './data.js';
 import { shownJourneys } from './layers/journeys.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => x.toLocaleString();
 const plural = (k, one, many = `${one}s`) => `${n(k)} ${k === 1 ? one : many}`;
-const classHex = (cls) => STOP_CLASSES.find((c) => c.id === cls).hex;
+const fullName = (label) => label.replace(/ (\w\w)$/, (m, st) => ` ${STATE_NAMES[st] ?? st}`);
+const years = (a) => (a.first_year === a.last_year ? `${a.first_year}` : `${a.first_year}–${a.last_year}`);
 const ORDER = ['born', 'enlisted', 'moved', 'ended'];
 
 export function initCounty(state, data, { refresh, render }) {
   const el = document.getElementById('county');
   const head = el.querySelector('.c-head');
   const body = el.querySelector('.c-body');
+  const tabList = head.querySelector('.tabs');
+  const tabs = [...tabList.querySelectorAll('[role="tab"]')];
   let shownKey = null;
+  let shownCounty = null;
   let opener = null;
 
   // Hover a name = highlight its journey. One render per frame at most, and none while the list is scrolling (rows sliding
@@ -55,38 +63,86 @@ export function initCounty(state, data, { refresh, render }) {
     refresh();
   });
 
+  tabList.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab]');
+    if (!t || state.countyTab === t.dataset.tab) return;
+    state.countyTab = t.dataset.tab;
+    state.hover = null;
+    refresh();
+  });
+  // Arrow keys move between the two tabs (ARIA tabs pattern).
+  tabList.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const next = tabs.find((t) => t.dataset.tab !== state.countyTab);
+    next.focus();
+    next.click();
+  });
+
   body.addEventListener('mouseover', (e) => hoverName(e.target.closest('[data-id]')?.dataset.id ?? null));
   body.addEventListener('mouseleave', () => hoverName(null));
   body.addEventListener('focusin', (e) => hoverName(e.target.closest('[data-id]')?.dataset.id ?? null));
   body.addEventListener('click', (e) => {
-    const li = e.target.closest('[data-id]');
+    const li = e.target.closest('[data-id], [data-place]');
     if (!li) return;
     li.focus(); // Safari doesn't focus a clicked button; the drawer returns focus here on close
-    state.locked = li.dataset.id;
-    state.place = null;
+    state.locked = li.dataset.id ?? null;
+    state.place = li.dataset.place ?? null;
     state.hover = null;
     refresh();
   });
 
-  function draw() {
-    const c = data.counties[state.county];
+  const veteranRows = () => {
     const shown = new Set(shownJourneys(data, state).map((j) => j.id));
-    const rows = [...(data.byCounty.get(state.county)?.values() ?? [])]
+    return [...(data.byCounty.get(state.county)?.values() ?? [])]
       .filter((r) => shown.has(r.journey.id))
       .sort((a, b) => b.journey.n - a.journey.n || a.journey.name.localeCompare(b.journey.name));
+  };
+
+  // Land-ad rows: place, number of ads and years; a place listed here from an old county says so.
+  const adRow = (a, note = '') => `<li><button type="button" data-place="${esc(a.place_id)}">
+    <span class="name">${esc(fullName(a.label))}</span>
+    <span class="tags">${plural(adCount(a), 'land ad')}, ${years(a)}${note}</span></button></li>`;
+  function adsList(c) {
+    const here = data.adsByCounty.get(state.county) ?? [];
+    if (here.length) {
+      return `<ul class="places">${here.map((a) => adRow(a, a.direct ? '' : '; an old county, listed under the nearest')).join('')}</ul>`;
+    }
+    const near = data.ads.reduce((best, a) => {
+      const d = miles(c.position, [a.lon, a.lat]);
+      return d < best.d ? { a, d } : best;
+    }, { a: null, d: Infinity });
+    if (!near.a) return '<p class="note empty">No land ads.</p>';
+    return `<p class="note empty">No land ads name this county. The nearest, ${n(Math.round(near.d))} miles away:</p>
+      <ul class="places">${adRow(near.a)}</ul>`;
+  }
+
+  function draw() {
+    const c = data.counties[state.county];
+    const rows = veteranRows();
     const ended = rows.filter((r) => r.tags.has('ended')).length;
-    const name = c.label.replace(/ (\w\w)$/, ` ${STATE_NAMES[stateOf(c)] ?? stateOf(c)}`);
-    head.querySelector('h2').textContent = name;
+    const ads = (data.adsByCounty.get(state.county) ?? []).reduce((k, a) => k + adCount(a), 0);
+    head.querySelector('h2').textContent = fullName(c.label);
     head.querySelector('.meta').textContent = `${plural(rows.length, 'veteran')} stopped here; ${plural(ended, 'journey')} ended here.`;
-    body.innerHTML = `<ul class="vets">${rows.map(({ journey: j, tags }) => `<li><button type="button" data-id="${j.id}">
-      <i style="background:${classHex(j.cls)}"></i><span class="name">${esc(j.name)}</span>
+    tabs[0].textContent = `Veterans ${n(rows.length)}`;
+    tabs[1].textContent = `Land ads ${n(ads)}`;
+    for (const t of tabs) {
+      const on = t.dataset.tab === state.countyTab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    }
+    body.setAttribute('aria-labelledby', `tab-${state.countyTab}`);
+    body.innerHTML = state.countyTab === 'ads' ? adsList(c)
+      : `<ul class="vets">${rows.map(({ journey: j, tags }) => `<li><button type="button" data-id="${j.id}">
+      <span class="name">${esc(j.name)}</span>
       <span class="tags">${ORDER.filter((t) => tags.has(t)).join(', ')}</span></button></li>`).join('')}</ul>`;
     body.scrollTop = 0;
   }
 
   function sync() {
     const open = state.county != null;
-    const key = open ? [state.county, state.stops, state.outcome, state.hasBorn, state.theme].join('|') : null;
+    if (open && state.county !== shownCounty) state.countyTab = 'vets'; // a new county opens on its veterans
+    shownCounty = open ? state.county : null;
+    const key = open ? [state.county, state.countyTab, state.stops, state.outcome, state.hasBorn, state.theme].join('|') : null;
     if (open && key !== shownKey) {
       if (shownKey == null) {
         const a = document.activeElement;
@@ -99,10 +155,11 @@ export function initCounty(state, data, { refresh, render }) {
     }
     shownKey = key;
     el.classList.toggle('open', open);
-    // A card on top: keep the header visible, cover and fade the list.
+    // A card on top: the header shrinks to the county name; the list is covered and faded.
     const under = open && Boolean(state.locked || state.place);
     el.classList.toggle('under', under);
     body.inert = under;
+    tabList.inert = under;
     if (under) {
       head.tabIndex = 0;
       head.setAttribute('role', 'button');
@@ -113,8 +170,8 @@ export function initCounty(state, data, { refresh, render }) {
       head.removeAttribute('aria-label');
     }
     document.documentElement.style.setProperty('--county-head', `${open ? head.offsetHeight : 0}px`);
-    for (const b of body.querySelectorAll('[data-id]')) {
-      if (b.dataset.id === state.locked) b.setAttribute('aria-current', 'true');
+    for (const b of body.querySelectorAll('[data-id], [data-place]')) {
+      if ((b.dataset.id ?? b.dataset.place) === (state.locked ?? state.place)) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     }
   }

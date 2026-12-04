@@ -47,8 +47,7 @@ export function initDrawer(state, data, { refresh, onJourney }) {
     crumb.textContent = 'Veteran';
     const t = token;
     // Heading first in the DOM (focus lands there, Tab goes on to "View full page"); the banner shows above it (CSS order).
-    body.innerHTML = `<h2 id="drawer-title" tabindex="-1">${esc(j.name)}${j.claim === 'W'
-      ? ' <span class="tag widow" title="Filed by or for his widow; the declaration may be hers">Widow’s file</span>' : ''}</h2>
+    body.innerHTML = `<h2 id="drawer-title" tabindex="-1">${esc(j.name)}</h2>
       <div class="banner-slot"></div>
       <dl class="facts" id="card-facts"><div><dt>Claim</dt><dd>${esc(CLAIMS[j.claim] ?? j.claim)}</dd></div></dl>
       <ol class="stops">${j.stops.map((s, i) => `<li>

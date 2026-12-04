@@ -10,26 +10,26 @@
   <body>
     <div id="map"></div>
 
-    <aside id="panel">
-      <header>
-        <h1>Revolution Migration</h1>
-        <button id="collapse" type="button" class="icon-btn" aria-expanded="true" aria-controls="panel" aria-label="Hide sidebar" title="Hide sidebar">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <!-- T-041: the left panel floats on the map as two boxes: the title (always shown) and the legend under it. A county
+         click folds the legend away; the title box stays, with the button that brings it back. -->
+    <div id="panel">
+      <header class="box title-box">
+        <div>
+          <h1>Revolution Migration</h1>
+          <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
+        </div>
+        <button id="collapse" type="button" class="icon-btn" aria-expanded="true" aria-controls="panel-body" aria-label="Hide legend" title="Hide legend">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </header>
-      <div id="panel-body">
-        <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
-        <p class="intro"></p>
-        <!-- T-038: the legend is the layer switch: each entry toggles its layer; its key sits under it. Filled by panel.js -->
+      <div id="panel-body" class="box">
+        <!-- T-038 / T-041: the legend is the layer switch (journeys, land ads), then the context views. Filled by panel.js -->
         <section id="legend" aria-label="Map layers"></section>
         <button id="reset" type="button" class="link">Reset view</button>
+        <!-- T-041: an open section fills the box (no scrolling down past the legend); its heading closes it again -->
         <details class="about" id="method"><summary>Methodology</summary><dl></dl></details>
         <details class="about" id="sources"><summary>Sources</summary><ul></ul></details>
       </div>
-    </aside>
-
-    <!-- T-039: shown when the sidebar is hidden -->
-    <button id="expand" type="button" class="icon-btn" aria-controls="panel" aria-label="Show sidebar" title="Show sidebar" hidden>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    </div>
 
     <!-- T-039: county panel on the right (src/county.js); a veteran or land-ad card stacks over it, header left readable -->
     <aside id="county" aria-labelledby="county-title">
@@ -38,8 +38,13 @@
           <button type="button" class="close" aria-label="Close county">×</button></div>
         <h2 id="county-title"></h2>
         <p class="meta"></p>
+        <!-- T-041: Veterans (default) and Land ads; hidden, with the meta line, while a card is open on top -->
+        <div class="tabs" role="tablist" aria-label="In this county">
+          <button type="button" role="tab" id="tab-vets" data-tab="vets" aria-controls="county-body">Veterans</button>
+          <button type="button" role="tab" id="tab-ads" data-tab="ads" aria-controls="county-body">Land ads</button>
+        </div>
       </div>
-      <div class="c-body"></div>
+      <div class="c-body" id="county-body" role="tabpanel"></div>
     </aside>
 
     <!-- T-036: right-hand source panel (veteran card or land-ad gallery), filled by src/drawer.js -->

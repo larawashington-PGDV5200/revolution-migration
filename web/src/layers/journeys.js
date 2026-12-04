@@ -1,11 +1,9 @@
-// T-024: one line per veteran (one curve per move, bent left of travel), coloured by number of stops;
-// a dot at each stop; endpoint circles per county, sized by veterans whose journey ends there.
+// T-024: one line per veteran (one curve per move, bent left of travel); a dot at each stop; endpoint circles per county,
+// sized by veterans whose journey ends there. T-041: one line colour; with a county selected, every journey not through
+// it fades to nothing and can't be picked, and the other end circles fade but stay clickable.
 import { PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { DataFilterExtension } from '@deck.gl/extensions';
-import { COLORS, LINE, STOP_CLASSES, END_RADIUS, TIERS, KEYLINE } from '../config.js';
-
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const CLASS_RGB = new Map(STOP_CLASSES.map((c) => [c.id, rgb(c.hex)]));
+import { COLORS, LINE, END_RADIUS, TIERS, KEYLINE } from '../config.js';
 
 // Every journey and every stop stays in the layer data (built once); filters run on the GPU through
 // DataFilterExtension (T-024a), so story beats can fade and filter without rebuilding attributes.
@@ -56,7 +54,7 @@ export function journeyLayers(data, state) {
   const stops = stopsOf(data);
   const t = themeIdx(data, state);
   const through = state.county == null ? null : data.byCounty.get(state.county);
-  const alpha = (j) => (through && !through.has(j.id) ? LINE.dimAlpha : LINE.alpha);
+  const alpha = (j) => (through && !through.has(j.id) ? 0 : LINE.alpha);
   const active = data.byId.get(activeId(state));
   const fade = active ? 0.25 : 1;
   const trigger = state.county;
@@ -67,13 +65,15 @@ export function journeyLayers(data, state) {
       id: 'journeys',
       data: journeys,
       getPath: (j) => j.path,
-      getColor: (j) => [...CLASS_RGB.get(j.cls), alpha(j)],
+      getColor: (j) => [...COLORS.line, alpha(j)],
       getWidth: TIERS.base.width,
       widthUnits: 'pixels',
       capRounded: true,
       jointRounded: true,
       opacity: fade,
-      pickable: true,
+      // With a county selected its journeys are picked on the county tier above; the rest are hidden, so none here.
+      pickable: !through,
+      transitions: { getColor: LINE.fade },
       // Drawing stop by stop later (TripsLayer): j.timestamps holds the stop index along j.path.
       extensions: [FILTER],
       getFilterValue: (j) => filterValue(j, t),
@@ -86,9 +86,10 @@ export function journeyLayers(data, state) {
       getPosition: (s) => s.position,
       getRadius: 1.3,
       radiusUnits: 'pixels',
-      getFillColor: (s) => [...CLASS_RGB.get(s.j.cls), through && !through.has(s.j.id) ? 20 : 150],
+      getFillColor: (s) => [...COLORS.line, through && !through.has(s.j.id) ? 0 : 150],
       opacity: fade,
-      pickable: true,
+      pickable: !through,
+      transitions: { getFillColor: LINE.fade },
       extensions: [FILTER],
       getFilterValue: (st) => filterValue(st.j, t),
       filterRange: filterRange(state),
@@ -116,7 +117,7 @@ export function journeyLayers(data, state) {
     });
     layers.push(
       tier('county-keyline', KEYLINE, TIERS.county.width + 2 * TIERS.county.keyline),
-      tier('county-lines', (j) => [...CLASS_RGB.get(j.cls), 255], TIERS.county.width),
+      tier('county-lines', [...COLORS.line, 255], TIERS.county.width),
     );
   }
   layers.push(
@@ -126,14 +127,15 @@ export function journeyLayers(data, state) {
       getPosition: (d) => d.position,
       getRadius: (d) => endRadius(d.ended),
       radiusUnits: 'pixels',
-      getFillColor: [...COLORS.end, 30],
+      // Other counties' circles fade while one is selected, but stay clickable (jump county to county).
+      getFillColor: (d) => [...COLORS.end, through && d.county !== state.county ? 12 : 30],
       stroked: true,
-      getLineColor: (d) => (d.county === state.county ? COLORS.selected : [...COLORS.end, 150]),
+      getLineColor: (d) => (d.county === state.county ? COLORS.selected : [...COLORS.end, through ? 60 : 150]),
       getLineWidth: (d) => (d.county === state.county ? 2.5 : 0.6),
       lineWidthUnits: 'pixels',
       opacity: active ? 0.5 : 1,
       pickable: true,
-      updateTriggers: { getLineColor: state.county, getLineWidth: state.county },
+      updateTriggers: { getFillColor: state.county, getLineColor: state.county, getLineWidth: state.county },
     }),
   );
 
@@ -153,7 +155,7 @@ export function journeyLayers(data, state) {
     }));
   }
 
-  // The hovered or locked veteran: ink, on top, stops numbered in the order told. A county told twice (A → B → A)
+  // The hovered or locked veteran: darkest rust, on top, stops numbered in the order told. A county told twice (A → B → A)
   // gets one marker with both numbers ("1·3"), widened to fit them (T-037).
   if (active) {
     const at = new Map();
@@ -179,7 +181,7 @@ export function journeyLayers(data, state) {
         id: 'active-path',
         data: [active],
         getPath: (j) => j.path,
-        getColor: COLORS.ink,
+        getColor: COLORS.active,
         getWidth: TIERS.active.width,
         widthUnits: 'pixels',
         capRounded: true,
@@ -191,7 +193,7 @@ export function journeyLayers(data, state) {
         getPosition: (s) => s.position,
         getRadius: markerR,
         radiusUnits: 'pixels',
-        getFillColor: COLORS.ink,
+        getFillColor: COLORS.active,
         stroked: true,
         getLineColor: KEYLINE,
         getLineWidth: TIERS.active.keyline,

@@ -42,32 +42,44 @@ h1, h2, h3 { font-weight: 400; }
 .q { font: italic var(--fs-serif)/1.4 var(--serif); color: var(--ink-2); }
 button.link { border: 0; background: none; padding: 0; color: var(--rust); cursor: pointer; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 2px; }
 
-/* ── Left panel ─────────────────────────────────────────────── */
+/* ── Left panel (T-041): two boxes floating on the map, top left. The title box always shows; the legend box under it
+   folds away (button in the title box, or a county click). The map stays clickable around them. ── */
 #panel {
-  position: absolute; top: 0; left: 0; bottom: 0; width: var(--side-w); box-sizing: border-box; z-index: 2;
-  background: rgba(252, 249, 242, 0.97); border-right: 1px solid #ddd2bf; display: flex; flex-direction: column; overflow: hidden;
-  transition: transform 0.22s ease-out, visibility 0s linear 0s;
+  position: absolute; top: 12px; left: 12px; bottom: 12px; width: var(--side-w); z-index: 2;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
 }
-#panel.collapsed { transform: translateX(-100%); visibility: hidden; transition: transform 0.22s ease-out, visibility 0s linear 0.22s; }
-#panel header {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 16px 12px 12px 18px; border-bottom: 3px double var(--rule-2);
+#panel .box {
+  pointer-events: auto; box-sizing: border-box; background: rgba(252, 249, 242, 0.97); border: 1px solid #ddd2bf;
+  box-shadow: 0 1px 4px rgba(42, 29, 20, 0.12);
 }
+#panel .title-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 12px 12px 16px; border-bottom: 3px double var(--rule-2); }
 #panel h1 { font: 400 var(--fs-title)/1 var(--title); margin: 0; letter-spacing: 0.002em; }
-#panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
-#panel .sub { margin: 0; font: var(--fs-serif)/1.35 var(--serif); color: var(--ink); }
-#panel .intro { margin: -4px 0 0; font-size: var(--fs-small); color: var(--ink-2); }
+#panel .sub { margin: 6px 0 0; font: var(--fs-serif)/1.3 var(--serif); color: var(--ink-2); }
+#collapse svg { transition: transform 0.2s; }
+#panel.collapsed #collapse svg { transform: rotate(180deg); }
+#panel-body {
+  flex: 0 1 auto; min-height: 0; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px;
+  transition: opacity 0.18s, transform 0.22s ease-out, visibility 0s linear 0s;
+}
+#panel.collapsed #panel-body { opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
+  transition: opacity 0.18s, transform 0.22s ease-out, visibility 0s linear 0.22s; }
+/* Methodology or Sources open: it fills the box from the top, the legend steps aside; its heading closes it. */
+#panel-body.reading { flex: 1 1 auto; }
+#panel-body.reading > :not(details[open]) { display: none; }
+#panel-body.reading details[open] { border-top: 0; padding-top: 0; }
+#panel-body.reading details[open] summary { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+#panel-body.reading details[open] summary::after { content: '×'; font: 20px/1 var(--ui); letter-spacing: 0; color: var(--ink-2); }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: none;
   border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); cursor: pointer;
 }
 .icon-btn:hover { color: var(--ink); border-color: #a8977f; }
-#expand { position: absolute; top: 14px; left: 14px; z-index: 2; box-shadow: 0 1px 3px rgba(42, 29, 20, 0.15); }
-#expand[hidden] { display: none; }
 
 /* Legend = layer switch (atlas legend: a ruled caps heading, a rectangle swatch per entry, its key beneath). */
 #legend { display: flex; flex-direction: column; gap: 12px; }
-#legend .group > .label { padding-bottom: 4px; margin-bottom: 6px; border-bottom: 1px solid var(--rule); }
+/* T-041: the context views sit apart, under a one-line lead-in. */
+#legend .context { padding-top: 10px; border-top: 1px solid var(--rule); }
+#legend .lead { margin: 0 0 8px; font-size: var(--fs-ui); color: var(--ink); }
 #legend .entry + .entry { margin-top: 8px; }
 .toggle {
   display: flex; align-items: center; gap: 9px; width: 100%; padding: 1px 0; border: 0; background: none; cursor: pointer;
@@ -83,6 +95,9 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 .sw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sw.line i { width: 18px; height: 3px; }
 .sw.block i { width: 14px; height: 10px; box-sizing: border-box; border: 1px solid rgba(42, 29, 20, 0.2); }
+.sw.none i { border-color: rgba(42, 29, 20, 0.45); }
+.sw.dot i { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 1px #fcf9f2; }
+.key .swatches + .note, .key .ticks + .swatches { margin-top: 4px; }
 .key i.bar { display: block; height: 9px; width: 100%; box-sizing: border-box; border: 1px solid rgba(42, 29, 20, 0.15); }
 .key .ticks { display: block; position: relative; height: 14px; font-size: var(--fs-note); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .key .ticks span { position: absolute; top: 1px; transform: translateX(-50%); }
@@ -104,18 +119,31 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 #county.under .c-head:hover h2 { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-2); }
 #county h2 { font: var(--fs-name)/1.15 var(--serif); margin: 6px 0 4px; }
 #county .meta { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
+/* T-041 tabs: Veterans | Land ads, a rule under the selected one. */
+#county .tabs { display: flex; gap: 18px; margin: 10px 0 -10px; }
+#county [role='tab'] {
+  border: 0; background: none; padding: 6px 0 7px; cursor: pointer; color: var(--ink-3); font-size: var(--fs-ui);
+  border-bottom: 2px solid transparent; font-variant-numeric: tabular-nums;
+}
+#county [role='tab']:hover { color: var(--ink); }
+#county [role='tab'][aria-selected='true'] { color: var(--ink); border-bottom-color: var(--rust); }
+#county [role='tab']:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
+/* Under a card: name only, smaller. */
+#county.under .c-head { padding-bottom: 8px; }
+#county.under h2 { font-size: var(--fs-place); margin: 2px 0 0; }
+#county.under .meta, #county.under .tabs { display: none; }
+#county .empty { margin: 10px 0 4px; }
 #county .c-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 16px; transition: opacity 0.2s; }
 #county.under .c-body { opacity: 0.35; }
 #county ul { list-style: none; margin: 0; padding: 0; }
 #county li > button {
-  display: grid; grid-template-columns: 16px 1fr; column-gap: 4px; align-items: center; width: 100%; text-align: left;
+  display: grid; grid-template-columns: 1fr; align-items: center; width: 100%; text-align: left;
   background: none; border: 0; border-bottom: 1px solid #eee5d6; padding: 6px 2px; cursor: pointer;
 }
 #county li > button:hover { background: #f3e9da; }
-#county li > button[aria-current='true'] { background: #efe2cd; box-shadow: inset 2px 0 0 var(--ink); }
-.vets i { width: 11px; height: 3px; }
-.vets .name { font: var(--fs-serif)/1.25 var(--serif); }
-.vets .tags { grid-column: 2; font-size: var(--fs-note); color: var(--ink-3); }
+#county li > button[aria-current='true'] { background: #efe2cd; box-shadow: inset 2px 0 0 var(--rust); }
+#county .name { font: var(--fs-serif)/1.25 var(--serif); }
+#county .tags { font-size: var(--fs-note); color: var(--ink-3); }
 
 .bar { display: flex; justify-content: space-between; align-items: center; }
 .bar button { border: 0; background: none; cursor: pointer; padding: 2px 4px; }
@@ -167,7 +195,7 @@ ol.stops { list-style: none; margin: 0; padding: 0; }
 ol.stops li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; margin-bottom: 12px; }
 ol.stops .place { font: var(--fs-place)/1.25 var(--serif); }
 ol.stops .num {
-  width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: #fffdf8; font: 600 10px/1 var(--ui);
+  width: 19px; height: 19px; border-radius: 50%; background: #5e220c; color: #fffdf8; /* ACTIVE_HEX, as on the map */ font: 600 10px/1 var(--ui);
   display: flex; align-items: center; justify-content: center; margin-top: 1px;
 }
 ol.stops .kind { display: block; font-size: var(--fs-small); color: var(--ink-3); }
@@ -177,10 +205,6 @@ blockquote.pending { color: #b0a090; }
 blockquote:empty { display: none; }
 .about-card { margin-top: 8px; }
 .about-card .note { line-height: 1.45; margin-top: 6px; }
-
-/* Widow's file tag beside the veteran's name (W claims). */
-.tag { display: inline-block; vertical-align: 3px; margin-left: 6px; padding: 1px 7px; border: 1px solid #d8c3a3;
-  font: 500 9.5px/1.6 var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: #6b4a2b; background: #efe4d2; }
 
 /* Declaration banner: a crop of the page, the full page in the viewer. */
 .banner { margin: 0 -18px; }
@@ -234,16 +258,18 @@ table.papers .num { text-align: right; font-variant-numeric: tabular-nums; paddi
 .icon-btn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  #drawer, #drawer.open, #county, #county.open, #panel, .key, #county .c-body { transition: none; }
+  #drawer, #drawer.open, #county, #county.open, #panel-body, #panel.collapsed #panel-body, #collapse svg, .key, #county .c-body { transition: none; }
 }
 
 /* Narrow screens: the panel becomes a bottom sheet; the drawer a full-height sheet over it; the viewer full screen. */
 @media (max-width: 700px) {
-  #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 48dvh; border-right: 0; border-top: 1px solid #ddd2bf; }
-  #panel.collapsed { transform: translateY(100%); }
-  #expand { top: auto; bottom: 14px; }
+  #panel { top: 8px; left: 8px; right: 8px; bottom: 8px; width: auto; }
+  #panel-body { margin-top: auto; max-height: 48dvh; }
+  #panel .title-box { padding: 10px 10px 8px 12px; }
+  #panel .sub { display: none; }
   #county { width: 100vw; border: 0; transform: translateY(100%); }
   #panel h1 { font-size: 22px; }
+  #panel-body { overflow-y: auto; }
   #drawer { top: 0; right: 0; bottom: 0; left: 0; width: auto; max-width: none; border: 0; background: var(--paper); transform: translateY(100%); }
   #viewer { width: 100vw; height: 100dvh; border: 0; }
   .v-bar p { flex-basis: calc(100% - 30px); }
