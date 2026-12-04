@@ -105,7 +105,7 @@ function getTooltip({ object, layer }) {
   let html = null;
   if (layer.id === 'ends') html = countyLine(object.county);
   else if (layer.id === 'ads') html = adsTooltip(object);
-  else if (layer.id === 'cessions' || layer.id === 'reserves') html = nativeTooltip(layer.id, object);
+  else if (['cessions', 'reserves', 'before-1784', 'open-1784'].includes(layer.id)) html = nativeTooltip(layer.id, object);
   else if (layer.id === 'county-pop') html = countyPopTooltip(object);
   else if (isLine(layer.id)) html = `<span class="t-name">${object.name}</span><br>${route(data, object)}`;
   else if (layer.id === 'stops') html = `<span class="t-name">${object.j.name}</span><br>${placeLabel(data, object)}`;

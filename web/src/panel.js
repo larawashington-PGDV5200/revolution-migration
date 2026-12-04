@@ -5,7 +5,7 @@
 // Then Methodology and Sources: an open one fills the box (T-041). The county list (county.js) and the cards
 // (drawer.js) are on the right (T-039).
 import {
-  METHOD, SOURCES, COLORS, CESSION, RESERVE, COUNTY_POP, LINE_HEX,
+  METHOD, SOURCES, COLORS, CESSION, RESERVE, PRE1784, COUNTY_POP, LINE_HEX,
 } from './config.js';
 import { stateOf } from './data.js';
 import { cessionColor } from './layers/native.js';
@@ -58,7 +58,11 @@ export function initPanel(state, data, { render, toView }) {
       ]), 'County populations by 1840, showing people per square mile.')}
       ${entry('native', 'Native land', css(cessionColor(1800), 0.8), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
         <span class="ticks">${cessionTicks}</span>
-        ${swatches([[css(RESERVE.fill), 'reserves', 'dot']])}`,
+        ${swatches([
+          [css(RESERVE.fill), 'reserves', 'dot'],
+          [css(PRE1784.fill.slice(0, 3), PRE1784.fill[3] / 255), 'taken before 1784, or not mapped', 'block'],
+        ])}
+        <p class="note">Unshaded: not yet ceded by 1840, or outside the United States.</p>`,
       'Land ceded by Native nations to the United States, 1784–1840, showing the year of each treaty.')}
     </div>`;
 

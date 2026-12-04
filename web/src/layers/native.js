@@ -1,7 +1,7 @@
 // T-027: Native land ceded to the United States 1784–1840 (Royce 1899 areas, via USFS), shaded by cession
 // year; reserves (R4) as points. Shown together with the journeys, not as their cause.
 import { GeoJsonLayer, ScatterplotLayer } from '@deck.gl/layers';
-import { CESSION, RESERVE } from '../config.js';
+import { CESSION, RESERVE, PRE1784 } from '../config.js';
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const RAMP = CESSION.ramp.map(rgb);
@@ -20,6 +20,23 @@ export function nativeLayers(ctx, state) {
   if (!ctx) return [];
   const visible = state.view === 'native';
   return [
+    // T-043: under the cessions; the zone already excludes every Royce area.
+    new GeoJsonLayer({
+      id: 'before-1784',
+      data: ctx.before1784,
+      visible,
+      stroked: false,
+      getFillColor: PRE1784.fill,
+      pickable: true,
+    }),
+    new GeoJsonLayer({
+      id: 'open-1784',
+      data: ctx.open1784,
+      visible,
+      stroked: false,
+      getFillColor: PRE1784.fill,
+      pickable: true,
+    }),
     new GeoJsonLayer({
       id: 'cessions',
       data: ctx.cessions,
@@ -55,6 +72,19 @@ export function nativeTooltip(layerId, object) {
     const p = object.properties;
     return `<span class="t-name">${p.nation}</span><div class="t-fig">Ceded to the United States, ${p.year}</div>` +
       `<div class="muted">Royce area ${p.royce}</div>`;
+  }
+  if (layerId === 'before-1784') {
+    const p = object.properties;
+    const line = p.treaty ? `Edge: ${p.treaty}; position uncertain by about ${p.km} km`
+      : p.closure ? 'Edge assumed: no treaty describes this stretch'
+        : 'Inside the colonial treaty lines of 1763–1777';
+    return `<span class="t-name">Taken before 1784</span><div class="t-fig">Colonial treaties and purchases, not mapped by Royce</div>` +
+      `<div class="muted">${line}</div>`;
+  }
+  if (layerId === 'open-1784') {
+    const [name, rest] = object.properties.label.split(/: (.+)/);
+    return `<span class="t-name">${name}</span><div class="t-fig">${rest[0].toUpperCase()}${rest.slice(1).replace(' (unverified)', '')}</div>` +
+      (object.properties.unverified ? '<div class="muted">Not yet researched</div>' : '');
   }
   if (layerId === 'reserves') {
     const est = object.established ? `Established ${object.established}` : 'Date established not found';

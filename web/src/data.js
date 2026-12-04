@@ -160,11 +160,13 @@ export function loadStory() {
 // Cessions sorted by year, so later cessions draw on top where Royce areas overlap. (T-041: largest towns removed.)
 let context = null;
 export function loadContext() {
-  context ??= Promise.all(['cessions.topojson', 'reserves.json'].map(getJSON))
-    .then(([topo, reserves]) => {
+  context ??= Promise.all(['cessions.topojson', 'reserves.json', 'before_1784.topojson'].map(getJSON))
+    .then(([topo, reserves, pre]) => {
       const cessions = toGeo(topo, 'cessions');
       cessions.features.sort((a, b) => a.properties.year - b.properties.year);
-      return { cessions, reserves };
+      // T-043: the east, taken before 1784 under colonial treaty lines (T-022 zone, traced from R11), and the areas
+      // left open there (northern New York, Maine, Vermont).
+      return { cessions, reserves, before1784: toGeo(pre, 'before_1784'), open1784: toGeo(pre, 'before_1784_open') };
     });
   return context;
 }

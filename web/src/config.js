@@ -89,7 +89,7 @@ export const METHOD = [
   ['County grain', 'Every stop is drawn at the centre of its county; the town, when named, is on the card. Stops named only by state are left out, and two stops in a row in one county count as one, so a line can skip a place the veteran named. {n} veterans name 2 or more counties.'],
   ['Order, not dates', 'The order of stops is the order told in the declaration; most moves have no year.'],
   ['Land ads', 'One circle per county named in a land-sale ad, 1770–1810 (first printing of each ad; ads naming only a state are left out). In a county’s Land ads tab, ads for a county with no journey stop (old counties such as Bute or Tryon, NC) are listed under the nearest county that has one. Surviving papers skew to Virginia, Pennsylvania and Washington, DC, so the circles show where papers survive as much as where land was sold. The ad dates mostly fall before the moves, which are rarely dated, so the map shows the two together, not one causing the other.'],
-  ['Native land', 'Land ceded to the United States by treaty, 1784–1840, shaded by the year of cession (Royce areas). New York state purchases (1785–89) and New England are not Royce areas and stay blank; four areas whose date may be an assignment, not a cession, are left out. Reserves are a selection of 66, with dates from treaty texts. The darkest shade is the earliest cession. A separate view from the journeys, not their cause.'],
+  ['Native land', 'Land ceded to the United States by treaty, 1784–1840, shaded by the year of cession (Royce areas). Land east of the colonial treaty lines of 1763–1777 was taken before 1784 and is shaded light grey (traced from the treaty texts, not Royce; the tooltip gives each line’s uncertainty). Central, western and northern New York, Maine and Vermont (later state treaties and private purchases, or never ceded by treaty) are not mapped by Royce or the treaty lines; they share the grey, and the tooltip says which is which. Unshaded land was not yet ceded by 1840 or lay outside the United States; four areas whose date may be an assignment, not a cession, are left out. Reserves are a selection of 66, with dates from treaty texts. The darkest shade is the earliest cession. A separate view from the journeys, not their cause.'],
   ['Settlement', 'People per square mile of land in 1840, by county as it then was. Classes are log-spaced (1, 3, 10, 30, 100), since density runs from under 1 to about 15,900 (New York): most counties sit between 3 and 100, and a few cities are far above.'],
 ];
 
@@ -122,6 +122,10 @@ export const CESSION = {
   ticks: [1784, 1800, 1820, 1840],
 };
 export const RESERVE = { fill: [58, 31, 54], radius: 3.5 };
+// T-043: land taken before 1784 (T-022 zone: colonial treaty lines 1763–1777) in a light warm grey, apart from the
+// madder ramp. The areas left open there (northern NY, Maine, Vermont: later state treaties, not Royce) share the fill
+// (Lara, to simplify); their tooltips tell them apart.
+export const PRE1784 = { fill: [62, 52, 46, 55] };
 
 // T-028: 1840 counties shaded by people per square mile (Forstall 1996; AHCB borders on census day, 1840-06-01).
 // T-041: log-spaced classes (< 1, 1–3, 3–10, 10–30, 30–100, 100+; counties 37 · 101 · 296 · 511 · 305 · 26) instead of
