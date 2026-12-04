@@ -25,8 +25,7 @@ export const ACTIVE_HEX = '#5e220c';
 export const stopClass = (n) => Math.min(n, 5);
 
 export const LINE = {
-  alpha: 96, // low opacity, so dense corridors read as darker
-  width: 1, // px, no width encoding
+  alpha: 64, // T-042: low opacity, so dense corridors read darker without going opaque
   bend: 0.2, // share of the chord; every curve bends left of travel
   samples: 16, // points per move
   fade: 250, // ms: journeys outside the selected county fade to nothing (T-041)
@@ -35,9 +34,9 @@ export const LINE = {
 // base = every journey; county = journeys through the selected county (opaque; T-041: every other journey is hidden);
 // active = the hovered or open veteran (darkest rust, numbered stops).
 export const TIERS = {
-  base: { width: 1 },
-  county: { width: 2, keyline: 1.25 },
-  active: { width: 3, keyline: 1.75 },
+  base: { width: 0.75 }, // T-042: thinner tiers
+  county: { width: 1.5, keyline: 1 },
+  active: { width: 2.5, keyline: 1.5 },
 };
 export const KEYLINE = [252, 249, 242, 235];
 
@@ -75,9 +74,13 @@ export const CLAIMS = {
 export const VIEWER = { zoom: 2.5, maxUpscale: 1.5 }; // zoom = × the fitted size
 export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px, at most the crop's own width
 
-// T-041: a county click flies in to the journeys through it, framed on the middle of their stops (these quantiles of
-// longitude and latitude, so one far stop doesn't zoom the map back out), at most FOCUS.maxZoom.
-export const FOCUS = { q: [0.1, 0.9], maxZoom: 8, pad: 60 };
+// T-041 / T-042: a county or journey click flies in to fit the whole of its journeys (no trimming) in the map area left
+// between the title box and the right-hand panel, at most FOCUS.maxZoom; pad = px of paper around them.
+export const FOCUS = { maxZoom: 8, pad: 48 };
+// T-042: 1840 county borders, thin and unfilled, once zoomed in past minZoom (so the circles read as separate counties).
+export const COUNTY_LINES = { minZoom: 5.5, color: [150, 136, 118, 110], width: 0.5 };
+// T-042: a county no land ad names shows the nearest ad place only within this distance.
+export const AD_NEAR_MILES = 100;
 
 // T-038: About → Methodology (what goes on the map and why) and Sources (Chicago author-date). {n} = journeys drawn.
 export const METHOD = [

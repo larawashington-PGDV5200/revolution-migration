@@ -49,16 +49,18 @@ export function nativeLayers(ctx, state) {
   ];
 }
 
-// Nation as the treaty names it (Royce schedule); "ceded" + year.
+// Nation as the treaty names it (Royce schedule). T-042: same layout as the Settlement tooltip: name, main fact, detail.
 export function nativeTooltip(layerId, object) {
   if (layerId === 'cessions') {
     const p = object.properties;
-    return `<span class="t-name">${p.nation}</span><br>ceded ${p.year}<br><span class="muted">Royce area ${p.royce}</span>`;
+    return `<span class="t-name">${p.nation}</span><div class="t-fig">Ceded to the United States, ${p.year}</div>` +
+      `<div class="muted">Royce area ${p.royce}</div>`;
   }
   if (layerId === 'reserves') {
-    const est = object.established ? `established ${object.established}` : 'date established not found';
-    const end = object.ended ? `ended ${object.ended}` : 'no end date';
-    return `<span class="t-name">${object.name}</span><br>${object.nation}<br>${est}; ${end}`;
+    const est = object.established ? `Established ${object.established}` : 'Date established not found';
+    const end = object.ended ? `ended ${object.ended}` : 'no end date found';
+    return `<span class="t-name">${object.name}</span><div class="t-fig">Reserve of the ${object.nation}</div>` +
+      `<div class="muted">${est}; ${end}</div>`;
   }
   return null;
 }

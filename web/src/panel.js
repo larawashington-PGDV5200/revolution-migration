@@ -26,10 +26,11 @@ const cessionGradient = CESSION.ramp.map((_, i) => {
 }).join(', ');
 const cessionTicks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - Y0)) / (Y1 - Y0)}%">${y}</span>`).join('');
 
-// One legend entry: a toggle (box + name) and its key. swatch = the box fill when the entry is on.
-const entry = (id, name, swatch, key) => `<div class="entry" data-layer="${id}">
+// One legend entry: a toggle (box + name), an optional one-line description, and its key. swatch = the box fill when the
+// entry is on. T-042: a context entry (view) shows its key only while its view is on.
+const entry = (id, name, swatch, key, desc = '') => `<div class="entry${desc ? ' view' : ''}" data-layer="${id}">
   <button type="button" class="toggle" data-v="${id}" aria-pressed="false"><span class="box" style="--fill:${swatch}"></span>${name}</button>
-  <div class="key">${key}</div></div>`;
+  ${desc ? `<p class="desc note">${desc}</p>` : ''}<div class="key">${key}</div></div>`;
 const swatches = (items) => `<span class="swatches">${items.map(([fill, label, cls = '']) =>
   `<span class="sw ${cls}"><i style="background:${fill}"></i>${label}</span>`).join('')}</span>`;
 
@@ -45,20 +46,20 @@ export function initPanel(state, data, { render, toView }) {
   const popLabels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
   legend.innerHTML = `
     <div class="group">
-      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, 'one line per veteran, in the order told', 'line']])}
+      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, 'one line per veteran', 'line']])}
         <p class="note">Circles: where journeys end, sized by number of veterans.</p>`)}
       ${entry('ads', 'Land for sale', css(COLORS.ads, 0.6), '<p class="note">Circles: counties named in newspaper land ads, 1770–1810, sized by number of ads.</p>')}
     </div>
     <div class="group context">
       <p class="lead">Explore the wider historical context</p>
-      ${entry('native', 'Native land', css(cessionColor(1800), 0.8), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
-        <span class="ticks">${cessionTicks}</span>
-        ${swatches([[css(RESERVE.fill), 'reserves', 'dot']])}
-        <p class="note">Land ceded to the United States, shaded by the year of the treaty.</p>`)}
-      ${entry('settlement', 'Settlement, 1840', COUNTY_POP.ramp[3], `${swatches([
+      ${entry('settlement', 'Settlement', COUNTY_POP.ramp[3], swatches([
         ...COUNTY_POP.ramp.map((hex, i) => [hex, popLabels[i], 'block']),
         [css(COUNTY_POP.none), 'no data', 'block none'],
-      ])}<p class="note">People per square mile, by county.</p>`)}
+      ]), 'County populations by 1840, showing people per square mile.')}
+      ${entry('native', 'Native land', css(cessionColor(1800), 0.8), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
+        <span class="ticks">${cessionTicks}</span>
+        ${swatches([[css(RESERVE.fill), 'reserves', 'dot']])}`,
+      'Land ceded by Native nations to the United States, 1784–1840, showing the year of each treaty.')}
     </div>`;
 
   legend.addEventListener('click', (e) => {

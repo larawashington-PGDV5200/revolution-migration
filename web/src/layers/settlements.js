@@ -39,14 +39,15 @@ export function countyPopLayers(cp, state, states) {
   ];
 }
 
+// T-042: name; the density as the main figure; people and area; then one row per census year (no dot separators).
 const perSqMi = (d) => (d < 0.1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : n(Math.round(d)));
 export function countyPopTooltip(f) {
   const p = f.properties;
-  const title = p.type ? `${p.name} ${p.type}` : p.name;
-  if (!p.matched) return `<span class="t-name">${title}</span>, ${p.state}<br><span class="muted">No census match for 1840</span>`;
-  const series = Object.entries(p.pop).map(([y, v]) => `${y} ${n(v)}`).join(' · ');
-  const changed = p.changed
-    ? '<br><span class="muted">Borders changed between censuses: earlier totals are for a different area.</span>' : '';
-  return `<span class="t-name">${title}</span>, ${p.state}<br>${perSqMi(p.density)} people per sq mi in 1840 (${n(p.pop['1840'])} people, ${n(p.area)} sq mi)` +
-    `<br><span class="muted">${series}</span>${changed}`;
+  const title = `<span class="t-name">${p.type ? `${p.name} ${p.type}` : p.name}, ${p.state}</span>`;
+  if (!p.matched) return `${title}<br><span class="muted">No 1840 census figure</span>`;
+  const rows = Object.entries(p.pop).map(([y, v]) => `<tr><td>${y}</td><td>${n(v)}</td></tr>`).join('');
+  const changed = p.changed ? '<div class="muted t-foot">Borders changed between censuses, so earlier totals cover a different area.</div>' : '';
+  return `${title}<div class="t-fig">${perSqMi(p.density)} people per sq mi, 1840</div>` +
+    `<div class="muted">${n(p.pop['1840'])} people on ${n(p.area)} sq mi</div>` +
+    `<table class="t-rows"><caption>Population by census</caption>${rows}</table>${changed}`;
 }

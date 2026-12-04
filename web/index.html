@@ -13,15 +13,15 @@
     <!-- T-041: the left panel floats on the map as two boxes: the title (always shown) and the legend under it. A county
          click folds the legend away; the title box stays, with the button that brings it back. -->
     <div id="panel">
-      <header class="box title-box">
+      <header class="pane title-box">
         <div>
           <h1>Revolution Migration</h1>
-          <p class="sub">Revolutionary War veterans’ journeys, from their pension declarations, by county</p>
+          <p class="sub">Mapping Revolutionary War veterans’ journeys as told from their pension declarations, revealing the westward expansion of the 19th-century.</p>
         </div>
         <button id="collapse" type="button" class="icon-btn" aria-expanded="true" aria-controls="panel-body" aria-label="Hide legend" title="Hide legend">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </header>
-      <div id="panel-body" class="box">
+      <div id="panel-body" class="pane">
         <!-- T-038 / T-041: the legend is the layer switch (journeys, land ads), then the context views. Filled by panel.js -->
         <section id="legend" aria-label="Map layers"></section>
         <button id="reset" type="button" class="link">Reset view</button>

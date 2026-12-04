@@ -98,6 +98,7 @@ export async function loadAll() {
 
   return {
     states: toGeo(borders, 'states', inYear),
+    countyBorders: toGeo(borders, 'counties', inYear), // T-042: drawn once zoomed in
     counties,
     journeys,
     byId: new Map(journeys.map((j) => [j.id, j])),

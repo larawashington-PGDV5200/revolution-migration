@@ -6,7 +6,7 @@
 // under this county, data.adsByCounty; for a county no ad names, the nearest ad place, with its distance). A land-ad row
 // opens the ad gallery card, so ads can be reached while the journeys cover their circles. Under a card, the header
 // shrinks to the county name (counts and tabs hidden).
-import { STATE_NAMES } from './config.js';
+import { STATE_NAMES, AD_NEAR_MILES } from './config.js';
 import { adCount, miles } from './data.js';
 import { shownJourneys } from './layers/journeys.js';
 
@@ -16,6 +16,8 @@ const plural = (k, one, many = `${one}s`) => `${n(k)} ${k === 1 ? one : many}`;
 const fullName = (label) => label.replace(/ (\w\w)$/, (m, st) => ` ${STATE_NAMES[st] ?? st}`);
 const years = (a) => (a.first_year === a.last_year ? `${a.first_year}` : `${a.first_year}–${a.last_year}`);
 const ORDER = ['born', 'enlisted', 'moved', 'ended'];
+// T-042: a chevron on every row, so the list reads as things to open (same stroke as the panel's other icons).
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
 export function initCounty(state, data, { refresh, render }) {
   const el = document.getElementById('county');
@@ -99,9 +101,9 @@ export function initCounty(state, data, { refresh, render }) {
   };
 
   // Land-ad rows: place, number of ads and years; a place listed here from an old county says so.
-  const adRow = (a, note = '') => `<li><button type="button" data-place="${esc(a.place_id)}">
+  const adRow = (a, note = '') => `<li><button type="button" data-place="${esc(a.place_id)}"><span class="row">
     <span class="name">${esc(fullName(a.label))}</span>
-    <span class="tags">${plural(adCount(a), 'land ad')}, ${years(a)}${note}</span></button></li>`;
+    <span class="tags">${plural(adCount(a), 'land ad')}, ${years(a)}${note}</span></span>${CHEV}</button></li>`;
   function adsList(c) {
     const here = data.adsByCounty.get(state.county) ?? [];
     if (here.length) {
@@ -111,8 +113,8 @@ export function initCounty(state, data, { refresh, render }) {
       const d = miles(c.position, [a.lon, a.lat]);
       return d < best.d ? { a, d } : best;
     }, { a: null, d: Infinity });
-    if (!near.a) return '<p class="note empty">No land ads.</p>';
-    return `<p class="note empty">No land ads name this county. The nearest, ${n(Math.round(near.d))} miles away:</p>
+    if (!near.a || near.d > AD_NEAR_MILES) return `<p class="note empty">No land ads within ${AD_NEAR_MILES} miles of this county.</p>`;
+    return `<p class="note empty">No land ads for this county. The nearest is ${n(Math.round(near.d))} miles away:</p>
       <ul class="places">${adRow(near.a)}</ul>`;
   }
 
@@ -132,9 +134,9 @@ export function initCounty(state, data, { refresh, render }) {
     }
     body.setAttribute('aria-labelledby', `tab-${state.countyTab}`);
     body.innerHTML = state.countyTab === 'ads' ? adsList(c)
-      : `<ul class="vets">${rows.map(({ journey: j, tags }) => `<li><button type="button" data-id="${j.id}">
+      : `<ul class="vets">${rows.map(({ journey: j, tags }) => `<li><button type="button" data-id="${j.id}"><span class="row">
       <span class="name">${esc(j.name)}</span>
-      <span class="tags">${ORDER.filter((t) => tags.has(t)).join(', ')}</span></button></li>`).join('')}</ul>`;
+      <span class="tags">${ORDER.filter((t) => tags.has(t)).join(', ')}</span></span>${CHEV}</button></li>`).join('')}</ul>`;
     body.scrollTop = 0;
   }
 

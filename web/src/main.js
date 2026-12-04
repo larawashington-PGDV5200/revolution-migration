@@ -10,9 +10,9 @@ import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/jost/latin-500.css';
 import { Deck, WebMercatorViewport, FlyToInterpolator } from '@deck.gl/core';
-import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS } from './config.js';
+import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS, COUNTY_LINES } from './config.js';
 import { loadAll, loadContext, loadCountyPop, placeLabel } from './data.js';
-import { baseLayers } from './layers/base.js';
+import { baseLayers, countyLines } from './layers/base.js';
 import { adsLayers, adsTooltip, adPlaceRing } from './layers/ads.js';
 import { journeyLayers, endpoints, shownJourneys } from './layers/journeys.js';
 import { nativeLayers, nativeTooltip } from './layers/native.js';
@@ -34,11 +34,12 @@ const state = {
   view: 'journeys', // T-041: 'journeys' | 'native' (cessions + reserves) | 'settlement' (1840 county population)
   county: null, // selected county (index into data.counties)
   countyTab: 'vets', // T-041: county panel tab, 'vets' | 'ads'
+  zoomedIn: false, // T-042: past COUNTY_LINES.minZoom, county borders drawn
   hover: null, // NAID under the pointer (map line or a name in the panel)
   locked: null, // NAID whose card is open
   place: null, // land-ad place_id whose gallery is open (T-036; one of locked / place at a time)
 };
-// T-041: the legend box folds into the title box while a county is open (autoFolded), and comes back when it closes,
+// T-041: the legend box folds into the title box while a county or a journey is open (autoFolded), and comes back when it closes,
 // unless the reader used the fold button meanwhile.
 const panelEl = document.getElementById('panel');
 let autoFolded = false;
@@ -48,12 +49,10 @@ function setLegend(show) {
   b.setAttribute('aria-expanded', String(show));
   b.setAttribute('aria-label', show ? 'Hide legend' : 'Show legend');
   b.title = b.getAttribute('aria-label');
-  // (first called from render(), after the deck exists)
-  deck.setProps({ initialViewState: (view = clampView({ ...view, width: window.innerWidth, height: window.innerHeight })) });
 }
-let wasOpen = false; // a county was open at the last render
+let wasOpen = false; // a county or a journey was open at the last render
 function foldLegend() {
-  const open = state.county != null;
+  const open = state.county != null || state.locked != null; // T-042: a journey click folds it too
   if (open && !wasOpen && !panelEl.classList.contains('collapsed')) {
     autoFolded = true;
     setLegend(false);
@@ -78,6 +77,7 @@ const base = baseLayers(data); // never changes
 function buildLayers() {
   const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state)];
   if (state.view !== 'journeys') return [...base, ...context];
+  context.push(...countyLines(data, state.zoomedIn)); // T-042
   // Journeys off: no lines, stops or end circles, so the land-ad circles under them can be clicked.
   const { under, over } = state.journeys ? journeyLayers(data, state) : { under: [], over: [] };
   return [...base, ...context, ...under, ...adsLayers(data, state), ...over, ...adPlaceRing(data, state)];
@@ -244,7 +244,7 @@ const narrow = window.matchMedia('(max-width: 700px)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let view = fitted(); // current view state, kept by onViewStateChange
 function flyTo(target) {
-  view = { ...view, ...target };
+  view = clampView({ ...view, ...target, width: window.innerWidth, height: window.innerHeight });
   deck.setProps({
     initialViewState: {
       ...view,
@@ -253,56 +253,46 @@ function flyTo(target) {
     },
   });
 }
-function fitJourney(j) {
+// T-042: one fit rule for a journey (fitJourney) and a county (fitCounty): the whole of the paths, in the free map area:
+// below the title box, right of the legend box when it shows, left of the right-hand panel when one is open. Called after
+// render(), so the legend has already folded and the panels are in place.
+function fitPaths(paths, also = []) {
   if (narrow.matches) return;
   const { innerWidth: width, innerHeight: height } = window;
   const left = mapArea().left;
-  const right = width - document.getElementById('drawer').offsetWidth;
+  const rightOpen = state.county != null || state.locked != null || state.place != null;
+  const right = width - (rightOpen ? document.getElementById('county').offsetWidth : 0);
+  const top = document.querySelector('#panel .title-box').getBoundingClientRect().bottom;
   if (right - left < 200) return; // no room between the panels
-  const lons = j.path.map((p) => p[0]);
-  const lats = j.path.map((p) => p[1]);
-  const pad = Math.min(80, (right - left) / 6);
+  const pts = [...paths.flat(), ...also];
+  const lons = pts.map((p) => p[0]);
+  const lats = pts.map((p) => p[1]);
+  const pad = FOCUS.pad;
   const fit = new WebMercatorViewport({ width, height }).fitBounds(
     [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
-    { padding: { left: left + pad, right: width - right + pad, top: pad, bottom: pad }, maxZoom: 7 },
+    { padding: { left: left + pad, right: width - right + pad, top: Math.min(top + pad, height / 3), bottom: pad }, maxZoom: FOCUS.maxZoom },
   );
   flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
 }
-
-// T-041: a county click flies in to its journeys: the middle of their stops (FOCUS.q quantiles, so one far stop doesn't
-// zoom the map back out) plus the county itself, in the map area left of the county panel.
-const quantile = (xs, q) => xs[Math.min(xs.length - 1, Math.max(0, Math.round(q * (xs.length - 1))))];
+const fitJourney = (j) => requestAnimationFrame(() => fitPaths([j.path]));
 function fitCounty(c) {
-  if (narrow.matches) return;
-  const { innerWidth: width, innerHeight: height } = window;
-  const left = mapArea().left;
-  const right = width - (document.getElementById('county').offsetWidth || 0);
-  if (right - left < 200) return;
   const shown = new Set(shownJourneys(data, state).map((j) => j.id));
-  const pts = [...(data.byCounty.get(c)?.keys() ?? [])].filter((id) => shown.has(id))
-    .flatMap((id) => data.byId.get(id).stops.map((s) => s.position));
-  const here = data.counties[c].position;
-  const lons = pts.map((p) => p[0]).sort((a, b) => a - b);
-  const lats = pts.map((p) => p[1]).sort((a, b) => a - b);
-  const [q0, q1] = FOCUS.q;
-  const w = Math.min(here[0], quantile(lons, q0) ?? here[0]);
-  const e = Math.max(here[0], quantile(lons, q1) ?? here[0]);
-  const s = Math.min(here[1], quantile(lats, q0) ?? here[1]);
-  const nn = Math.max(here[1], quantile(lats, q1) ?? here[1]);
-  const top = document.querySelector('#panel .title-box').getBoundingClientRect().bottom;
-  const pad = FOCUS.pad;
-  const fit = new WebMercatorViewport({ width, height }).fitBounds([[w, s], [e, nn]], {
-    padding: { left: left + pad, right: width - right + pad, top: Math.min(top + 16, height / 3), bottom: pad },
-    maxZoom: FOCUS.maxZoom,
-  });
-  flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
+  const paths = [...(data.byCounty.get(c)?.keys() ?? [])].filter((id) => shown.has(id)).map((id) => data.byId.get(id).path);
+  requestAnimationFrame(() => fitPaths(paths, [data.counties[c].position]));
 }
 
 const deck = new Deck({
   parent: document.getElementById('map'),
   initialViewState: view,
-  onViewStateChange: ({ viewState }) => {
-    view = clampView(viewState);
+  // T-042: no clamping while a fly is running: deck.gl cancels a transition when the view state it sets is changed, which
+  // stopped every fly after its first frame (zoom "not enough" on the first click). flyTo clamps its destination instead.
+  onViewStateChange: ({ viewState, interactionState }) => {
+    view = interactionState?.inTransition ? viewState : clampView(viewState);
+    const zoomedIn = view.zoom >= COUNTY_LINES.minZoom;
+    if (zoomedIn !== state.zoomedIn) {
+      state.zoomedIn = zoomedIn;
+      requestAnimationFrame(render);
+    }
     return view;
   },
   // deck.gl map UX: no rotation (a flat archival map), default wheel zoom (T-040: the smoothed zoom lagged behind the
@@ -317,6 +307,7 @@ const deck = new Deck({
 });
 
 // T-041: switch view (journeys | native | settlement). A context view closes the county and any card.
+// T-042: a context view chosen while zoomed in eases back out to the opening view.
 function toView(v) {
   state.view = v;
   if (v !== 'journeys') {
@@ -327,6 +318,10 @@ function toView(v) {
   }
   panel.update();
   render();
+  if (v !== 'journeys') {
+    const home = fitted();
+    if (view.zoom > home.zoom + 0.05) flyTo({ longitude: home.longitude, latitude: home.latitude, zoom: home.zoom });
+  }
 }
 panel = initPanel(state, data, { render, toView });
 const refresh = () => {
@@ -334,6 +329,7 @@ const refresh = () => {
   render();
 };
 county = initCounty(state, data, { refresh, render });
+if (import.meta.env.DEV) window.__rx = { state, getView: () => view, flyTo }; // dev-only hook for headless checks
 drawer = initDrawer(state, data, { refresh, onJourney: fitJourney });
 render();
 
@@ -354,6 +350,7 @@ const collapseB = document.getElementById('collapse');
 collapseB.addEventListener('click', () => {
   autoFolded = false; // the reader decides from here on
   setLegend(panelEl.classList.contains('collapsed'));
+  deck.setProps({ initialViewState: (view = clampView({ ...view, width: window.innerWidth, height: window.innerHeight })) });
 });
 document.getElementById('reset').addEventListener('click', () => {
   view = fitted();

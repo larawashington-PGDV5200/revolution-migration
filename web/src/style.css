@@ -48,11 +48,11 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
   position: absolute; top: 12px; left: 12px; bottom: 12px; width: var(--side-w); z-index: 2;
   display: flex; flex-direction: column; gap: 8px; pointer-events: none;
 }
-#panel .box {
+#panel .pane { /* T-042: not .box, which is the legend's colour square */
   pointer-events: auto; box-sizing: border-box; background: rgba(252, 249, 242, 0.97); border: 1px solid #ddd2bf;
   box-shadow: 0 1px 4px rgba(42, 29, 20, 0.12);
 }
-#panel .title-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 12px 12px 16px; border-bottom: 3px double var(--rule-2); }
+#panel .title-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 12px 12px 16px; border: 3px double var(--rule-2); }
 #panel h1 { font: 400 var(--fs-title)/1 var(--title); margin: 0; letter-spacing: 0.002em; }
 #panel .sub { margin: 6px 0 0; font: var(--fs-serif)/1.3 var(--serif); color: var(--ink-2); }
 #collapse svg { transition: transform 0.2s; }
@@ -91,6 +91,10 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 .toggle:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-2); }
 .key { margin: 4px 0 0 25px; transition: opacity 0.15s; }
 .entry.off .key { opacity: 0.45; }
+/* T-042: a context view, while off, is its square, name and one line; the key shows when the view is on. */
+.entry .desc { margin: 2px 0 0 25px; }
+.entry.view.off .key { display: none; }
+.entry.view .key { margin-top: 6px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: var(--fs-note); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .sw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sw.line i { width: 18px; height: 3px; }
@@ -127,6 +131,11 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 }
 #county [role='tab']:hover { color: var(--ink); }
 #county [role='tab'][aria-selected='true'] { color: var(--ink); border-bottom-color: var(--rust); }
+/* T-042: the Land ads tab and its rows in the ad blue, as the circles on the map. */
+#county [data-tab='ads'] { color: rgb(38, 104, 128); }
+#county [data-tab='ads'][aria-selected='true'] { color: rgb(30, 84, 104); border-bottom-color: rgb(38, 104, 128); }
+#county .places .chev { color: rgb(38, 104, 128); }
+#county .places li > button[aria-current='true'] { box-shadow: inset 2px 0 0 rgb(38, 104, 128); }
 #county [role='tab']:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
 /* Under a card: name only, smaller. */
 #county.under .c-head { padding-bottom: 8px; }
@@ -137,13 +146,17 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 #county.under .c-body { opacity: 0.35; }
 #county ul { list-style: none; margin: 0; padding: 0; }
 #county li > button {
-  display: grid; grid-template-columns: 1fr; align-items: center; width: 100%; text-align: left;
+  display: grid; grid-template-columns: 1fr 14px; column-gap: 8px; align-items: center; width: 100%; text-align: left;
   background: none; border: 0; border-bottom: 1px solid #eee5d6; padding: 6px 2px; cursor: pointer;
 }
 #county li > button:hover { background: #f3e9da; }
 #county li > button[aria-current='true'] { background: #efe2cd; box-shadow: inset 2px 0 0 var(--rust); }
+#county .row { display: flex; flex-direction: column; min-width: 0; }
 #county .name { font: var(--fs-serif)/1.25 var(--serif); }
 #county .tags { font-size: var(--fs-note); color: var(--ink-3); }
+/* T-042: chevron on each row; moves a little on hover, as a cue that the row opens. */
+#county .chev { color: var(--ink-3); transition: transform 0.15s, color 0.15s; }
+#county li > button:hover .chev, #county li > button:focus-visible .chev { color: var(--rust); transform: translateX(2px); }
 
 .bar { display: flex; justify-content: space-between; align-items: center; }
 .bar button { border: 0; background: none; cursor: pointer; padding: 2px 4px; }
@@ -165,6 +178,13 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 }
 .deck-tooltip .t-name { font: var(--fs-serif)/1.3 var(--serif); color: var(--ink); }
 .deck-tooltip .muted { color: var(--ink-3); }
+/* T-042 tooltips: name, main figure, detail, then census rows. */
+.deck-tooltip .t-fig { margin-top: 2px; color: var(--ink); }
+.deck-tooltip .t-foot { margin-top: 4px; }
+.deck-tooltip table.t-rows { border-collapse: collapse; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.deck-tooltip .t-rows caption { text-align: left; color: var(--ink-3); padding-bottom: 1px; }
+.deck-tooltip .t-rows td { padding: 0; }
+.deck-tooltip .t-rows td + td { text-align: right; padding-left: 14px; }
 
 /* ── Right panel (T-036): veteran card or land-ad place; slides in from the right, non-modal ── */
 #drawer {
@@ -258,7 +278,7 @@ table.papers .num { text-align: right; font-variant-numeric: tabular-nums; paddi
 .icon-btn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  #drawer, #drawer.open, #county, #county.open, #panel-body, #panel.collapsed #panel-body, #collapse svg, .key, #county .c-body { transition: none; }
+  #drawer, #drawer.open, #county, #county.open, #panel-body, #panel.collapsed #panel-body, #collapse svg, .key, #county .c-body, #county .chev { transition: none; }
 }
 
 /* Narrow screens: the panel becomes a bottom sheet; the drawer a full-height sheet over it; the viewer full screen. */
