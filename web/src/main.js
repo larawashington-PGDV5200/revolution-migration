@@ -5,6 +5,8 @@
 // Native land and Settlement are views of their own (state.view), shown instead of the journeys and ads.
 // Type (T-038 rules in style.css): Caslon Display for the title only; EB Garamond for names and places (roman) and
 // quotes from the files (italic); Jost for spaced-caps section labels; system-ui for interface text. Self-hosted.
+// T-044: story mode (state.mode) runs first, unless the URL has #explore: no picking or tooltips, the Explore UI hidden, no
+// view clamp, a scripted camera; its last beat hands over to Explore (toExplore), which then looks and behaves as before.
 import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
@@ -21,8 +23,12 @@ import { initPanel, route } from './panel.js';
 import { initDrawer } from './drawer.js';
 import { initCounty } from './county.js';
 import { viewerOpen } from './viewer.js';
+import { storyLayers } from './layers/story.js';
+import { initStory } from './story/story.js';
 
 const state = {
+  mode: location.hash === '#explore' ? 'explore' : 'story', // T-044: 'story' | 'explore'
+  story: { beat: null, map: null }, // T-045: current keyframe id and its map state, plus the story data once loaded (story.js)
   stops: null, // stops filter (story only; T-038: no UI): null = all, else 2 | 3 | 4 | 5 (5+)
   journeys: true, // journey layers on / off (legend entry)
   // T-024a filters for the story beats (no UI yet; GPU-filtered in layers/journeys.js):
@@ -75,6 +81,7 @@ hint.hidden = true;
 
 const base = baseLayers(data); // never changes
 function buildLayers() {
+  if (state.mode === 'story') return [...base, ...storyLayers(data, state, state.story.map)];
   const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state)];
   if (state.view !== 'journeys') return [...base, ...context];
   context.push(...countyLines(data, state.zoomedIn)); // T-042
@@ -101,7 +108,7 @@ function countyLine(c) {
 }
 
 function getTooltip({ object, layer }) {
-  if (!object || !layer) return null;
+  if (!object || !layer || state.mode === 'story') return null;
   let html = null;
   if (layer.id === 'ends') html = countyLine(object.county);
   else if (layer.id === 'ads') html = adsTooltip(object);
@@ -143,6 +150,7 @@ function render() {
 }
 
 function onHover({ layer, object }) {
+  if (state.mode === 'story') return;
   const id = object && (isLine(layer?.id) ? object.id : layer?.id === 'stops' ? object.j.id : null);
   if ((id ?? null) !== state.hover && !state.locked) {
     state.hover = id ?? null;
@@ -151,6 +159,7 @@ function onHover({ layer, object }) {
 }
 
 function onClick({ layer, object }) {
+  if (state.mode === 'story') return;
   // T-039: a click on open map closes every panel (card, county list).
   if (!object || !layer) {
     if (state.locked == null && state.place == null && state.county == null) return;
@@ -243,13 +252,14 @@ function clampView(vs) {
 const narrow = window.matchMedia('(max-width: 700px)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let view = fitted(); // current view state, kept by onViewStateChange
-function flyTo(target) {
-  view = clampView({ ...view, ...target, width: window.innerWidth, height: window.innerHeight });
+function flyTo(target, fly = { speed: 1.8, maxDuration: 1200 }, duration = 'auto') {
+  const next = { ...view, ...target, width: window.innerWidth, height: window.innerHeight };
+  view = state.mode === 'story' ? next : clampView(next); // T-044: the story's camera is not clamped
   deck.setProps({
     initialViewState: {
       ...view,
-      transitionDuration: reduceMotion.matches ? 0 : 'auto',
-      transitionInterpolator: new FlyToInterpolator({ speed: 1.8, maxDuration: 1200 }),
+      transitionDuration: reduceMotion.matches ? 0 : duration, // T-045: the story times its flies (ms)
+      transitionInterpolator: new FlyToInterpolator(fly),
     },
   });
 }
@@ -281,13 +291,18 @@ function fitCounty(c) {
   requestAnimationFrame(() => fitPaths(paths, [data.counties[c].position]));
 }
 
+// T-044: in story mode the reader steps, the camera is scripted: the controller stays (it runs the flies) but takes no input.
+const CONTROLLER = { dragRotate: false, touchRotate: false, keyboard: true, doubleClickZoom: true, inertia: 250 };
+const STORY_CONTROLLER = {
+  dragPan: false, dragRotate: false, scrollZoom: false, touchZoom: false, touchRotate: false, doubleClickZoom: false, keyboard: false,
+};
 const deck = new Deck({
   parent: document.getElementById('map'),
   initialViewState: view,
   // T-042: no clamping while a fly is running: deck.gl cancels a transition when the view state it sets is changed, which
   // stopped every fly after its first frame (zoom "not enough" on the first click). flyTo clamps its destination instead.
   onViewStateChange: ({ viewState, interactionState }) => {
-    view = interactionState?.inTransition ? viewState : clampView(viewState);
+    view = interactionState?.inTransition || state.mode === 'story' ? viewState : clampView(viewState);
     const zoomedIn = view.zoom >= COUNTY_LINES.minZoom;
     if (zoomedIn !== state.zoomedIn) {
       state.zoomedIn = zoomedIn;
@@ -297,8 +312,8 @@ const deck = new Deck({
   },
   // deck.gl map UX: no rotation (a flat archival map), default wheel zoom (T-040: the smoothed zoom lagged behind the
   // wheel), short inertia after a drag, keyboard pan/zoom.
-  controller: { dragRotate: false, touchRotate: false, keyboard: true, doubleClickZoom: true, inertia: 250 },
-  getCursor: ({ isDragging, isHovering }) => (isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'),
+  controller: state.mode === 'story' ? STORY_CONTROLLER : CONTROLLER,
+  getCursor: ({ isDragging, isHovering }) => (state.mode === 'story' ? 'default' : isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab'),
   pickingRadius: 4,
   getTooltip,
   onHover,
@@ -329,9 +344,33 @@ const refresh = () => {
   render();
 };
 county = initCounty(state, data, { refresh, render });
-if (import.meta.env.DEV) window.__rx = { state, getView: () => view, flyTo }; // dev-only hook for headless checks
 drawer = initDrawer(state, data, { refresh, onJourney: fitJourney });
 render();
+
+// T-044 handoff (K27, Skip, or #explore during the story): Explore as on a #explore load: its UI back, input on,
+// the opening fit.
+function toExplore() {
+  if (state.mode === 'explore') return;
+  state.mode = 'explore';
+  document.body.classList.remove('story');
+  view = fitted();
+  state.zoomedIn = view.zoom >= COUNTY_LINES.minZoom;
+  deck.setProps({ controller: CONTROLLER, initialViewState: view });
+  panel.update();
+  render();
+}
+// The story camera: a fly of ms between keyframes, or a jump (ms 0: #k=, resize, a held camera). Zoom limits are the map's,
+// not the Explore fit's.
+function storyCamera(target, ms) {
+  const t = { ...target, minZoom: VIEW.minZoom, maxZoom: VIEW.maxZoom };
+  if (ms > 0) flyTo(t, { speed: 1.2, maxDuration: ms }, ms);
+  else {
+    view = { ...view, ...t, width: window.innerWidth, height: window.innerHeight };
+    deck.setProps({ initialViewState: { ...view } });
+  }
+}
+const story = state.mode === 'story' ? initStory(state, data, { render, camera: storyCamera, toExplore }) : null;
+if (import.meta.env.DEV) window.__rx = { state, getView: () => view, flyTo, story, deck }; // dev-only hook for headless checks
 
 document.getElementById('map').addEventListener('pointerleave', () => onHover({}));
 window.addEventListener('keydown', (e) => {
@@ -358,6 +397,7 @@ document.getElementById('reset').addEventListener('click', () => {
 });
 // The minimum zoom follows the window size (the opening fit).
 window.addEventListener('resize', () => {
+  if (state.mode === 'story') return; // the story re-fits its own camera
   const { minZoom } = fitted();
   if (minZoom !== view.minZoom) {
     view = { ...view, minZoom, zoom: Math.max(view.zoom, minZoom) };

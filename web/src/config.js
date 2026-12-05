@@ -137,3 +137,23 @@ export const COUNTY_POP = {
   none: [252, 249, 242, 255], // no census match: blank paper (its own legend swatch)
   edge: [252, 249, 242, 150],
 };
+
+// T-044 / T-045 story mode (before Explore): the keyframes K0–K27 in docs/STORY.md v5, at their end states (stroke, counter,
+// fill and year animation come in T-046). Times in ms.
+// step: one click keyframe per wheel or swipe gesture, then a lock of step.lock (extended by step.tail while the gesture's
+// inertia keeps firing), so one flick never skips two. fly: camera times (push = slow push-in, hop = flyover between his
+// stops, pull = long pull-back). hold: how long an auto keyframe stays before the next plays. zoom: close views.
+// line: his line, a little heavier than the Explore lines (TIERS.base 0.75). fade: the journeys under the settlement (K24).
+export const STORY = {
+  step: { lock: 700, tail: 250, minDelta: 4, swipe: 40 },
+  fly: { push: 3000, nudge: 1500, seaboard: 2200, hop: 1200, pull: 3000 },
+  hold: 1500,
+  zoom: { home: 7.2, lexington: 6.7, hop: 6, settle: 7 },
+  seaboard: [-84, 31.5, -69.5, 43.5], // K6: the eastern seaboard (west, south, east, north)
+  lexington: [-71.23, 42.45], // K3
+  line: { width: 1.75, point: 2.5 },
+  fade: { settlement: 0.3 },
+  last: { min: 1.5, per: 1.0 }, // K26 circles, radius px = min + per × √veterans
+  ad: { radius: 13 }, // K13: the 1777 ad's ring around Buckingham
+  wideText: [-74.4, 37.6], // K23–K25: where the map text starts (the Atlantic off Virginia), clamped into the window
+};

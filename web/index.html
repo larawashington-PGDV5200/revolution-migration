@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
+    <!-- T-044: story mode on load (hides the Explore UI); #explore goes straight to the map -->
+    <script>if (location.hash !== '#explore') document.body.classList.add('story');</script>
     <div id="map"></div>
 
     <!-- T-041: the left panel floats on the map as two boxes: the title (always shown) and the legend under it. A county
@@ -53,6 +55,21 @@
       <div class="d-body"></div>
       <div class="bar"><span class="crumb"></span><button type="button" class="close" aria-label="Close panel">×</button></div>
     </aside>
+
+    <!-- T-044 / T-045: story mode (src/story/story.js), the keyframes of docs/STORY.md v5, shown on load before Explore;
+         #explore skips it, #k=K14 opens a keyframe. Only the progress marks and Skip are chrome; the rest is copy. -->
+    <div id="story" hidden>
+      <div id="story-title" class="s-fade" role="button" tabindex="-1">
+        <h1></h1><p class="sub"></p><p class="cue"></p>
+      </div>
+      <div id="story-dateline" class="s-fade" aria-live="polite"></div>
+      <p id="story-text" class="s-fade s-halo" aria-live="polite"></p>
+      <div id="story-wide" class="s-fade s-halo" aria-live="polite"></div>
+      <div id="story-stat" class="s-fade s-halo" aria-live="polite"></div>
+      <aside id="story-card" class="s-fade s-scroll" aria-label="From the files"></aside>
+      <ol id="story-marks" aria-hidden="true"></ol>
+      <button id="story-skip" type="button" class="link">Skip to explore</button>
+    </div>
 
     <!-- T-036: page viewer, src/viewer.js -->
     <dialog id="viewer" aria-labelledby="viewer-caption">

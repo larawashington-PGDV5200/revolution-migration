@@ -1,0 +1,173 @@
+{
+ "source": "T-044/T-045: docs/STORY.md stops table (hand-checked, R14; stop 10 = Cripple Creek per TRANSCRIPTS.md). Positions = county centres from journeys_county.json; stop 3 (North Carolina, no county) = centroid of NC in borders.topojson, 1840 (T-045). Years marked \"about\" are worked out from durations (± 3 years).",
+ "name": "Gurdin Burnham",
+ "naid": "54114332",
+ "file": "S31585",
+ "stops": [
+  {
+   "n": 1,
+   "place": "East Hartford (then part of Hartford), Connecticut",
+   "county": "Hartford Co., CT",
+   "years": "1756",
+   "position": [
+    -72.702,
+    41.784
+   ],
+   "label": "East Hartford"
+  },
+  {
+   "n": 2,
+   "place": "Charleston, South Carolina (after a voyage to the West Indies)",
+   "county": "Charleston Dist. Co., SC",
+   "years": "about 1784–87",
+   "position": [
+    -79.868,
+    32.956
+   ],
+   "label": "Charleston"
+  },
+  {
+   "n": 3,
+   "place": "North Carolina",
+   "county": null,
+   "years": "about 1787–89",
+   "position": [
+    -79.41,
+    35.547
+   ],
+   "label": "North Carolina"
+  },
+  {
+   "n": 4,
+   "place": "Powhatan County, Virginia",
+   "county": "Powhatan Co., VA",
+   "years": "about 1789–92",
+   "position": [
+    -77.913,
+    37.541
+   ],
+   "label": "Powhatan"
+  },
+  {
+   "n": 5,
+   "place": "back to his father's, East Hartford",
+   "county": "Hartford Co., CT",
+   "years": "about 1792–94",
+   "position": [
+    -72.702,
+    41.784
+   ],
+   "label": "East Hartford"
+  },
+  {
+   "n": 6,
+   "place": "Powhatan County again",
+   "county": "Powhatan Co., VA",
+   "years": "about 1794–95",
+   "position": [
+    -77.913,
+    37.541
+   ],
+   "label": "Powhatan"
+  },
+  {
+   "n": 7,
+   "place": "Buckingham County, \"there married\"",
+   "county": "Buckingham Co., VA",
+   "years": "about 1795–98",
+   "position": [
+    -78.566,
+    37.571
+   ],
+   "label": "Buckingham"
+  },
+  {
+   "n": 8,
+   "place": "Campbell Courthouse",
+   "county": "Campbell Co., VA",
+   "years": "about 1798–99",
+   "position": [
+    -79.099,
+    37.178
+   ],
+   "label": "Campbell Courthouse"
+  },
+  {
+   "n": 9,
+   "place": "Fincastle, Botetourt County",
+   "county": "Botetourt Co., VA",
+   "years": "about 1799–1801",
+   "position": [
+    -79.832,
+    37.553
+   ],
+   "label": "Fincastle"
+  },
+  {
+   "n": 10,
+   "place": "Preston's Ironworks on Cripple Creek; then Rye Valley, head of the Holston",
+   "county": "Wythe Co., VA",
+   "years": "about 1801–06",
+   "position": [
+    -81.088,
+    36.945
+   ],
+   "label": "Cripple Creek"
+  },
+  {
+   "n": 11,
+   "place": "Wayne County, Kentucky",
+   "county": "Wayne Co., KY",
+   "years": "about 1806–17",
+   "position": [
+    -84.789,
+    36.794
+   ],
+   "label": "Wayne Co., KY"
+  },
+  {
+   "n": 12,
+   "place": "Knox County, Tennessee",
+   "county": "Knox Co., TN",
+   "years": "about 1817–21",
+   "position": [
+    -83.864,
+    36.013
+   ],
+   "label": "Knox Co., TN"
+  },
+  {
+   "n": 13,
+   "place": "Vigo County, Indiana",
+   "county": "Vigo Co., IN",
+   "years": "about 1821–32",
+   "position": [
+    -87.385,
+    39.445
+   ],
+   "label": "Vigo Co., IN"
+  },
+  {
+   "n": 14,
+   "place": "Edgar County, Illinois",
+   "county": "Edgar Co., IL",
+   "years": "May 1832",
+   "position": [
+    -87.75,
+    39.725
+   ],
+   "label": "Edgar Co., IL"
+  },
+  {
+   "n": 15,
+   "place": "back to Vigo County, near his children",
+   "county": "Vigo Co., IN",
+   "years": "by May 1835",
+   "position": [
+    -87.385,
+    39.445
+   ],
+   "label": "Vigo Co., IN"
+  }
+ ]
+}

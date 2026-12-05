@@ -824,6 +824,92 @@ Report back: counties, totals check, top 10, file size, build passes.
 
 Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it"). Then (Lara: "yes add"): orchestrator added the selected ad-place ring (`adPlaceRing`, layers/ads.js + main.js). Then (Lara: "fix tooltip location- appears in top left corner"): orchestrator moved the map tooltip under the cursor (margin, not transform). Then (Lara: "drop one, keep most recent"): orchestrator added SAME_TRACT_OLDER to W02 and reran it.
 
+### B-060 End-of-session log · scribe · 2026-12-04
+**Status:** approved by Lara 2026-12-04 · output reviewed by Lara: ☐
+**Output:** log/DECISIONS.md, log/PROMPTS.md, diagram/decisions.mmd
+```text
+Goal: record this session's decisions, sample prompts and this brief in the project logs.
+Context: Session 2026-12-04, three tasks, all built by the orchestrator and committed by Lara. Read `tasks/T-041-county-focus-views.md`, `tasks/T-042-focus-zoom-legend.md` and `tasks/T-043-pre1784-zone.md` (the Results and Lara's decisions are there). Follow the existing format and numbering in `log/DECISIONS.md` (D-NNN entries: Why / Decided / Rejected / In → out / Prompt) and `log/PROMPTS.md`.
+Do:
+1. Add DECISIONS entries for the user-facing decisions only, kept short:
+   - T-041: a county click hides the other journeys and zooms in. One line colour, highlighted in dark rust. Native land and Settlement become separate context views (no county click in them). Largest towns are removed. Native ramp flipped (darkest = 1784). Settlement uses log-spaced density classes plus a "no data" swatch. The county panel has Veterans / Land ads tabs; a county with no ads shows the nearest ads, labelled. The widow tag is removed. Other counties' end circles stay faded but clickable.
+   - T-042: thinner lines at alpha 64. A journey click folds the legend and fits the journey. The zoom fix: deck.gl cancelled each fly because the view was clamped on every frame of the transition; the clamp is now skipped during a fly and applied to its destination instead. County borders show past zoom 5.5. Choosing a context view zooms out. Land ads are capped at 100 miles. The legend is condensed: Settlement comes first, and each view's key shows only when the view is on. Tooltip and title-box rewording.
+   - T-043: the Native land view reuses the T-022 "taken before 1784" zone (D-030) and the open areas. Central and western New York is added as an open area (NY State treaties and private purchases from 1785, per R1). Everything not mapped by Royce shares one light grey (Lara tried dark, then chose light to simplify). Reserves come first in the legend. Legend note: "Unshaded: not yet ceded by 1840, or outside the United States." Rejected: the wording "no data" for the west (that land was still Native land in 1840); the uncertainty hatching from T-022 (only the tooltip shows uncertainty for now; offered to Lara, not decided).
+2. Add 2–3 sample prompts from Lara to PROMPTS.md, quoted briefly. Pick from these:
+   - the T-042 list, which opens "lines are too thick, set alpha to 64 so busy areas dont look opaque…";
+   - "need to add a note on native land that the eastern states with no colour = land already ceded before 1784…";
+   - "what about upstate ny that has no shading".
+3. Add this brief verbatim under *Agent briefs* in PROMPTS.md.
+4. If the `scope-reset` or other docs list open items, note these follow-ups:
+   - The Maine and Vermont notes are still unverified.
+   - `web/data/urban_places.json` is no longer loaded.
+   - `web/data/before_1784.topojson` was extracted from `archive/v2-exploded/data/native_land.topojson`, plus a one-off shapely step. It must be re-extracted if C01 is re-run.
+Don't: edit code, task files or data. Don't run git. Use Chicago author-date for any citation. No bold. Keep it short.
+Output: `log/DECISIONS.md`, `log/PROMPTS.md` (and `docs/PLAN.md` only if it has an open-items list).
+Report back: the D numbers added and the files touched, in 3 lines.
+```
+
+Also 2026-12-04, no briefs: the orchestrator built T-041, T-042 and T-043 (web code, Lara's call as D-059).
+
+### B-061 End-of-session log (2026-12-02 session) · scribe · 2026-12-03
+**Status:** end-of-session rule (CLAUDE.md rule 4) · added from log/raw/2026-12-03_agent-briefs.md (09:29:57); no 2026-12-02 scribe run is in the raw files · output reviewed by Lara: ☐
+**Output:** log/DECISIONS.md, log/PROMPTS.md
+```text
+Goal: Record the decisions, sample prompts and briefs from Lara's 2026-12-02 session (scope reset → journeys → story v3) in the project logs.
+
+Context: Repo /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads. Read log/DECISIONS.md and log/PROMPTS.md first to match their format and continue the numbering (D-0NN). Source files written this session: tasks/T-024-journeys-map.md, tasks/T-024a-story-data-addendum.md, tasks/T-026-story-v3-master.md, docs/STORY.md (v3), rx-pipeline/notebooks/A05_residences.ipynb (v2), A08_outputs.ipynb (cell 8.5b). T-025 (tasks/T-025-a05-fixes.md) was done by another session and has its own Result; only reference it. Lara waived per-brief approval for this session ("I'm giving you approval to execute queries on the data… instead of approving briefs for agents every single time… we can do a retro at the end").
+
+Do: add these decisions to log/DECISIONS.md (one short entry each: decision, why, date 2026-12-02):
+1. Scope reset: the project centres on the HF Revolution Crossroads pension files and newspaper ads. Each veteran's journey (birth → enlistment → moves → last residence) is shown at county grain. Why: layers at state, town and county grain didn't match, there were too many sources, and the Native layer felt forced. The exploded stack, infrastructure, post offices, flows and the decade timeline are cut. The exploded view is kept locally (`v2-exploded` tag, archive/v2-exploded/) for the professor.
+2. A05 rewritten to v2 (method declaration_regex_v2): town→county lookup via the Blevins & Helbock post-office gazetteer (CC0, read remotely); FOREIGN birthplace skip; tighter removed_to triggers; death places dropped (last known residence is enough); a new interim `service` table (service_start/end) that A08 merges into households. Spot checks: ~90–95% for born/enlisted, ~85% for removals. A07 labels are now stale.
+3. Map encoding: one line per veteran at low opacity, no width encoding, only fully located journeys, endpoint circles, colour by number of stops, no timeline. Ads are split into in-state (filled) and out-of-state (ring). Post offices are removed. Clicking a county opens a list, then a veteran card. A short featured list instead of name search. The state view, which would cover the whole dataset, is deferred.
+4. Stop order is narrative order, not dated. Service years are detail on the individual veteran only. Bounty-land locations are rarely stated (~300 files, state or district level), so they are not mapped.
+5. Story v3: open with one cherry-picked veteran (birth county quote cropped from the scan, service, move + reason quote, a land ad for that place), then zoom out to all journeys (Periscopic-style), then Native cessions shaded by cession year with reserves as points, then settlements (Gibson urban places + Forstall 1996 county population), then explore with toggles. Time is disregarded. Native cessions and settlements come back as story beats + toggles.
+6. The outcome beat (rejected vs successful, awards) is cut. Earlier in the same session, a "successful" tag (S/W) and award examples had been planned (T-024a).
+7. Shortlist criteria: the enlistment place is relaxed to served state + service years. Scan crops are captioned "from his declaration", not "in his hand" (clerks wrote most declarations). No handwriting fonts.
+8. Framing: the text says pension files "recorded where they lived", not that veterans "told the government". Ads are mostly local to the paper's state; they are not evidence that people moved toward advertised land. Show co-location, not cause.
+9. Rejection must be compared only within files that have a readable declaration (13% → 25% by number of stops). Files with no readable declaration are 39–44% rejected, which confounds the raw comparison.
+
+In log/PROMPTS.md:
+- Add 2–3 sample prompts from Lara, paraphrased closely: the scope-reset request; "its hard to see how many stops the veterans have… remove post offices… how do u even click a veteran"; "reworking this AGAIN… bring back the layers of settlements, native land, and keeping land ads, but maintaining control over the narrative".
+- Under *Agent briefs*, add pointers to the task files T-024, T-024a and T-026, with a note that T-026's sub-briefs A–D are in that file and will be logged verbatim when dispatched.
+
+Under the session entry, add an "Open (retro owed)" list:
+- PLAN.md rewrite (it still describes the exploded stack);
+- A07 re-label for A05 v2;
+- whether to remove archived files from git;
+- story mode build after the veteran pick;
+- CLAUDE.md's project description still mentions Native reservations as a "countermovement" layer, for Lara to review.
+
+Don't: edit PLAN.md, CLAUDE.md, notebooks, code, data or task files; commit or push; include Lara's email.
+Output: edits to log/DECISIONS.md and log/PROMPTS.md only.
+Report back: the decision IDs added, and one line per file changed.
+```
+
+### B-062 End-of-session log (2026-12-02/03 story v3) · scribe · 2026-12-03
+**Status:** end-of-session rule (CLAUDE.md rule 4) · added from log/raw/2026-12-03_agent-briefs.md (12:27:24) · output reviewed by Lara: ☐
+**Output:** log/DECISIONS.md, log/PROMPTS.md
+```text
+End-of-session scribe run for the orchestrator session that executed master brief tasks/T-026-story-v3-master.md (2026-12-02 → 2026-12-03). Repo root: /Users/larawashington/Documents/Parsons/MajorStudio1/Projects/revolutionary-xroads. Another session ran in parallel (journey rule T-029, T-030, D-043–D-047, and a source-panel worktree with its own T-031–T-033 and briefs B-055–B-058); don't duplicate its entries. Read log/DECISIONS.md (last is D-047 plus an "Open" block) and log/PROMPTS.md (agent briefs B-047–B-054 and B-059 are already logged verbatim; check, don't rewrite). Follow the existing formats; keep entries short: decision and why.
+
+Decisions by Lara this session to record (D-048 onward; check none are already logged):
+1. Context layers (T-027): towns drawn opaque so they read apart from stop dots; label "Largest towns" (Gibson 1840 top 100 + 11 from earlier censuses), not "≥ 2,500" or "4,000+"; the 4 Royce removal-destination areas (504, 417, 418, 430) stay out (date may be assignment, not cession).
+2. County population (T-028): adopt Forstall (1996) Part III, shown as 1840 density choropleth, 6 census classes (<2/2–6/6–18/18–45/45–90/90+). Lara fetched the raw file herself (agents can't write data/raw); MANIFEST row still owed by Lara.
+3. C01 cession dates: +1 day fix for USFS dates stored at 12:00 UTC (R13 §2a); done by orchestrator with no brief at Lara's request ("no brief needed just do it"); no cession year changed.
+4. Opening veteran: Gurdin Burnham (S31585, NAID 54114332), from the shortlist (docs/storyboard/SHORTLIST.md). His 15 stops hand-checked (A05 had 8, wrong order). NC = label on the line, no point; sea service = text card only; service = enlistment point only (camera on East Hartford, service story in side panel); legibility = scan crop + typed transcription under it (docs/storyboard/burnham/TRANSCRIPTS.md, Lara to check).
+5. Service years and latest residence (tasks/T-031-service-years-last-residence.md, B-052): service start years now read from "May 1775. he enlisted" style text (Burnham 1775–1779); now_resides takes the latest dated page, not the most precise (Burnham ends in Vigo). Journeys 12,400 → 12,226.
+6. Story v3 tightened (docs/STORY.md): 9 beats — born; enlisted (one service beat); to Buckingham + 1777 land ad (ad is for the place); west and back to his children (reason quote); zoom out to all 12,226 journeys; settlement (county density fills light → dark to 1840 class — a reveal, not time-accurate, Lara 2026-12-03 — journeys faded on top, town circles grow in and take priority); Native land ceded animates in + reserves ("at the same time", not cause); last known residence circles; explore with all layers toggling (veteran layers = last residence, moves; details later).
+7. Last residence rolled up to counties (B-059): one circle per county, 1,252 counties, 39,134 veterans (27,175 with only one place), top Worcester MA 716. Why: town and county rows double-split the same county.
+8. Storyboard v3: docs/storyboard/STORYBOARD.md + 11 frames by render_frames.py rewritten for the 9 beats; v2 frames and the Claude-doc snapshot link are superseded (in git history). Shortlist crops removed (in git at 1eaeae6), SOURCES.md and candidates_86.csv kept.
+9. Task-number clash: two sessions both made T-029; this session's became T-031 (service years). The source-panel worktree also has a different T-031 (declaration scans) — flag for the retro to renumber one.
+
+Open items for an "Open (retro owed) · session 2026-12-03 (story v3)" block: Forstall MANIFEST row (Lara); Lara to proofread TRANSCRIPTS.md; verify urban share (1 in 20 → 1 in 10, Gibson) before use; "Vermont Co., VT" pseudo-county (66 veterans) in last_residence; Burnham's Vigo 1832 year in A05 is Edgar's; beat 3 NC curve may read as pass-through; check Johnston (1889) before citing the 1775 roll; docs/DATA.md and A08 comparison table cite old numbers; story-mode build task (Scrollama, camera follow, TripsLayer) not yet written; explore layer design; T-031 numbering clash.
+
+Also add a P-NNN sample-prompt entry (next after P-008) for Lara's tightening message, quoted: "condense service beats into 1, camera on place of enlistment. his service story… will be on the side. then want to get to buckingham quickly with marriage + land ad, and then the final moves with reason to be near his story. want to tighten the whole thing. settlements first for context… then narrative about 'at the same time, native land was being ceded'… then want to end on a final view of all of the last known residence… then explore mode". Result: STORY.md v3 9 beats, T-031, B-059, storyboard v3.
+
+Don't edit anything outside log/ (and don't commit). Report back: entries added (ids + titles), anything you found already logged or inconsistent.
+```
+
 ## Sample prompts
 
 ### P-001 Set up the sandbox · 2026-10-29 · D-004
@@ -895,3 +981,61 @@ Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that 
 > when clicking on a county, the highlighted lines, need to add a keyline and upweight the lines … the multiple lines should be a tier down in weight from the hovered lines. the scrolling is still a bit difficult- can we just follow best practices and simplify and fix here pls.
 
 **Result:** T-040.
+
+### P-016 Thinner lines, folding legend, condensed legend · 2026-12-04 · D-072, D-073
+> lines are too thick, set alpha to 64 so busy areas dont look opaque…
+
+**Result:** T-042, including the zoom fix.
+
+### P-017 Explain the unshaded east · 2026-12-04 · D-074
+> need to add a note on native land that the eastern states with no colour = land already ceded before 1784…
+
+**Result:** T-043: pre-1784 zone shown, legend note.
+
+### P-018 Upstate New York · 2026-12-04 · D-075
+> what about upstate ny that has no shading
+
+**Result:** central and western New York added as an open area (T-043 follow-up).
+
+### B-060 Story v4 wording and numbers · historian · 2026-12-04 · T-043 (pass 1)
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · output reviewed by Lara: ☐
+```text
+Goal: Check the claims story beats 5–8 (v4) will make and draft their wording.
+Context: tasks/T-043-story-mode-master.md (beats table); docs/STORY.md (v3 watchouts 6–9); research/R13-story-v3-wording.md; web/data/story_stats.json (journeys.veterans 11,905; last_residence.veterans 39,134).
+Do: 1) 1840 US population (census total, and free/enslaved if relevant) with citation; the "small slice" ratio for veterans in these files (they are applicants, not all veterans or all migrants), phrased honestly; 2) one or two sentences on westward settlement 1790–1840 that a map of 1840 county density can support (no claim that veterans led it, no claim it shows change over time); 3) wording for beat 7: cessions appear in their treaty year and darken as years pass (shade = years since cession), co-location not cause, what's missing (land taken before 1784, state purchases, New England); 4) a one-line card text for beat 5 ("one of 11,905 journeys, each from a pension file") and beat 8 (where they ended up, 39,134 veterans, 1,252 counties) that respects the watchouts.
+Don't: write code or data files; change STORY.md.
+Output: research/R15-story-v4-wording.md, Chicago author-date.
+Report back: the draft text for beats 5–8 and any claim that can't be supported.
+```
+
+### B-061 Story shell · coder · 2026-12-04 · T-044-story-shell.md
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · output reviewed by Lara: ☐
+```text
+Goal: Build story mode's shell: the 9 beats at their static end states, step navigation, and handoff to the current Explore map.
+Context: tasks/T-044-story-shell.md (the spec); tasks/T-043-story-mode-master.md (beats + design); docs/STORY.md (Burnham stops table, v3 text as draft); docs/storyboard/burnham/TRANSCRIPTS.md; web/src/main.js, layers/*, config.js, style.css (type rules at the top).
+Do: follow T-044 Design; reuse existing layers (countyPopLayers, nativeLayers, journey base tier, active-tier styling, flyTo, the curve helper in data.js); keep Explore unchanged; run npm run build and a headless Chrome pass on the dev server (console errors, beats 1→9 and back, Skip and #explore).
+Don't: animate (T-045/T-046); add dependencies; touch data pipelines or other web/data files; take screenshots; commit.
+Output: the files listed in T-044; a Result section in tasks/T-044-story-shell.md (what was built, anything left out, how to review).
+Report back: build status, headless results, and what Lara should click on the dev server to review each beat.
+```
+
+### B-062 Story keyframes v5 · coder · 2026-12-04 · T-045-story-keyframes.md
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032); from her v5 rework (P-017) · output reviewed by Lara: ☐
+```text
+Goal: Rebuild story mode as the v5 keyframes K0–K27 with exact copy, documentary-style datelines and labels, real camera flies and auto-playing hop chains.
+Context: tasks/T-045-story-keyframes.md (the spec); docs/STORY.md ("Style: documentary map", "Keyframes v5", Burnham stops); your T-044 build (web/src/story/*, layers/story.js, burnham.json) and its Result in tasks/T-044-story-shell.md.
+Do: follow T-045 Do 1–11; copy on-screen text verbatim from STORY.md; reuse T-044's controller, flyTo, crops and toExplore; keep Explore unchanged; run npm run build and a headless Chrome pass (console, K0→K27 and back, chains, #k=, Skip, #explore).
+Don't: animate strokes, counters, fills or years (T-046); add dependencies; touch data pipelines; take screenshots; commit.
+Output: the files listed in T-045; a Result section in tasks/T-045-story-keyframes.md with a review list per keyframe.
+Report back: build status, headless results, anything in the script that didn't fit on screen, and what Lara should click.
+```
+
+### B-060a Check v5 keyframe copy · historian (resumed B-060 run) · 2026-12-04 · T-043
+**Status:** under master plan T-043 (D-032) · output reviewed by Lara: ☐
+```text
+Goal: Check the on-screen copy of the v5 keyframes in docs/STORY.md ("Keyframes v5") for factual and wording risks.
+Do: check K3 (Lexington and Concord, 19 April 1775), K4–K5 (Burnham's enlistment and service summary against research/R14-burnham.md), K21, K23–K26 (esp. K25 "the United States took more and more Native land" and K26 "By 1869 … 39,134 veterans had told where they lived"). For each line say: fine / suggest a change (keep Lara's voice and length) / can't support.
+Don't: rewrite STORY.md; write code.
+Output: append a "v5 keyframe copy" section to research/R15-story-v4-wording.md.
+Report back: only the lines that need a change, with the suggested wording.
+```

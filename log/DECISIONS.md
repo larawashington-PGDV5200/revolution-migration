@@ -428,3 +428,52 @@ D-001–D-003 were written after the fact (2026-10-30).
 **Decided:** base 1 px → county 2 px + keyline → active 3 px ink + keyline; county header is the back control; one contained scroll area per panel, hover paused while the list scrolls, default wheel zoom.
 **In → out:** D-067 → T-040
 **Prompt:** P-014
+
+## D-069 A county click focuses that county · 2026-12-04
+**Why:** Lara's review of T-040 (P-015); a county click should read as a focused view of that place.
+**Decided:** the other journeys are hidden and not clickable, and the map zooms to the county's journeys. One line colour for every journey, highlighted in dark rust. Other counties' end circles stay faded but clickable, so you can jump from county to county. The widow tag is removed.
+**In → out:** D-036, D-066 → T-041
+**Prompt:** P-015
+
+## D-070 Native land and Settlement become context views · 2026-12-04
+**Why:** the context layers competed with the journeys; each works better as its own view.
+**Decided:** two separate views with no county click in them. Largest towns are removed. The Native ramp is flipped (darkest = 1784). Settlement uses log-spaced density classes (< 1 to 100+ per sq mi; the data is log-shaped, median 16, 99th percentile 182) plus a "no data" swatch.
+**Rejected:** the census classes of D-049 (they crush the low end).
+**In → out:** D-038, D-048, D-049 → T-041
+**Prompt:** P-015
+
+## D-071 County panel: Veterans and Land ads tabs · 2026-12-04
+**Why:** land ads under the journey circles were hard to reach, so the county panel lists them.
+**Decided:** a county with no ads shows the nearest ads, labelled with the distance. Under T-042 this is capped at 100 miles; beyond that the panel says there are none.
+**In → out:** D-067 → T-041, T-042
+**Prompt:** P-015, P-016
+
+## D-072 Thinner lines, folding legend, condensed legend · 2026-12-04
+**Why:** Lara (P-016): "set alpha to 64 so busy areas dont look opaque".
+**Decided:** thinner lines at alpha 64. A journey click folds the legend and fits the journey. The legend is condensed: Settlement comes first, and each view's key shows only when the view is on. County borders show past zoom 5.5. Choosing a context view zooms out. Tooltip and title-box rewording.
+**In → out:** D-068 → T-042
+**Prompt:** P-016
+
+## D-073 Zoom fix: no clamp during a fly · 2026-12-04
+**Why:** deck.gl cancelled each fly because the view was clamped on every frame of the transition, so zoom stopped after one frame.
+**Decided:** the clamp is skipped during a fly and applied to its destination instead.
+**In → out:** T-041 uneven zoom → T-042 (first and repeat clicks now land on the same view)
+
+## D-074 Native land view shows land taken before 1784 · 2026-12-04
+**Why:** Lara (P-017): the unshaded east read as missing data; it was ceded before 1784.
+**Decided:** reuses the T-022 zone (D-030) and the open areas. Legend note: "Unshaded: not yet ceded by 1840, or outside the United States." Reserves come first in the legend.
+**Rejected:** the wording "no data" for the west (that land was still Native land in 1840); the T-022 uncertainty hatching (only the tooltip shows uncertainty for now; offered to Lara, not decided).
+**In → out:** D-030 → T-043, `web/data/before_1784.topojson`
+**Prompt:** P-017
+
+## D-075 Central and western NY added as an open area; one light grey · 2026-12-04
+**Why:** Lara (P-018): upstate New York had no shading. It was taken by NY State treaties and private purchases from 1785, per R1 (Fort Herkimer 1785, Phelps–Gorham 1788, the 1788–89 treaties).
+**Decided:** a fourth open area, central and western New York. Everything not mapped by Royce shares one light grey. Lara tried dark, then chose light to simplify.
+**In → out:** D-074, R1 → T-043 follow-up
+**Prompt:** P-018
+
+## Open (retro owed) · session 2026-12-04
+- Maine and Vermont notes still unverified.
+- `web/data/urban_places.json` is no longer loaded; Lara to delete or keep.
+- `web/data/before_1784.topojson` was extracted from `archive/v2-exploded/data/native_land.topojson` plus a one-off shapely step. Re-extract it if C01 is re-run.
+- Uncertainty hatching for the pre-1784 zone: offered to Lara, not decided.

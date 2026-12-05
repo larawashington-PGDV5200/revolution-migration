@@ -1,4 +1,6 @@
-# Storyboard v3 (draft, 2026-12-03)
+# Storyboard v3 (draft, 2026-12-03): superseded 2026-12-04
+
+**Superseded by `docs/STORY.md` v4 (the script) and the live story mode in `web/` (T-043).** The frames below are kept as a record of v3; they predate the current UI (one line colour, no towns, log-class settlement scale, cessions darkening with time). Review the story on the dev server, not here.
 
 Still frames for the 9 beats in `docs/STORY.md` (Gurdin Burnham opening). Frames: `frames/*.png`, drawn from the
 exported web data and Burnham's crops by `render_frames.py` (run `.venv/bin/python docs/storyboard/render_frames.py`

@@ -17,7 +17,7 @@ const toGeo = (topo, name, keep = () => true) => {
 
 // Quadratic Bézier from a to b, bent to the left of travel. Local frame x = lon × cos(lat), so the bend
 // looks the same on screen in every direction (as the V00 flows did, mirrored).
-function curve(a, b) {
+export function curve(a, b) {
   const k = Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180);
   const dx = (b[0] - a[0]) * k;
   const dy = b[1] - a[1];
@@ -154,6 +154,26 @@ export function loadStory() {
   story ??= Promise.all(['applied.json', 'ads.json', 'reasons_index.json', 'story_stats.json'].map(getJSON))
     .then(([applied, ads, reasonsIndex, stats]) => ({ applied, ads, reasonsIndex, stats }));
   return story;
+}
+
+// T-044 story mode: Gurdin Burnham's 15 hand-checked stops (web/data/story/burnham.json, from docs/STORY.md), the
+// last-residence circles (beat 8) and the counts for the card text. Loaded on demand, once.
+// Burnham's line: one curve per move between stops that have a position, bent as the journeys are. A stop with no
+// position (3, North Carolina) is a label at the middle of the move that passes it (Charleston → Powhatan).
+// segments[k] = { to: stop n, path }; a beat draws the segments up to its last stop.
+let storyShell = null;
+export function loadStoryShell() {
+  storyShell ??= Promise.all(['story/burnham.json', 'last_residence.json', 'story_stats.json'].map(getJSON))
+    .then(([burnham, last, stats]) => {
+      const placed = burnham.stops.filter((s) => s.position);
+      const segments = placed.slice(1).map((s, i) => ({ from: placed[i].n, to: s.n, path: curve(placed[i].position, s.position) }));
+      const onLine = burnham.stops.filter((s) => !s.position).map((s) => {
+        const seg = segments.find((g) => g.from < s.n && g.to > s.n);
+        return { ...s, position: seg.path[Math.floor(seg.path.length / 2) - 1] };
+      });
+      return { burnham: { ...burnham, segments, onLine }, last, stats };
+    });
+  return storyShell;
 }
 
 // Native land (T-027, written by rx-pipeline/notebooks/V02_context.ipynb), loaded the first time its view opens.

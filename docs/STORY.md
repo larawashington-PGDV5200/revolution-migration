@@ -1,8 +1,12 @@
-# Story outline v3 (draft, 2026-12-03)
+# Story v5: keyframes (draft, 2026-12-04)
 
-Scroll-driven story before the explore map. Replaces the v2 outline (pension-file beats; see git history).
-Decisions: `tasks/T-026-story-v3-master.md`. Wording checks: `research/R13-story-v3-wording.md`; Burnham facts: `research/R14-burnham.md`. Candidates: `docs/storyboard/SHORTLIST.md`.
-Counts from `web/data/story_stats.json` after T-025, B-046a, the journey rule T-029, T-030 (incl. the reasons line-break fix) and B-052 (2026-12-03). **Verify** = check before it goes on the page.
+The narrative that plays on page load, before Explore. **A map documentary, not a slideshow:** the camera, the points and the lines carry the story; the text is short and supplementary. This file is the script: every keyframe with its camera, map state and **exact copy**. The build copies it into `web/src/story/beats.js`.
+Plan: `tasks/T-043-story-mode-master.md`; keyframe build `tasks/T-045-story-keyframes.md`. Wording checks: `research/R15-story-v4-wording.md`, `research/R14-burnham.md`; quotes: `docs/storyboard/burnham/TRANSCRIPTS.md`.
+v5 (Lara, 2026-12-04) replaces the v4 beats: far less text, many more frames, a title card on the full map, documentary datelines, a short service card with "Read more", fast flyovers between his stops, text written on the map for the wide beats, and a closing stat. v4 is in git history.
+Counts from `web/data/story_stats.json` and `data/processed/households.parquet` (2026-12-04). **Verify** = check before it goes on the page.
+
+## The arc
+The whole map of lines → one man, born 1756 → the war → his moves after it, south then west → back to his children → one of 11,905 journeys → settlement growing west → Native land taken → where 39,134 veterans last lived → Explore.
 
 ## Opening veteran: Gurdin Burnham (S file, NAID 54114332)
 Chosen by Lara 2026-12-03. Source: his 1833 declaration (Edgar Co., IL, pp. 6–8) and 1835 transfer (Vigo Co., IN, p. 4).
@@ -37,22 +41,60 @@ Years marked ~ are worked out from the durations he gives ("after about 3 years�
 - **Checked (R14):** enlistment, fireship attack, *Alfred* and county dates are supported. Only his file supports the two-mile swim, Cohasset, Senegal/Cape Verde, the powder-chest explosion, Bridgetown jail and the Martinique exchange: frame them as "he said". *Nancy* not found; *Felicity* confirmed as a prison ship, year not. Fireship captain Thomas: "missing, presumed drowned". Col. Benjamin Hinman (1775) and Capt. Elisha Hinman (*Alfred*) are two men. Cite the 1775 roll only after checking Johnston (1889).
 - **Data bug:** A05 service extraction gives 1779–1779 (it caught only "1779 when he again entered into the service" and missed "May 1775. he enlisted"). Fixed in T-031 (B-052): now 1775–1779.
 
-## Beats (tightened, Lara 2026-12-03; zoom-out beat added, towns rolled into counties)
+## Style: documentary map
+- **Camera first.** Slow push-ins onto a place (2–3 s), quick flyovers between his stops (about 1.2 s each, the line drawing behind the camera), a hold of about 1.5 s on each stop, and long pull-backs for the wide beats. Steps that are **auto** play on from the step before without a click.
+- **Datelines** (lower third, left): the date in EB Garamond numerals, large; the place under it in spaced caps (Jost). They give the year and place the way a documentary title does. No other heading.
+- **Place labels:** the current stop's name above its point in spaced caps. Earlier stops keep a small roman label (EB Garamond), muted. A place named only by state gets a point at the state's centre.
+- **His line:** one plain rust line, a little heavier than the Explore lines, with small dark points at each stop. No keyline, numbered discs or hover styling.
+- **Cards only for evidence:** a scan crop with its transcription, the ad, and the short service card. Each card has at most about 30 words of our own text.
+- **Wide beats (K22–K25):** the copy is written straight on the map in open space (the Atlantic, the Gulf), in EB Garamond with a paper halo and no box. No legend and no data notes; those live in Explore.
+- **Chrome:** only the progress marks and "Skip to explore". Type rules hold: italic only for quotes from the files, spaced caps only for labels, no bold.
 
-Burnham beats (1–4): stops drawn as points at the county's centre (snapped for display); the line draws stop to stop and the **camera follows it** while the text card scrolls in. Quotes = scan crop + typed transcription under it.
+## Keyframes v5
+Copy in quotation marks is what appears on screen. *Crop* = scan image + typed transcription under it.
 
-| # | Text (draft) | Map / camera | Source |
-|---|---|---|---|
-| 1 | **Born in East Hartford (then part of Hartford), 1756.** "He states that he was born in East Hartford in the State of Connecticut on the 13. day of February 1756. this his age he gives from the family register kept by his father." | close on Hartford Co., CT; one point | p. 6, crop `54114332_p6_birth.jpg` |
-| 2 | **Enlisted at home, May 1775.** One beat for all his service, 1775–79. Main card: drummer at 19, enlisted where he was born. **Side panel** (his service story): Roxbury and Cohasset; the fireship against the *Phoenix* and *Rose*, "severely & powerfully burnt … to swim to shore a distance of two miles"; the *Alfred*, Barbados jail, Martinique; the *Nancy* and a New York prison ship. | camera stays on East Hartford (place of enlistment); no service route | p. 6–8; crop `burnham/54114332_p7_fireship.jpg` |
-| 3 | **To Buckingham County, where he married.** After the war: Charleston, North Carolina, Powhatan, home, Powhatan again; then Buckingham, "there married". Land for sale here: "about 1200 acres of very rich TOBACCO LAND … I believe no place in Virginia is healthier than hereabouts." *Virginia Gazette*, 1777, placed by Anthony Winston, a Buckingham planter (an ad for the place, not to him). | line runs fast through stops 2–6 (names flash; NC as a label on the line) and **lands on Buckingham**; ad crop pinned there, selling words highlighted | p. 8, crop `burnham/54114332_p8_postwar.jpg`; ad `sn84024742_1777-08-08_ed1_p6_54114332_ad.jpg` |
-| 4 | **West, and back to his children.** Campbell, Fincastle, the ironworks, the Holston; Kentucky, Tennessee, Indiana; Illinois in May 1832. Then: "Having three sons and one daughter living in Indiana, only five miles from his former residence in Illinois he moved with his wife (both being old and infirm) so as to have the comfort and assistance of their children." | line tracks west VA → KY → TN → IN → IL, then the short hop back to Vigo; reason quote large | p. 8, crop `burnham/54114332_p8_west.jpg`; p. 4, crop `54114332_p4_reason.jpg` |
-| 5 | **Zoom out: all the journeys.** Burnham is one of **12,226** veterans in these files whose stops we can draw. Most name 2 places (8,654); 293 name 5 or more; he names 15. | camera pulls back from Vigo to the whole map; all journey lines draw in (rust, coloured by number of stops as in Explore); his line stays highlighted on top | `journeys_county.json`; counts `story_stats.journeys` |
-| 6 | **Settlement.** The counties fill in: people per square mile in 1840. The circles are the largest towns: about one American in twenty lived in an urban place in 1790, about one in ten in 1840 (Gibson 1998; **verify** %). The frontier filled up as farms and rural counties. | **focused layer**, layered bottom to top: county choropleth (6 census classes) **fills in to its 1840 density** along the gradient (light → dark; not time-accurate, Lara 2026-12-03); all journey lines stay drawn on top, **faded**; then town circles **grow in** (sized by population of the last census listed) and take visual priority. Legend: 6 classes, /sq mi. | `counties_1840.topojson` (pop by year), `urban_places.json` (111) |
-| 7 | **At the same time, Native land was being ceded.** Each shaded area is land that a treaty ceded to the United States, coloured by the year of the treaty, from 1784 to 1840. Nations are named as the treaties name them, and the lines are the ones US commissioners drew (Royce 1899); the dots are reserves that Native communities kept inside ceded land, some only for a few years. Shown together with the veterans' moves, not as cause and effect; the map leaves out land taken before 1784 or by the states. | **animate** cessions in by year 1784 → 1840 (plum ramp, legend counts up), then reserves; settlement layer dims, journey lines stay faded | `cessions.topojson` (260), `reserves.json` (59) |
-| 8 | **Where they ended up.** Every veteran in these files whose last known home we can place to a county, including the 27,175 who named only one place: **39,134** veterans in all. They ended up in **1,252** counties; the most in Worcester, Massachusetts (716). Circle size = number of veterans. Burnham is one of them, in Vigo County. | final view: one circle per county (towns rolled up, B-059), sized by count; other layers off | `last_residence.json` (B-059): 1,252 counties; 39,134 veterans, 27,175 with only one place; top: Worcester MA 716, Hartford CT 502, Windsor VT 494 |
-| 9 | **Explore.** | flat map, all layers toggle. Veteran layers: last known residence, moves (journeys). Context: ads, county population, largest towns, Native land ceded, reserves. Details later. | T-024, T-027, T-028, T-031 |
+| K | Step | Camera | Map | On screen (exact copy) |
+|---|---|---|---|---|
+| K0 | load | full opening view (Explore fit) | every journey line, rust, as in Explore | **Title box, centred**, the title-box look on a translucent paper ground so the lines show through: "Revolution Migration" / "Mapping Revolutionary War veterans’ journeys as told from their pension declarations, revealing the westward expansion of the 19th century." Cue under it: "Scroll to begin" |
+| K1 | click | push in to East Hartford, CT (about 3 s) | the title box fades and the lines fade out as the camera moves; one point lands at East Hartford | Dateline: "1756" / "HARTFORD (NOW EAST HARTFORD), CONNECTICUT" |
+| K2 | click | holds | the point | Card: "Gurdin Burnham was born on 13 February 1756." + *crop* p. 6 (birth lines) |
+| K3 | click | holds, slight pull-out | the point | Dateline: "19 April 1775" / "LEXINGTON AND CONCORD, MASSACHUSETTS". Map text: "The Revolutionary War begins." |
+| K4 | click | holds on East Hartford | the point pulses | Dateline: "May 1775" / "HARTFORD (NOW EAST HARTFORD)". Text: "Burnham enlists as a drummer. He is nineteen." |
+| K5 | click | holds | the point | **Service card, right:** "He served until 1779, on land and at sea. He said he was burned when his fireship attacked British warships, and swam two miles to shore. He said he was twice captured at sea, imprisoned, and exchanged." Button: "Read more about his service" |
+| K5a | optional (the button) | holds | — | **Service view**, headed "From his declaration", a timeline: 1775 drummer, Roxbury and Cohasset · 1776 New York, the fireship against the *Phoenix* and *Rose* (*crop* p. 7) · 1777–78 the *Alfred*: France, Africa, captured off Barbados, jailed, exchanged at Martinique · 1779 the *Nancy*, captured, a New York prison ship, exchanged at Boston. "Back to the story" returns to K5; Next goes on to K6. |
+| K6 | click | pull back to the eastern seaboard | the point | Dateline: "After the war" |
+| K7 | auto | fly to Charleston | line draws East Hartford → Charleston | Label: "CHARLESTON, SOUTH CAROLINA" |
+| K8 | auto | fly | line → North Carolina (state centre) | Label: "NORTH CAROLINA" |
+| K9 | auto | fly | line → Powhatan | Label: "POWHATAN COUNTY, VIRGINIA" |
+| K10 | auto | fly north | line → East Hartford | Label: "EAST HARTFORD, CONNECTICUT" |
+| K11 | auto | fly south | line → Powhatan | Label: "POWHATAN COUNTY, VIRGINIA" |
+| K12 | auto, then holds | fly, settle on Buckingham | line → Buckingham | Label: "BUCKINGHAM COUNTY, VIRGINIA" |
+| K13 | click | holds | the ad pinned at Buckingham | Text: "Here he married." Card: the ad crop with "about 1200 acres of very rich TOBACCO LAND" and "I believe no place in Virginia is healthier than hereabouts" highlighted; caption "Land for sale in Buckingham County. *Virginia Gazette*, 1777." |
+| K14 | click | fly west | line → Campbell Courthouse | Dateline: "West" · label "CAMPBELL COURTHOUSE, VIRGINIA" |
+| K15 | auto | fly | line → Fincastle | Label: "FINCASTLE, VIRGINIA" |
+| K16 | auto | fly | line → Cripple Creek (Wythe Co.) | Label: "CRIPPLE CREEK, VIRGINIA" |
+| K17 | auto | fly | line → Wayne Co., KY | Label: "WAYNE COUNTY, KENTUCKY" |
+| K18 | auto | fly | line → Knox Co., TN | Label: "KNOX COUNTY, TENNESSEE" |
+| K19 | auto | fly | line → Vigo Co., IN | Label: "VIGO COUNTY, INDIANA" |
+| K20 | auto, then holds | fly | line → Edgar Co., IL | Dateline: "May 1832" / "EDGAR COUNTY, ILLINOIS" |
+| K21 | click | short hop back, settle on Vigo | line → Vigo | Dateline: "By 1835" / "VIGO COUNTY, INDIANA". Text: "Old and infirm, he and his wife moved back to Indiana, to be near their children." Card: *crop* p. 4 (the reason) |
+| K22 | click | long pull-back to the opening view | only his line, plain rust | (no text: a beat to see the whole of one life on the map) |
+| K23 | click | holds | every other line draws in around his (Periscopic, slow then a flood); his line stays on top | Map text: "Burnham was one of 11,905 veterans whose journeys we can map from their pension files." Counter beside it: "1 … 11,905". |
+| K24 | click | holds | the lines fade back; the counties fill light → dark to 1840 (a reveal, no legend) | Map text: "At the same time, settlement was growing and moving west." |
+| K25 | click | holds | settlement fades; cessions appear year by year and darken as the years pass; the year runs on the map, 1784 → 1840 | Map text: "And as it expanded west, the United States took more and more Native land." |
+| K26 | click | holds | the cessions fade; the lines return, then undraw into their last stop; last-residence circles grow | Stat, centred on the map: "In their pension files, 39,134 veterans told where they lived." Small line under it: "Each circle is where they last lived, as their files tell it." |
+| K27 | click | eases to the Explore view | the circles ease to Explore's; the lines draw back in; the title box moves to its corner and the legend slides in | (Explore) |
 
+### Notes on the copy (orchestrator, for Lara)
+- **K3 date:** Lexington and Concord on 19 April 1775 is standard; the historian checks it with the rest.
+- **K4 enlistment day:** his file gives "about the 12th or 15th of May"; the dateline says "May 1775" to avoid it.
+- **K5 framing:** the swim and the prison details come only from his own file (R14), hence "He said".
+- **K21 order:** he did not end in Illinois. He moved to Edgar Co., IL in May 1832, then back to Vigo Co., IN by 1835 to be near his children; that's his last residence in the data too.
+- **K5, K26 changed** (R15 v5 check): K5 merged two captures (1778 off Barbados → Martinique; 1779 → Boston); K26 dropped "By 1869": 1869 is only the latest *veteran* application year, widow files run later, and a veteran filing in the late 1860s is likely a later paper or an extraction error. "Most had filed by 1856" is supported if a year is wanted.
+- **Lara, 2026-12-04:** "Hartford (now East Hartford)" in K1/K4 (East Hartford split off in 1783; K10, ~1792, stays East Hartford); K5a headed "From his declaration"; K21 "By 1835"; no "most named two places" line in K23.
+- **K25 wording:** this is your wording. Historian suggests: "Meanwhile, treaty by treaty, the United States took more and more Native land." ("as it expanded" reads as cause; "it" is ambiguous). R15 suggested naming nations ("Native nations ceded land by treaty"). "Took" is fair for cessions often made under pressure, but the historian should check it before the copy is final.
+- **K26 numbers:** you said 39,104; the data says **39,134**. Not all 39,134 moved: 27,494 named only one place, so the copy says "told where they lived", not "moved to".
+- **Cut from the screen** (kept in Explore and Methodology): every source note, the 1840 population figures, the Worcester count, and the legends in K24–K25.
 
 ## Making the handwriting legible
 The scans are clerks' hands and hard to read. Decided (Lara, 2026-12-03): the **real crop** on top, a **typed transcription** right under it in a clean serif, line for line, quoted words highlighted in both; caption "from his declaration, p. N". On hover or tap, the crop can zoom. Proofread transcriptions: `docs/storyboard/burnham/TRANSCRIPTS.md` (B-054, read from the images; Lara to check). Use those, not the OCR, for every on-screen quote. The reason quote has the clerk's opening quote mark on every line and no closing mark: typeset it as one quotation. Keep his spelling and punctuation; mark gaps as [illegible].
@@ -70,8 +112,9 @@ The scans are clerks' hands and hard to read. Decided (Lara, 2026-12-03): the **
 10. **Order, not dates** for the 12,226 journeys: stop order is the order told; 4,104 moves carry a year (2,982 by 1810). The journeys' stops are regex-extracted (A05 v2), not hand-checked; Burnham's own A05 journey shows the kinds of error (missing stops, wrong order).
 11. **Ads** in the table include notices and news: read every ad shown.
 
-## Cut from v2
-Outcome beat (rejected vs successful, awards), pension-file count beats, reasons-by-theme beat, exploded view (parked, `v2-exploded` tag).
+## Cut
+v4 (2026-12-04): towns (largest urban places), colouring lines by number of stops, the storyboard PNGs as a review step.
+v2: outcome beat (rejected vs successful, awards), pension-file count beats, reasons-by-theme beat, exploded view (parked, `v2-exploded` tag).
 
 ## Sources to cite
 Burnham, Gurdin. Pension file S31585, NARA M804, NAID 54114332. Royce (1899) via USDA Forest Service (2022); Gibson (1998); Forstall (1996); Newberry AHCB; American Revolution Institute (n.d.). Full entries in R12 and R13.
