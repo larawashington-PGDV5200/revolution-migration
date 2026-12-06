@@ -26,3 +26,5 @@ Shape: `{ NAID: { "decl": page, "top": 0.0, "pages": { "page": path } } }`, part
 - Rerunning needs internet (remote query ~6 s). Page images are public domain (NARA, M804).
 
 **2026-12-03 addendum.** Printed regulations pages ("Regulations under the Act of June 7, 1832") are skipped as the declaration page. `who: "widow"` (W files only) = the declaration page matches widow wording; checked 8 of 8 by reading. A W file without it may still hold only the widow's papers; the page shows a "Widow's file" tag for every W file.
+
+**2026-12-06 addendum (B-070, T-048).** Scans extended to the 27,494 one-place veterans of `residents.json` (`j = 0`), so every card loads a scan: `W01_scans.py --residents` keeps the existing entries and adds only the NAIDs not yet scanned (same rule, same pinned revision). 27,494 / 27,494 covered, 36,256 pages, 0 missing images; declaration page from `pages_decl` for 27,469, the card's one residence-quote page for 25. Pages per veteran: median 1, max 6. 2,997 of 10,752 W files carry `who: "widow"` in total. Not eye-checked: the 5-of-5 check above covered journey veterans only. Total 39,399 NAIDs. Needs internet.

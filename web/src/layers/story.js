@@ -12,6 +12,7 @@ import { WebMercatorViewport } from '@deck.gl/core';
 import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { TripsLayer } from '@deck.gl/geo-layers';
 import { COLORS, LINE, STORY, TIERS } from '../config.js';
+import { LAST_STYLE } from './residence.js';
 import { countyPopLayers } from './settlements.js';
 import { nativeLayers } from './native.js';
 import { journeyLayers } from './journeys.js';
@@ -342,8 +343,8 @@ function adPin(b) {
   });
 }
 
-// S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, as Explore's end circles look.
-const lastR = (d) => STORY.last.min + STORY.last.per * Math.sqrt(d.n_veterans);
+// S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, in the style Explore's
+// Last known residence layer shares (LAST_STYLE, B-071a).
 const bigFirst = new WeakMap(); // sorted once (a new array per render would rebuild the layer every animation frame)
 const sortedLast = (last) => {
   if (!bigFirst.has(last)) bigFirst.set(last, [...last].sort((a, b) => b.n_veterans - a.n_veterans));
@@ -352,14 +353,7 @@ const sortedLast = (last) => {
 const lastLayer = (last, grow = 1) => new ScatterplotLayer({
   id: 'story-last',
   data: sortedLast(last), // big first, small on top
-  getPosition: (d) => [d.lon, d.lat],
-  getRadius: lastR,
-  radiusUnits: 'pixels',
-  getFillColor: [...COLORS.end, 30],
-  stroked: true,
-  getLineColor: [...COLORS.end, 150],
-  getLineWidth: 0.6,
-  lineWidthUnits: 'pixels',
+  ...LAST_STYLE,
   radiusScale: grow, // S10: the circles grow; T-047 S11: they shrink away
 });
 

@@ -52,6 +52,9 @@ export const COLORS = {
 
 // Endpoint circles: radius px = min + per × √veterans ending there.
 export const END_RADIUS = { min: 1.5, per: 1.3 };
+// T-048: Last known residence circles, one style for the story (S10–S11, layers/story.js) and Explore (layers/residence.js):
+// radius px = min + per × √veterans; fill and stroke alpha (of COLORS.end) and stroke width px.
+export const LAST = { min: 1.5, per: 1.0, fill: 30, line: 150, width: 0.6 };
 // Ad circles: radius px = per × √ads (Fairfax Co., VA, 192 in-state → ~15 px).
 export const AD_RADIUS = { per: 1.1, min: 1.5 };
 
@@ -60,6 +63,7 @@ export const KIND_LABELS = {
   enlisted: 'lived here when he enlisted',
   removed_to: 'moved to',
   now_resides: 'lived here when he applied',
+  residence: 'last known residence', // T-048: the one stop of a one-place veteran's card
 };
 
 // Claim type as the file is filed (NARA prefix in brackets).
@@ -76,19 +80,23 @@ export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px
 
 // T-041 / T-042: a county or journey click flies in to fit the whole of its journeys (no trimming) in the map area left
 // between the title box and the right-hand panel, at most FOCUS.maxZoom; pad = px of paper around them.
-export const FOCUS = { maxZoom: 8, pad: 48 };
+// T-048: a Last known residence click fits a box of ±county degrees around the circle (a county's rough size; the 1840
+// county shapes carry no place_id to fit exactly).
+export const FOCUS = { maxZoom: 8, pad: 48, county: 0.3 };
 // T-042: 1840 county borders, thin and unfilled, once zoomed in past minZoom (so the circles read as separate counties).
 export const COUNTY_LINES = { minZoom: 5.5, color: [150, 136, 118, 110], width: 0.5 };
 // T-042: a county no land ad names shows the nearest ad place only within this distance.
 export const AD_NEAR_MILES = 100;
 
-// T-038: About → Methodology (what goes on the map and why) and Sources (Chicago author-date). {n} = journeys drawn.
+// T-038: About → Methodology (what goes on the map and why) and Sources (Chicago author-date). {n} = journeys drawn;
+// T-048: {res…} = last-residence counts from story_stats.json (panel.js).
 export const METHOD = [
   ['Who is on the map', 'Veterans (and widows) who applied for a pension or bounty land, mostly 1818–1850s: survivor (S), widow (W), rejected (R) and bounty-land (BLWT) files. They are the people who applied, not the whole population.'],
   ['Stops', 'Places are read from the declaration text by pattern matching, not checked by hand: places told in other words are missed, and spelling, OCR errors and same-named places can put a stop in the wrong county.'],
   ['County grain', 'Every stop is drawn at the centre of its county; the town, when named, is on the card. Stops named only by state are left out, and two stops in a row in one county count as one, so a line can skip a place the veteran named. {n} veterans name 2 or more counties.'],
   ['Order, not dates', 'The order of stops is the order told in the declaration; most moves have no year.'],
   ['Land ads', 'One circle per county named in a land-sale ad, 1770–1810 (first printing of each ad; ads naming only a state are left out). In a county’s Land ads tab, ads for a county with no journey stop (old counties such as Bute or Tryon, NC) are listed under the nearest county that has one. Surviving papers skew to Virginia, Pennsylvania and Washington, DC, so the circles show where papers survive as much as where land was sold. The ad dates mostly fall before the moves, which are rarely dated, so the map shows the two together, not one causing the other.'],
+  ['Last known residence', 'Each veteran’s latest residence in his file: where he says he now lives, on the latest dated page (a transfer of his pension counts), or, when that names only a state, the last place he says he moved to in that state. A town is drawn at its county’s centre, one circle per county, {resVeterans} veterans in all; {resOne} of them name no other place, so they have no journey. Veterans only: {resWidows} widow files are not mapped, nor {resStateOnly} veterans placed only to a state.'],
   ['Native land', 'Land ceded to the United States by treaty, 1784–1840, shaded by the year of cession (Royce areas). Land east of the colonial treaty lines of 1763–1777 was taken before 1784 and is shaded light grey (traced from the treaty texts, not Royce; the tooltip gives each line’s uncertainty). Central, western and northern New York, Maine and Vermont (later state treaties and private purchases, or never ceded by treaty) are not mapped by Royce or the treaty lines; they share the grey, and the tooltip says which is which. Unshaded land was not yet ceded by 1840 or lay outside the United States; four areas whose date may be an assignment, not a cession, are left out. Reserves are a selection of 66, with dates from treaty texts. The darkest shade is the earliest cession. A separate view from the journeys, not their cause.'],
   ['Settlement', 'People per square mile of land in 1840, by county as it then was. Classes are log-spaced (1, 3, 10, 30, 100), since density runs from under 1 to about 15,900 (New York): most counties sit between 3 and 100, and a few cities are far above.'],
 ];
@@ -157,7 +165,6 @@ export const STORY = {
   lexington: [-71.23, 42.45], // S2
   line: { width: 1.75, point: 2.5 },
   fade: { settlement: 0 },
-  last: { min: 1.5, per: 1.0 }, // S10 circles, radius px = min + per × √veterans
   ad: { radius: 13 }, // S4: the 1777 ad's ring around Buckingham
   // T-046 animations (story/clock.js; ms; ease = a name in clock.js EASE). Under prefers-reduced-motion every scene opens at
   // its end state, and a click mid-animation jumps there.

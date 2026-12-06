@@ -548,3 +548,39 @@ D-001–D-003 were written after the fact (2026-10-30).
 - S4 and S5 narration is placeholder copy for Lara to refine.
 - Narrow screens are untested.
 - Prompt numbers: B-062 to B-062c cite P-017 to P-020 as sent; this session's prompts are logged as P-019 to P-023 (P-017 and P-018 were already the Native-land prompts). P-015 stays empty.
+
+## D-087 Last known residence as a third Explore layer · 2026-12-06
+**Why:** ? (ask Lara). Her request (P-024): show the 39,134 mapped last residences from S10 in Explore, without journey lines.
+**Decided:** a legend toggle between Journeys and Land for sale; on, it hides the journeys; land ads can stay on over it. Circles share the S10 look.
+**In → out:** D-054, D-078 → T-048, `web/src/layers/residence.js`
+**Prompt:** P-024, B-071
+
+## D-088 Circle click: county panel, "journey" tag only, veterans only · 2026-12-06
+**Why:** ? (ask Lara).
+**Decided:** a circle opens the county panel in the journeys panel's format. Tag "journey" only; one-place veterans get no tag. Veterans only, no widow files (the 138 widow-only counties are not drawn). A journey row turns journeys back on with his line highlighted; a one-place row opens his card with the declaration and one stop. `vts` shows as "Vermont (county not named)".
+**In → out:** D-069, D-071 → T-048, county.js, drawer.js
+**Prompt:** P-024, B-071
+
+## D-089 Cards and scans extended to one-place veterans · 2026-12-06
+**Why:** a one-place veteran needs a card for the circle list to open (D-088).
+**Decided:** `residents.json` (V01 §1.8) lists 39,134 veterans (11,640 journey, 27,494 one-place); veterans/ and scans/ extended for the 27,494 (card data 8 → 20 MB). 29 journey veterans have a residence county ≠ their last stop (county splits).
+**In → out:** D-054, D-057 → V01 §1.8, W01, `web/data/`
+**Prompt:** B-070
+
+## D-090 Lara's review of the residence layer · 2026-12-06
+**Why:** ? (ask Lara).
+**Decided:** Journeys key "one line per veteran journey (total: 11,905)" + "Circles: where journeys end, sized by number of veterans per county."; residence key "Circles: last known residence of 39,134 veterans, sized by number of veterans per county."; a Methodology entry; zoom to the county on circle click; one shared circle style for S10 and Explore; a journey opened from a residence list keeps the county heading under the card, and clicking it returns to the list.
+**In → out:** D-072, D-087 → T-048, layers/story.js, residence.js, config.js
+**Prompt:** P-025, B-071a
+
+## D-091 Residence work on its own branch; renumbered for the merge · 2026-12-06
+**Why:** the story work ran on main at the same time (T-046, T-047 story pacing).
+**Decided:** branch `last-residence` after the story work was committed; "approving all coding briefs go" covers B-070 and B-071; B-071a followed from her review. At merge the branch's ids were renumbered to avoid main's: T-047 → T-048, B-063/B-064 → B-070/B-071, P-021/P-022 → P-024/P-025.
+**In → out:** D-032 → T-048
+**Prompt:** P-024
+
+## Open (retro owed) · session 2026-12-06 (last residence)
+- The new one-place scans are not eye-checked.
+- Some one-place quotes come from a removal row and read as a move; the card data doesn't flag them.
+- `scans/SOURCES.md` still cites 12,226 journey NAIDs (now 11,905).
+- Circle zoom fits a ±0.3° box, since the 1840 county shapes lack place_id.

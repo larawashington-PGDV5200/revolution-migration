@@ -7,18 +7,23 @@
 // quotes from the files (italic); Jost for spaced-caps section labels; system-ui for interface text. Self-hosted.
 // T-044: story mode (state.mode) runs first, unless the URL has #explore: no picking or tooltips, the Explore UI hidden, no
 // view clamp, a scripted camera; its last beat hands over to Explore (toExplore), which then looks and behaves as before.
+// T-048: Last known residence (state.residence), a third map layer instead of the journeys: a circle click opens the county
+// panel in residence mode (state.home); a journey row there switches back to the journeys, a one-place row opens his card.
+// B-071a: a journey card opened from a residence list keeps that list under it (state.home stays set, residence off); when
+// the card closes (its ×, the list's header, Esc) the residence layer comes back on that county (settle).
 import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/jost/latin-500.css';
 import { Deck, WebMercatorViewport, FlyToInterpolator, LinearInterpolator } from '@deck.gl/core';
 import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS, COUNTY_LINES } from './config.js';
-import { loadAll, loadContext, loadCountyPop, placeLabel } from './data.js';
+import { loadAll, loadContext, loadCountyPop, loadResidents, placeLabel } from './data.js';
 import { baseLayers, countyLines } from './layers/base.js';
 import { adsLayers, adsTooltip, adPlaceRing } from './layers/ads.js';
 import { journeyLayers, endpoints, shownJourneys } from './layers/journeys.js';
 import { nativeLayers, nativeTooltip } from './layers/native.js';
 import { countyPopLayers, countyPopTooltip } from './layers/settlements.js';
+import { residenceLayers } from './layers/residence.js';
 import { initPanel, route } from './panel.js';
 import { initDrawer } from './drawer.js';
 import { initCounty } from './county.js';
@@ -31,6 +36,7 @@ const state = {
   story: { beat: null, map: null }, // T-045: current keyframe id and its map state, plus the story data once loaded (story.js)
   stops: null, // stops filter (story only; T-038: no UI): null = all, else 2 | 3 | 4 | 5 (5+)
   journeys: true, // journey layers on / off (legend entry)
+  residence: false, // T-048: Last known residence on / off (legend entry); on = journeys off, and the other way round
   // T-024a filters for the story beats (no UI yet; GPU-filtered in layers/journeys.js):
   outcome: null, // null | 0 successful | 1 rejected | 2 bounty
   hasBorn: null, // null | 0 | 1
@@ -39,6 +45,7 @@ const state = {
   ads: true, // land-ad circles on / off (legend entry)
   view: 'journeys', // T-041: 'journeys' | 'native' (cessions + reserves) | 'settlement' (1840 county population)
   county: null, // selected county (index into data.counties)
+  home: null, // T-048: selected Last known residence circle (a place_id of data.last); one of county / home at a time
   countyTab: 'vets', // T-041: county panel tab, 'vets' | 'ads'
   zoomedIn: false, // T-042: past COUNTY_LINES.minZoom, county borders drawn
   hover: null, // NAID under the pointer (map line or a name in the panel)
@@ -58,7 +65,7 @@ function setLegend(show) {
 }
 let wasOpen = false; // a county or a journey was open at the last render
 function foldLegend() {
-  const open = state.county != null || state.locked != null; // T-042: a journey click folds it too
+  const open = state.county != null || state.home != null || state.locked != null; // T-042: a journey click folds it too
   if (open && !wasOpen && !panelEl.classList.contains('collapsed')) {
     autoFolded = true;
     setLegend(false);
@@ -87,7 +94,11 @@ function buildLayers() {
   context.push(...countyLines(data, state.zoomedIn)); // T-042
   // Journeys off: no lines, stops or end circles, so the land-ad circles under them can be clicked.
   const { under, over } = state.journeys ? journeyLayers(data, state) : { under: [], over: [] };
-  return [...base, ...context, ...under, ...adsLayers(data, state), ...over, ...adPlaceRing(data, state)];
+  // T-048: the residence circles under the land ads (ads can stay on over them); its selection and active point on top.
+  const home = state.residence ? residenceLayers(data, state) : { under: [], over: [] };
+  return [
+    ...base, ...context, ...under, ...home.under, ...adsLayers(data, state), ...over, ...home.over, ...adPlaceRing(data, state),
+  ];
 }
 
 const n = (x) => x.toLocaleString();
@@ -107,10 +118,15 @@ function countyLine(c) {
   return `<span class="t-name">${data.counties[c].label}</span><br>${n(ended)} journeys end here<br>${n(stopped)} veterans stopped here`;
 }
 
+// T-048: a Last known residence circle.
+const residenceLine = (p) =>
+  `<span class="t-name">${p.label}</span><br>${n(p.n_veterans)} ${p.n_veterans === 1 ? 'veteran' : 'veterans'} last lived here`;
+
 function getTooltip({ object, layer }) {
   if (!object || !layer || state.mode === 'story') return null;
   let html = null;
   if (layer.id === 'ends') html = countyLine(object.county);
+  else if (layer.id === 'residence') html = residenceLine(object);
   else if (layer.id === 'ads') html = adsTooltip(object);
   else if (['cessions', 'reserves', 'before-1784', 'open-1784'].includes(layer.id)) html = nativeTooltip(layer.id, object);
   else if (layer.id === 'county-pop') html = countyPopTooltip(object);
@@ -122,7 +138,20 @@ function getTooltip({ object, layer }) {
 let panel;
 let drawer;
 let county;
+let residentsLoading = false;
+// B-071a: back to the residence list once nothing is open over it. True when it switched the layer back.
+function settle() {
+  if (state.mode === 'story' || state.home == null || state.residence || state.locked || state.place) return false;
+  state.residence = true;
+  state.journeys = false;
+  state.hover = null;
+  return true;
+}
 function render() {
+  if (settle()) {
+    panel.update();
+    fitHome(state.home);
+  }
   if (state.view === 'native' && !ctx) {
     loadContext().then((c) => {
       ctx = c;
@@ -141,11 +170,22 @@ function render() {
       hint.hidden = false;
     });
   }
+  // T-048: the circles draw from data.last at once; the lists behind them load the first time the layer is on.
+  if (state.residence && !data.residents && !residentsLoading) {
+    residentsLoading = true;
+    loadResidents().then((r) => {
+      data.residents = r;
+      render();
+    }).catch(() => {
+      hint.textContent = 'Could not load the residence lists.';
+      hint.hidden = false;
+    });
+  }
   deck.setProps({ layers: buildLayers() });
   foldLegend();
   county?.sync();
   // T-039: a card opened while the county panel is open stacks over it, below the county header.
-  document.getElementById('drawer').classList.toggle('stacked', state.county != null);
+  document.getElementById('drawer').classList.toggle('stacked', state.county != null || state.home != null);
   drawer?.sync();
 }
 
@@ -162,10 +202,11 @@ function onClick({ layer, object }) {
   if (state.mode === 'story') return;
   // T-039: a click on open map closes every panel (card, county list).
   if (!object || !layer) {
-    if (state.locked == null && state.place == null && state.county == null) return;
+    if (state.locked == null && state.place == null && state.county == null && state.home == null) return;
     state.locked = null;
     state.place = null;
     state.county = null;
+    state.home = null;
     state.hover = null;
     panel.update();
     render();
@@ -174,6 +215,7 @@ function onClick({ layer, object }) {
   if (layer.id === 'ends' || layer.id === 'stops') {
     const same = state.county === object.county;
     state.county = object.county;
+    state.home = null; // B-071a: no longer the residence list under a journey card
     state.locked = null;
     state.place = null;
     state.hover = null;
@@ -181,7 +223,19 @@ function onClick({ layer, object }) {
     render();
     if (!same) fitCounty(object.county);
     return;
+  } else if (layer.id === 'residence') {
+    // T-048: its list, in the county panel. B-071a: flies in to fit the county, as a journeys county click does.
+    const same = state.home === object.place_id;
+    state.home = object.place_id;
+    state.locked = null;
+    state.place = null;
+    state.hover = null;
+    panel.update();
+    render();
+    if (!same) fitHome(object.place_id);
+    return;
   } else if (isLine(layer.id)) {
+    state.home = null; // B-071a: another veteran's line; the residence list he came from no longer applies
     state.locked = object.id;
     state.place = null;
   } else if (layer.id === 'ads') {
@@ -270,7 +324,7 @@ function fitPaths(paths, also = []) {
   if (narrow.matches) return;
   const { innerWidth: width, innerHeight: height } = window;
   const left = mapArea().left;
-  const rightOpen = state.county != null || state.locked != null || state.place != null;
+  const rightOpen = state.county != null || state.home != null || state.locked != null || state.place != null;
   const right = width - (rightOpen ? document.getElementById('county').offsetWidth : 0);
   const top = document.querySelector('#panel .title-box').getBoundingClientRect().bottom;
   if (right - left < 200) return; // no room between the panels
@@ -285,6 +339,14 @@ function fitPaths(paths, also = []) {
   flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
 }
 const fitJourney = (j) => requestAnimationFrame(() => fitPaths([j.path]));
+// B-071a: a Last known residence county: a box of ±FOCUS.county degrees around its circle (wider in longitude, so it
+// reads square on the map).
+function fitHome(place) {
+  const p = data.lastById.get(place);
+  const dy = FOCUS.county;
+  const dx = dy / Math.cos((p.lat * Math.PI) / 180);
+  requestAnimationFrame(() => fitPaths([], [[p.lon - dx, p.lat - dy], [p.lon + dx, p.lat + dy]]));
+}
 function fitCounty(c) {
   const shown = new Set(shownJourneys(data, state).map((j) => j.id));
   const paths = [...(data.byCounty.get(c)?.keys() ?? [])].filter((id) => shown.has(id)).map((id) => data.byId.get(id).path);
@@ -327,6 +389,7 @@ function toView(v) {
   state.view = v;
   if (v !== 'journeys') {
     state.county = null;
+    state.home = null;
     state.locked = null;
     state.place = null;
     state.hover = null;
@@ -384,8 +447,10 @@ window.addEventListener('keydown', (e) => {
   if (state.locked || state.place) {
     state.locked = null;
     state.place = null;
-  } else if (state.county != null) state.county = null;
-  else return;
+  } else if (state.county != null || state.home != null) {
+    state.county = null;
+    state.home = null;
+  } else return;
   state.hover = null;
   panel.update();
   render();
