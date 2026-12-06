@@ -221,7 +221,8 @@ check finds every quoted string of the scenes table verbatim in `beats.js` (S4 a
 ### B-062c (2026-12-06): scenes v5.2
 **What changed** (`web/src/story/beats.js`, `story.js`, `web/src/layers/story.js`, `web/src/style.css`, `web/index.html`)
 - Copy: v5.2 verbatim, S0–S12. Each scene now has a `copy` object in `beats.js` (the words only), so copy edits don't touch
-  the steps. S9 shows no year. Footnote figures come from the data (78,745; 39,134; 6,809), not typed in.
+  the steps. S9 shows no year. Footnote figures come from story_stats.json (78,745; 39,134; 6,809; 18,894 widow files from
+  `last_residence.widow_files`), not typed in.
 - Narration face: IM Fell English, roman and italic loaded, narration set in the italic. The second `--narration-font` (the one
   that overrode Lara's line) is gone: line 10 of `style.css` is the only place it's set. Petit Formal Script is no longer imported.
 - Title card: opaque paper, slight drop shadow, subtitle in regular weight, ← → key icons before "Use arrow keys to navigate".
