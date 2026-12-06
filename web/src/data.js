@@ -45,11 +45,11 @@ export async function loadAll() {
     getJSON('borders.topojson'),
     getJSON('journeys_county.json'),
     getJSON('ads_counties.json'),
-    getJSON('last_residence.json'), // T-047: Last known residence circles (small; the legend key needs its total)
-    getJSON('story_stats.json'), // B-064a: the last-residence counts in Methodology (2 KB)
+    getJSON('last_residence.json'), // T-048: Last known residence circles (small; the legend key needs its total)
+    getJSON('story_stats.json'), // B-069a: the last-residence counts in Methodology (2 KB)
   ]);
   const inYear = (f) => f.properties.years?.includes(BORDER_YEAR);
-  // T-047: a place_id with no county part (vts, labelled "Vermont Co., VT") is a state-wide row, not a county.
+  // T-048: a place_id with no county part (vts, labelled "Vermont Co., VT") is a state-wide row, not a county.
   const lastPlaces = last.filter((d) => d.n_veterans > 0).map((d) => ({
     ...d,
     position: [d.lon, d.lat],
@@ -114,13 +114,13 @@ export async function loadAll() {
     countyIdx,
     ads,
     adsByCounty,
-    // T-047: one circle per county of last known residence; big first, so small ones stay on top and clickable. Veterans
+    // T-048: one circle per county of last known residence; big first, so small ones stay on top and clickable. Veterans
     // only: the places with widow files alone (n_veterans 0) are left out. Its place_ids are not all journey counties
     // (234 of 1,252), so a circle carries its own label and position.
     last: lastPlaces.sort((a, b) => b.n_veterans - a.n_veterans),
     lastById: new Map(lastPlaces.map((d) => [d.place_id, d])),
     lastStats: stats.last_residence,
-    residents: null, // T-047: loadResidents(), once the layer is first turned on
+    residents: null, // T-048: loadResidents(), once the layer is first turned on
     kinds: J.kinds,
     outcomes: J.outcomes, // ['successful', 'rejected', 'bounty']
     themes: J.themes, // ['family', 'age_health', 'poverty', 'land_work']
@@ -140,7 +140,7 @@ export async function loadVeteran(id) {
   return (await parts.get(d))[id];
 }
 
-// T-047: the veterans behind each Last known residence circle (residents.json, written by V01): place_id →
+// T-048: the veterans behind each Last known residence circle (residents.json, written by V01): place_id →
 // [[naid, name, j]], j = 1 when he has a journey. Loaded the first time the layer is turned on.
 // byPlace: place_id → [{ id, name, j }]; home: NAID → place_id (a one-place veteran's county); who: NAID → row.
 let residents = null;

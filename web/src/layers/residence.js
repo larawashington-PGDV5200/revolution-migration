@@ -1,4 +1,4 @@
-// T-047: Last known residence (Explore). One circle per county where the veterans last lived (last_residence.json, the S10
+// T-048: Last known residence (Explore). One circle per county where the veterans last lived (last_residence.json, the S10
 // circles, LAST_STYLE), no journey lines. A click opens the county panel in residence mode
 // (state.home, county.js). Over the land ads: the selected circle's ring, and a one-place veteran's one active point while
 // his card is open (journey veterans switch back to the journeys instead).
@@ -6,7 +6,7 @@ import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { COLORS, LAST, KEYLINE, TIERS } from '../config.js';
 
 export const residenceRadius = (n) => LAST.min + LAST.per * Math.sqrt(n);
-// B-064a: one circle style for the story's S10–S11 (layers/story.js lastLayer) and this layer. Rows of last_residence.json.
+// B-069a: one circle style for the story's S10–S11 (layers/story.js lastLayer) and this layer. Rows of last_residence.json.
 export const LAST_STYLE = {
   getPosition: (d) => [d.lon, d.lat],
   getRadius: (d) => residenceRadius(d.n_veterans),

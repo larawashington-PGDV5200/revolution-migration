@@ -53,7 +53,7 @@ def main():
     ap.add_argument("--src", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--residents", action="store_true",
-                    help="T-047: also scan the one-place veterans of residents.json (j = 0); existing entries in --out are kept as they are")
+                    help="T-048: also scan the one-place veterans of residents.json (j = 0); existing entries in --out are kept as they are")
     a = ap.parse_args()
 
     journeys = json.loads((a.src / "journeys_county.json").read_text())["journeys"]

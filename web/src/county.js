@@ -6,7 +6,7 @@
 // under this county, data.adsByCounty; for a county no ad names, the nearest ad place, with its distance). A land-ad row
 // opens the ad gallery card, so ads can be reached while the journeys cover their circles. Under a card, the header
 // shrinks to the county name (counts and tabs hidden).
-// T-047: residence mode (state.home, a Last known residence circle): the veterans who last lived there (residents.json),
+// T-048: residence mode (state.home, a Last known residence circle): the veterans who last lived there (residents.json),
 // sorted as the journeys list, tagged "journey" when they have one. A journey row switches back to the journeys with his
 // line open, this list under his card; a one-place row opens his card over this list. The circle's county may not be a journey county, so its name,
 // position and land ads come from the place itself.
@@ -94,8 +94,8 @@ export function initCounty(state, data, { refresh, render }) {
     if (!li) return;
     li.focus(); // Safari doesn't focus a clicked button; the drawer returns focus here on close
     if (homeOpen() && li.dataset.journey) {
-      // T-047: his journey: the journeys back on (residence off), his line open and flown to (drawer.js onJourney).
-      // B-064a: this list stays under his card (state.home kept); its header brings the residence layer back (main.js settle).
+      // T-048: his journey: the journeys back on (residence off), his line open and flown to (drawer.js onJourney).
+      // B-069a: this list stays under his card (state.home kept); its header brings the residence layer back (main.js settle).
       state.residence = false;
       state.journeys = true;
     }
@@ -129,7 +129,7 @@ export function initCounty(state, data, { refresh, render }) {
       <ul class="places">${adRow(near.a)}</ul>`;
   }
 
-  // T-047 residence mode: the veterans listed under the circle, most stops first (one-place veterans count 1), then by name.
+  // T-048 residence mode: the veterans listed under the circle, most stops first (one-place veterans count 1), then by name.
   const residentRows = () => (data.residents?.byPlace.get(state.home) ?? [])
     .map((r) => {
       const j = r.j ? data.byId.get(r.id) : null;
@@ -192,7 +192,7 @@ export function initCounty(state, data, { refresh, render }) {
 
   function sync() {
     const open = state.county != null || homeOpen();
-    const sel = homeOpen() ? `home:${state.home}` : state.county; // T-047: a residence circle, or a journey county
+    const sel = homeOpen() ? `home:${state.home}` : state.county; // T-048: a residence circle, or a journey county
     if (open && sel !== shownCounty) state.countyTab = 'vets'; // a new county opens on its veterans
     shownCounty = open ? sel : null;
     const key = open

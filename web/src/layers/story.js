@@ -231,7 +231,7 @@ function adPin(b) {
 }
 
 // S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, in the style Explore's
-// Last known residence layer shares (LAST_STYLE, B-064a). S11 (soft): the same circles, lighter, under the closing text.
+// Last known residence layer shares (LAST_STYLE, B-069a). S11 (soft): the same circles, lighter, under the closing text.
 const lastLayer = (last, soft) => new ScatterplotLayer({
   id: 'story-last',
   data: [...last].sort((a, b) => b.n_veterans - a.n_veterans), // big first, small on top

@@ -7,9 +7,9 @@
 // quotes from the files (italic); Jost for spaced-caps section labels; system-ui for interface text. Self-hosted.
 // T-044: story mode (state.mode) runs first, unless the URL has #explore: no picking or tooltips, the Explore UI hidden, no
 // view clamp, a scripted camera; its last beat hands over to Explore (toExplore), which then looks and behaves as before.
-// T-047: Last known residence (state.residence), a third map layer instead of the journeys: a circle click opens the county
+// T-048: Last known residence (state.residence), a third map layer instead of the journeys: a circle click opens the county
 // panel in residence mode (state.home); a journey row there switches back to the journeys, a one-place row opens his card.
-// B-064a: a journey card opened from a residence list keeps that list under it (state.home stays set, residence off); when
+// B-069a: a journey card opened from a residence list keeps that list under it (state.home stays set, residence off); when
 // the card closes (its ×, the list's header, Esc) the residence layer comes back on that county (settle).
 import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource/eb-garamond/latin-400.css';
@@ -36,7 +36,7 @@ const state = {
   story: { beat: null, map: null }, // T-045: current keyframe id and its map state, plus the story data once loaded (story.js)
   stops: null, // stops filter (story only; T-038: no UI): null = all, else 2 | 3 | 4 | 5 (5+)
   journeys: true, // journey layers on / off (legend entry)
-  residence: false, // T-047: Last known residence on / off (legend entry); on = journeys off, and the other way round
+  residence: false, // T-048: Last known residence on / off (legend entry); on = journeys off, and the other way round
   // T-024a filters for the story beats (no UI yet; GPU-filtered in layers/journeys.js):
   outcome: null, // null | 0 successful | 1 rejected | 2 bounty
   hasBorn: null, // null | 0 | 1
@@ -45,7 +45,7 @@ const state = {
   ads: true, // land-ad circles on / off (legend entry)
   view: 'journeys', // T-041: 'journeys' | 'native' (cessions + reserves) | 'settlement' (1840 county population)
   county: null, // selected county (index into data.counties)
-  home: null, // T-047: selected Last known residence circle (a place_id of data.last); one of county / home at a time
+  home: null, // T-048: selected Last known residence circle (a place_id of data.last); one of county / home at a time
   countyTab: 'vets', // T-041: county panel tab, 'vets' | 'ads'
   zoomedIn: false, // T-042: past COUNTY_LINES.minZoom, county borders drawn
   hover: null, // NAID under the pointer (map line or a name in the panel)
@@ -94,7 +94,7 @@ function buildLayers() {
   context.push(...countyLines(data, state.zoomedIn)); // T-042
   // Journeys off: no lines, stops or end circles, so the land-ad circles under them can be clicked.
   const { under, over } = state.journeys ? journeyLayers(data, state) : { under: [], over: [] };
-  // T-047: the residence circles under the land ads (ads can stay on over them); its selection and active point on top.
+  // T-048: the residence circles under the land ads (ads can stay on over them); its selection and active point on top.
   const home = state.residence ? residenceLayers(data, state) : { under: [], over: [] };
   return [
     ...base, ...context, ...under, ...home.under, ...adsLayers(data, state), ...over, ...home.over, ...adPlaceRing(data, state),
@@ -118,7 +118,7 @@ function countyLine(c) {
   return `<span class="t-name">${data.counties[c].label}</span><br>${n(ended)} journeys end here<br>${n(stopped)} veterans stopped here`;
 }
 
-// T-047: a Last known residence circle.
+// T-048: a Last known residence circle.
 const residenceLine = (p) =>
   `<span class="t-name">${p.label}</span><br>${n(p.n_veterans)} ${p.n_veterans === 1 ? 'veteran' : 'veterans'} last lived here`;
 
@@ -139,7 +139,7 @@ let panel;
 let drawer;
 let county;
 let residentsLoading = false;
-// B-064a: back to the residence list once nothing is open over it. True when it switched the layer back.
+// B-069a: back to the residence list once nothing is open over it. True when it switched the layer back.
 function settle() {
   if (state.mode === 'story' || state.home == null || state.residence || state.locked || state.place) return false;
   state.residence = true;
@@ -170,7 +170,7 @@ function render() {
       hint.hidden = false;
     });
   }
-  // T-047: the circles draw from data.last at once; the lists behind them load the first time the layer is on.
+  // T-048: the circles draw from data.last at once; the lists behind them load the first time the layer is on.
   if (state.residence && !data.residents && !residentsLoading) {
     residentsLoading = true;
     loadResidents().then((r) => {
@@ -215,7 +215,7 @@ function onClick({ layer, object }) {
   if (layer.id === 'ends' || layer.id === 'stops') {
     const same = state.county === object.county;
     state.county = object.county;
-    state.home = null; // B-064a: no longer the residence list under a journey card
+    state.home = null; // B-069a: no longer the residence list under a journey card
     state.locked = null;
     state.place = null;
     state.hover = null;
@@ -224,7 +224,7 @@ function onClick({ layer, object }) {
     if (!same) fitCounty(object.county);
     return;
   } else if (layer.id === 'residence') {
-    // T-047: its list, in the county panel. B-064a: flies in to fit the county, as a journeys county click does.
+    // T-048: its list, in the county panel. B-069a: flies in to fit the county, as a journeys county click does.
     const same = state.home === object.place_id;
     state.home = object.place_id;
     state.locked = null;
@@ -235,7 +235,7 @@ function onClick({ layer, object }) {
     if (!same) fitHome(object.place_id);
     return;
   } else if (isLine(layer.id)) {
-    state.home = null; // B-064a: another veteran's line; the residence list he came from no longer applies
+    state.home = null; // B-069a: another veteran's line; the residence list he came from no longer applies
     state.locked = object.id;
     state.place = null;
   } else if (layer.id === 'ads') {
@@ -339,7 +339,7 @@ function fitPaths(paths, also = []) {
   flyTo({ longitude: fit.longitude, latitude: fit.latitude, zoom: Math.max(view.minZoom ?? VIEW.minZoom, fit.zoom) });
 }
 const fitJourney = (j) => requestAnimationFrame(() => fitPaths([j.path]));
-// B-064a: a Last known residence county: a box of ±FOCUS.county degrees around its circle (wider in longitude, so it
+// B-069a: a Last known residence county: a box of ±FOCUS.county degrees around its circle (wider in longitude, so it
 // reads square on the map).
 function fitHome(place) {
   const p = data.lastById.get(place);

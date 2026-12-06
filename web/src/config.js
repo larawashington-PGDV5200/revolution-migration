@@ -52,7 +52,7 @@ export const COLORS = {
 
 // Endpoint circles: radius px = min + per × √veterans ending there.
 export const END_RADIUS = { min: 1.5, per: 1.3 };
-// T-047: Last known residence circles, one style for the story (S10–S11, layers/story.js) and Explore (layers/residence.js):
+// T-048: Last known residence circles, one style for the story (S10–S11, layers/story.js) and Explore (layers/residence.js):
 // radius px = min + per × √veterans; fill and stroke alpha (of COLORS.end) and stroke width px.
 export const LAST = { min: 1.5, per: 1.0, fill: 30, line: 150, width: 0.6 };
 // Ad circles: radius px = per × √ads (Fairfax Co., VA, 192 in-state → ~15 px).
@@ -63,7 +63,7 @@ export const KIND_LABELS = {
   enlisted: 'lived here when he enlisted',
   removed_to: 'moved to',
   now_resides: 'lived here when he applied',
-  residence: 'last known residence', // T-047: the one stop of a one-place veteran's card
+  residence: 'last known residence', // T-048: the one stop of a one-place veteran's card
 };
 
 // Claim type as the file is filed (NARA prefix in brackets).
@@ -80,7 +80,7 @@ export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px
 
 // T-041 / T-042: a county or journey click flies in to fit the whole of its journeys (no trimming) in the map area left
 // between the title box and the right-hand panel, at most FOCUS.maxZoom; pad = px of paper around them.
-// T-047: a Last known residence click fits a box of ±county degrees around the circle (a county's rough size; the 1840
+// T-048: a Last known residence click fits a box of ±county degrees around the circle (a county's rough size; the 1840
 // county shapes carry no place_id to fit exactly).
 export const FOCUS = { maxZoom: 8, pad: 48, county: 0.3 };
 // T-042: 1840 county borders, thin and unfilled, once zoomed in past minZoom (so the circles read as separate counties).
@@ -89,7 +89,7 @@ export const COUNTY_LINES = { minZoom: 5.5, color: [150, 136, 118, 110], width: 
 export const AD_NEAR_MILES = 100;
 
 // T-038: About → Methodology (what goes on the map and why) and Sources (Chicago author-date). {n} = journeys drawn;
-// T-047: {res…} = last-residence counts from story_stats.json (panel.js).
+// T-048: {res…} = last-residence counts from story_stats.json (panel.js).
 export const METHOD = [
   ['Who is on the map', 'Veterans (and widows) who applied for a pension or bounty land, mostly 1818–1850s: survivor (S), widow (W), rejected (R) and bounty-land (BLWT) files. They are the people who applied, not the whole population.'],
   ['Stops', 'Places are read from the declaration text by pattern matching, not checked by hand: places told in other words are missed, and spelling, OCR errors and same-named places can put a stop in the wrong county.'],

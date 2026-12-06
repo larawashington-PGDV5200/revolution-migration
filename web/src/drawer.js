@@ -1,7 +1,7 @@
 // T-036: the right-hand source panel. One thing at a time: a veteran (declaration scan as a banner, then the
 // transcribed stops and quotes) or a land-ad place (a gallery of original ads). Non-modal: the map stays usable.
 // Opened by setting state.locked or state.place; main.js calls sync() on every render.
-// T-047: a one-place veteran (Last known residence list) has no journey in data.byId: his card is built from his
+// T-048: a one-place veteran (Last known residence list) has no journey in data.byId: his card is built from his
 // residents.json row and his residence county, with his claim from his card record. No fly: his point is the circle clicked.
 import { CLAIMS, KIND_LABELS, STATE_NAMES, AD_IMAGE } from './config.js';
 import { loadVeteran, loadScans, loadAdGallery, scanURL, adImageURL, placeLabel } from './data.js';

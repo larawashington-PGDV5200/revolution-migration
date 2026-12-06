@@ -1,6 +1,6 @@
-# T-047 Explore: Last known residence layer
+# T-048 Explore: Last known residence layer
 
-Written 2026-12-06 by the orchestrator from Lara's request (P-021). Lara approved the briefs ("approving all coding briefs go").
+Written 2026-12-06 by the orchestrator from Lara's request (P-024). Lara approved the briefs ("approving all coding briefs go").
 Branch `last-residence`, worktree `../revolutionary-xroads--last-residence` (its `data/` is a symlink to the main tree's `data/`).
 
 ## Goal
@@ -24,9 +24,9 @@ the journeys back with his line highlighted. A veteran with one place opens his 
 - Closing the card goes back to the residence list. Closing the panel leaves the residence layer on.
 
 ## Files
-- Data (B-063, data-analyst): `rx-pipeline/notebooks/V01_journeys.ipynb` (new section after 1.7), `rx-pipeline/scripts/W01_scans.py`
+- Data (B-068, data-analyst): `rx-pipeline/notebooks/V01_journeys.ipynb` (new section after 1.7), `rx-pipeline/scripts/W01_scans.py`
   (inputs only, if needed), `web/data/residents.json` (new), `web/data/veterans/*.json` and `web/data/scans/*.json` (extended).
-- Web (B-064, coder): `web/src/{config.js, data.js, panel.js, county.js, drawer.js, main.js, style.css}`, new
+- Web (B-069, coder): `web/src/{config.js, data.js, panel.js, county.js, drawer.js, main.js, style.css}`, new
   `web/src/layers/residence.js`; `web/index.html` only if needed.
 
 ## Data contract (both agents build to this)
@@ -47,7 +47,7 @@ the journeys back with his line highlighted. A veteran with one place opens his 
 ## Why an agent
 A mechanical export on the existing V01 / W01 code, and web code in the T-024–T-042 Explore modules that agents have built.
 
-## Result B-063 (data)
+## Result B-068 (data)
 Done 2026-12-06. V01 section 1.8 (cells after 1.7) runs top to bottom; all assertions pass.
 
 - **People:** `residents.json` = 1,114 places, 39,134 veterans (the 1.7 `last` rows, one per veteran, same rule and county rollup). j=1: 11,640 · j=0: 27,494 (= `n_single_place` total). Counts per place equal `n_veterans`; the 138 counties with only widow files (1,252 - 1,114) have no key. 265 of the 11,905 journey veterans are not in `last_residence.json` (no current residence or only the state).
@@ -59,7 +59,7 @@ Done 2026-12-06. V01 section 1.8 (cells after 1.7) runs top to bottom; all asser
 - **Limits:** nothing eye-checked on the new scans; the one-place quote is the residence row as matched by A05 (89-97% on decided rows, `docs/DATA.md`).
 
 
-## Result B-064 (web)
+## Result B-069 (web)
 - **Changed:** new `web/src/layers/residence.js` (the circles, the selected ring and a one-place veteran's one numbered point);
   `data.js` loads `last_residence.json` with the rest (the legend key counts its 39,134) and `residents.json` the first time the
   layer is on (`loadResidents`); `panel.js` adds the *Last known residence* entry between Journeys and Land for sale and drops
@@ -75,7 +75,7 @@ Done 2026-12-06. V01 section 1.8 (cells after 1.7) runs top to bottom; all asser
 - **Shared, not copied:** the radius uses `STORY.last`, and the colour is `COLORS.end`. `layers/story.js` was not in this
   task's files, so it keeps its own copy of the fill and stroke alphas (30 / 150 / 0.6, the same as the end circles).
 - **METHOD:** no change. No METHOD entry describes the end circles; they were only in the Journeys key.
-- **Tested:** `npm run build` passes. A headless Chrome check over CDP (dev server, `#explore`, real B-063 files, 1440 × 900)
+- **Tested:** `npm run build` passes. A headless Chrome check over CDP (dev server, `#explore`, real B-068 files, 1440 × 900)
   passes with no console errors. It covers the toggle and legend state, a circle click (Hawkins Co., TN: 59 rows = n,
   journey rows first), a one-place row (George Levisey: name, claim, served, one quote, the scan banner, one active point,
   the list underneath), closing the card and clicking the header (both go back to the list), a journey row (journeys on,
@@ -86,7 +86,7 @@ Done 2026-12-06. V01 section 1.8 (cells after 1.7) runs top to bottom; all asser
   The one-place card labels its stop "last known residence". For `last_removal` rows the quote describes a move into that
   county, not a residence; the card record doesn't say which rows those are.
 
-## Result B-064a (web, Lara's review)
+## Result B-069a (web, Lara's review)
 - **1 Legend:** the Journeys key reads "one line per veteran journey (total: 11,905)" and "Circles: where journeys end, sized by
   number of veterans per county." Last known residence reads "Circles: last known residence of 39,134 veterans, sized by
   number of veterans per county." Both numbers come from data (`data.journeys.length`, the sum of `n_veterans`).
@@ -109,4 +109,4 @@ Done 2026-12-06. V01 section 1.8 (cells after 1.7) runs top to bottom; all asser
   errors. Points 1–5: the exact key texts; the METHOD entry with its counts filled; a circle click zooming 4.86 → 8.00 onto
   Hawkins Co., TN; S10 and S11 drawing with `LAST_STYLE`'s fill, stroke, width and radius; and a journey row (William
   Williams) leaving the Hawkins list under his card, with the header and then the card's × each bringing back the residence
-  layer, the same county and the list scroll (1128 → 1118 px), and flying back. The B-064 checks still pass.
+  layer, the same county and the list scroll (1128 → 1118 px), and flying back. The B-069 checks still pass.

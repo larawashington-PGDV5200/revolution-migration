@@ -1,5 +1,5 @@
 // T-024 / T-038 / T-041: the left panel's legend box. Two parts:
-// - the map itself: Journeys, Last known residence (T-047) and Land for sale, each entry toggling its layer, with its key
+// - the map itself: Journeys, Last known residence (T-048) and Land for sale, each entry toggling its layer, with its key
 //   beneath; Journeys and Last known residence take turns (one on = the other off), the land ads go over either;
 // - "Explore the wider historical context": Native land and Settlement, each its own view (state.view) shown instead of
 //   the journeys and ads; a second click, or a click on Journeys or Land for sale, returns to the journeys.
@@ -39,7 +39,7 @@ const VIEWS = { native: 'native', settlement: 'settlement' };
 // Is this legend entry on?
 const isOn = (state, id) => (id in VIEWS ? state.view === id : state.view === 'journeys' && Boolean(state[id]));
 
-// T-047: turn a map layer on or off. Last known residence on hides the journeys (and closes their county and card); off
+// T-048: turn a map layer on or off. Last known residence on hides the journeys (and closes their county and card); off
 // brings them back. Journeys on turns the residence layer off (and closes its list, and a one-place card).
 function setLayer(state, data, id, on) {
   state[id] = on;
