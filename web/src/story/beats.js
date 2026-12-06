@@ -1,4 +1,6 @@
-// T-045 / B-062c: the story script as data: the scenes S0–S12 (+ S3a) of docs/STORY.md "Scenes v5.2" (Lara, 2026-12-06).
+// T-045 / B-062c: the story script as data: the scenes S0–S11 (+ S3a) of docs/STORY.md "Scenes v5.2" (Lara, 2026-12-06).
+// T-047 (v5.3 pacing): S6 + S7 are one click (S7: the pull-back, then every line draws in), and S11 + S12 are one click (S11:
+// its text, then the handoff to Explore). The ids S6 and S12 stay as aliases (#k=S6 = S7's end, #k=S12 = S11's end, Explore).
 // One click per scene; inside a scene the steps play on their own. Each scene's `copy` holds its on-screen words, VERBATIM from
 // STORY.md (S4 and S5 narration are marked placeholder there): edit them there first, then here (or here directly). Quotes and
 // transcriptions: docs/storyboard/burnham/TRANSCRIPTS.md (his spelling kept). {name} placeholders are counts filled from the data
@@ -7,23 +9,26 @@
 // last_residence.widow_files).
 // Type rules: titles of ships and papers set roman (italic is only for quotes and the narration face); spaced caps only for place
 // labels; heavier weight only on the title card and the ad's selling phrases (Lara's exception, v5.2).
-//   scene:  { id, copy, title? (S0: the title card from copy), steps: (copy) => [...], optional? (S3a), handoff? (S12) }
-//   step:   { wait (ms after the step before has arrived), fly? (camera, below), map?, narr?, card? }. A step with a fly applies its
-//           map, narration and card when the camera arrives. A scene starts with no narration and no card.
+//   scene:  { id, copy, title? (S0: the title card from copy), steps: (copy) => [...], optional? (S3a), handoff? (S11) }
+//   step:   { wait (ms after the step before has arrived), fly? (camera, below), map?, narr?, card?, during?, anim? }. A step with
+//           a fly applies its map, narration and card when the camera arrives. A scene starts with no narration and no card.
+//           T-046: during = an animation over the camera's fly; anim = an animation that starts on arrival (story.js ANIMS;
+//           timings in config.js STORY.anim). A scene's end state is its last map, without the animations.
 //   camera: { kind: 'bounds' | 'stop' | 'box' | 'lexington' | 'settled', n?, zoom?, box?, ms }  ('settled' = every county with
 //           settlement data, S8–S11)
-//   map:    what layers/story.js draws: journeys (opacity | 'settlement'), upTo (his stops so far), labels (earlier stops), current
+//   map:    what layers/story.js draws: journeys (opacity | 'settlement'), upTo (his stops so far), plain (T-047: his line as a
+//           plain base-tier line, no points or labels, S7–S8), labels (earlier stops), current
 //           (the place label at the current stop, spaced caps) and year (its date under it), lexington (true: Lexington is the
 //           current place; { place, date }: it keeps its full label beside his, S3), mute, ad, settlement,
-//           before1784 (the grey east, as Explore), cessions (true | 'fade'), last (true | 'soft')
+//           before1784 (the grey east, as Explore), cessions (true), last (true)
 //   narr:   our narration in the narration face: { at: 'side' (Burnham scenes: under the place label, bottom-right half, its card
-//           under it) | 'wide' (S7–S11: bottom right), head?, body?, small? (a footnote), num? }
+//           under it) | 'wide' (S7–S11: bottom right), head?, body?, small? (a footnote), num?, count? (the {name} in the head
+//           that counts up with the lines, S7) }
 //   card:   evidence (crops, the ad, the service card), under the side narration
 import { STORY } from '../config.js';
 
 const { fly, zoom, hold } = STORY;
-export const STAGGER = 500; // ms between label → narration → card, after the camera arrives
-const HOLD_LONG = 2500; // S5: the longer hold at Edgar, May 1832
+export const STAGGER = STORY.stagger; // ms between label → narration → card, after the camera arrives
 
 const SCAN = 'data/scans/story/';
 
@@ -52,9 +57,10 @@ const REASON = fig('54114332_p4_reason.jpg', 'Handwritten lines from his 1835 tr
   '“Having three sons and one daughter living in Indiana, only five miles from his former residence in Illinois he moved with his wife, (both being old and infirm) so as to have the comfort and assistance of their Children”',
   'From his 1835 transfer, p. 4', { cls: 'reason', trim: ['1630 / 356', '100%'] });
 
-// A flyover stop: hold on the stop before, fly ~1.2 s, then the new segment, its point and its label (no date unless given).
-const hop = (n, current, extra = {}, wait = hold) => ({
-  wait, fly: { kind: 'stop', n, zoom: zoom.hop, ms: fly.hop }, map: { upTo: n, labels: true, current, ...extra },
+// A flyover stop: hold on the stop before, a quick fly (fly.hop), then the new segment, its point and its label (no date
+// unless given).
+const hop = (n, current, extra = {}, wait = hold.hop) => ({
+  wait, fly: { kind: 'stop', n, zoom: zoom.hop, ms: fly.hop }, map: { upTo: n, labels: true, current, ...extra }, during: 'hop',
 });
 
 // S3, S3a: Lexington's label stays (full size) while Hartford is the current place.
@@ -78,10 +84,10 @@ const RAW = [
     steps: () => [{ wait: 0, fly: { kind: 'bounds', ms: 0 }, map: { journeys: 1 } }],
   },
   {
-    id: 'S1', // the title fades and the lines go as the camera pushes in; then the point, the narration, the birth card
+    id: 'S1', // the title fades and the lines fade out as the camera pushes in; then the point, the narration, the birth card
     copy: { place: 'HARTFORD (NOW EAST HARTFORD), CONNECTICUT', date: '13 February 1756', narr: 'Gurdin Burnham was born.' },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'stop', n: 1, zoom: zoom.home, ms: fly.push }, map: { upTo: 1, current: c.place, year: c.date } },
+      { wait: 0, fly: { kind: 'stop', n: 1, zoom: zoom.home, ms: fly.push }, map: { upTo: 1, current: c.place, year: c.date }, during: 'fadeLines' },
       { wait: STAGGER, narr: { at: 'side', body: c.narr } },
       { wait: STAGGER, card: BIRTH },
     ],
@@ -95,7 +101,7 @@ const RAW = [
     ],
   },
   {
-    id: 'S3', // no camera move: the S2 view; Lexington keeps its label, Hartford's grows to full size (the pulse: T-046)
+    id: 'S3', // no camera move: the S2 view; Lexington keeps its label, Hartford's grows to full size and its point pulses once
     copy: {
       ...SERVICE,
       card: 'He served until 1779, on land and at sea. He was burned when his fireship attacked British warships, and swam two miles to shore. Then, he was captured twice at sea, imprisoned, and exchanged.',
@@ -103,7 +109,7 @@ const RAW = [
       button: 'Read more about his service',
     },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'lexington', ms: 0 }, map: { upTo: 1, current: c.place, year: c.date, lexington: LEXINGTON } },
+      { wait: 0, fly: { kind: 'lexington', ms: 0 }, map: { upTo: 1, current: c.place, year: c.date, lexington: LEXINGTON }, anim: 'pulse' },
       { wait: STAGGER, narr: { at: 'side', body: c.narr } },
       { wait: STAGGER, card: serviceCard(c) },
     ],
@@ -148,77 +154,73 @@ const RAW = [
   {
     id: 'S5', // the flyover west on its own; a longer hold at Edgar; back at Vigo the narration swaps and the reason card comes in
     copy: {
-      narr: 'He continued moving west.', // placeholder (STORY.md)
+      narr: 'Then Burnham continued moving west.', 
       vigo: 'His final move brought him and his wife back to Indiana, to be near their children in their elderly years.',
     },
     steps: (c) => [
       hop(8, 'CAMPBELL COURTHOUSE, VIRGINIA', {}, 0),
       { wait: STAGGER, narr: { at: 'side', body: c.narr } },
-      hop(9, 'FINCASTLE, VIRGINIA', {}, hold - STAGGER),
+      hop(9, 'FINCASTLE, VIRGINIA', {}, Math.max(0, hold.hop - STAGGER)),
       hop(10, 'CRIPPLE CREEK, VIRGINIA'),
       hop(11, 'WAYNE COUNTY, KENTUCKY'),
       hop(12, 'KNOX COUNTY, TENNESSEE'),
       hop(13, 'VIGO COUNTY, INDIANA'),
       hop(14, 'EDGAR COUNTY, ILLINOIS', { year: 'May 1832' }),
-      { ...hop(15, 'VIGO COUNTY, INDIANA', { year: 'By 1835' }, HOLD_LONG), fly: { kind: 'stop', n: 15, zoom: zoom.settle, ms: fly.hop } },
+      { ...hop(15, 'VIGO COUNTY, INDIANA', { year: 'By 1835' }, hold.edgar), fly: { kind: 'stop', n: 15, zoom: zoom.settle, ms: fly.hop } },
       { wait: STAGGER, narr: { at: 'side', body: c.vigo } },
       { wait: STAGGER, card: REASON },
     ],
   },
-  // S6: the long pull-back, only his line; no text.
-  { id: 'S6', copy: {}, steps: () => [{ wait: 0, fly: { kind: 'bounds', ms: fly.pull }, map: { upTo: 15 } }] },
   {
-    id: 'S7', // the lines draw in: T-046
+    // T-047 (S6 + S7): the quick pull-back from Vigo, his line easing into a plain line like every other as his points and
+    // labels fade; on arrival the headline and text, and every line draws in (about 4 s), the headline counting up with them.
+    id: 'S7',
     copy: { head: '{journeys} journeys', narr: 'Burnham is one of {journeys} veterans whose journeys are mapped from their pension files.' },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'bounds', ms: 0 }, map: { journeys: 1, upTo: 15 } },
-      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
+      { wait: 0, fly: { kind: 'bounds', ms: fly.pull }, map: { journeys: 1, upTo: 15, plain: true }, during: 'plain', anim: 'draw',
+        narr: { at: 'wide', head: c.head, body: c.narr, count: 'journeys' } },
     ],
   },
   {
-    id: 'S8', // the camera zooms out to every county with settlement data; the fill reveal: T-046
+    id: 'S8', // the camera zooms out to every county with settlement data as the lines fade out; then the counties fill, light first
     copy: { head: 'The Westward Expansion', narr: 'During this time, populations were growing and settlements were expanding westward.' },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'settled', ms: fly.nudge }, map: { settlement: true, journeys: 'settlement' } },
+      { wait: 0, fly: { kind: 'settled', ms: fly.nudge }, map: { settlement: true, journeys: 'settlement' }, during: 'fadeTo', anim: 'reveal' },
       { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
     ],
   },
   {
-    id: 'S9', // the grey east taken before 1784 first, then the cessions (year by year in T-046; for now their 1840 end state; no year on screen)
+    id: 'S9', // the settlement fades and the grey east taken before 1784 comes in (quickly), then the cessions in treaty order (no year)
     copy: {
       head: 'Native American land cessions',
       narr: 'Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes.',
     },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: true } },
-      { wait: hold, map: { before1784: true, cessions: true } },
+      { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: true }, anim: 'grey' },
+      { wait: STORY.anim.grey.ms + hold.grey, map: { before1784: true, cessions: true }, anim: 'cede' }, // after the grey is in
       { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
     ],
   },
   {
-    id: 'S10', // the cession colours fade, then the circles (the undraw into circles: T-046)
+    id: 'S10', // T-047: the Native land fades out completely as the last-residence circles grow (the lines don't come back)
     copy: {
       narr: 'Through the pension files, we have records of where {veterans} veterans lived.¹',
       note: '¹ Of {files} files in the collection, the circles show the {veterans} veterans whose last home can be placed in a town or county. Another {stateOnly} veterans placed only to a state, and {widowFiles} widow files, are not mapped.',
     },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: 'fade', cessions: 'fade' } },
-      { wait: STAGGER, map: { before1784: 'fade', cessions: 'fade', last: true } },
+      { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { last: true }, anim: 'retire' },
       { wait: STAGGER, narr: { at: 'wide', body: c.narr, small: c.note } },
     ],
   },
   {
-    id: 'S11', // the circles stay, softened
+    // T-047 (S11 + S12): the text shows; the circles shrink away, every line draws back in and the camera eases to the Explore
+    // view; the text holds, then fades as Explore fades in (story.js handoff, then main.js toExplore). Its end state is Explore.
+    id: 'S11', handoff: true,
     copy: {
       narr: 'As we explore their journeys, we must also consider the unmapped journeys of the settlers who came before them, where their children continued on to, and the Native Americans displaced as a consequence of the Westward Expansion.',
     },
-    steps: (c) => [
-      { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: 'fade', cessions: 'fade', last: 'soft' } },
-      { wait: STAGGER, narr: { at: 'wide', body: c.narr } },
-    ],
+    steps: (c) => [{ wait: 0, map: { journeys: 1 }, narr: { at: 'wide', body: c.narr } }],
   },
-  // S12: the camera eases to the Explore view while Explore fades in (story.js handoff, then main.js toExplore).
-  { id: 'S12', copy: {}, handoff: true, steps: () => [] },
 ];
 export const SCENES = RAW.map((s) => ({ ...s, steps: s.steps(s.copy) }));
 
@@ -233,5 +235,8 @@ export function endState(scene) {
   }
   return end;
 }
-export const SEQUENCE = SCENES.filter((s) => !s.optional); // S0 … S12, in order (no S3a)
+export const SEQUENCE = SCENES.filter((s) => !s.optional); // S0 … S5, S7 … S11, in order (no S3a)
 export const byId = new Map(SCENES.map((s) => [s.id, s]));
+// T-047: the merged scenes' old ids (#k=S6, #k=S12) open the scene they joined.
+byId.set('S6', byId.get('S7'));
+byId.set('S12', byId.get('S11'));

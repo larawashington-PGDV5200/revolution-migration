@@ -1,14 +1,22 @@
-// T-044 / T-045 / B-062c: story-only layers, each scene at its end state (T-046 animates the strokes, fills and years).
-// A keyframe's `map` (story/beats.js) says what shows: all the journeys (the Explore base tier, at an opacity), the
-// settlement fill, the cessions, the last-residence circles, and Burnham's line up to a stop. Nothing is pickable.
+// T-044 / T-045 / B-062c: story-only layers. A scene's `map` (story/beats.js) says what shows at its end state: all the
+// journeys (the Explore base tier, at an opacity), the settlement fill, the cessions, the last-residence circles, and
+// Burnham's line up to a stop. Nothing is pickable.
+// T-046: the animation values in state.story.anim (story/clock.js) run them in: his stroke (line), the journeys drawing in
+// (time), the S3 pulse, the settlement reveal, the cessions asOf, and opacities. A missing value = the end state.
+// T-047: his line easing to a plain line (plain, S7), the Native land fading out (native, S10), the circles growing and
+// shrinking (last, S10 / S11). The journeys, the settlement and the Native land stay in the layer list once loaded (hidden when not shown), so
+// their buffers are built once, not at the start of an animation.
 // T-045 documentary style: his line is one plain rust line with small dark points (no keyline, numbered discs or active
 // styling); the current stop's name sits above its point in spaced caps (Jost), earlier stops keep a small muted roman label.
 import { WebMercatorViewport } from '@deck.gl/core';
-import { PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
-import { COLORS, STORY } from '../config.js';
-import { journeyLayers } from './journeys.js';
+import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
+import { TripsLayer } from '@deck.gl/geo-layers';
+import { COLORS, LINE, STORY, TIERS } from '../config.js';
 import { countyPopLayers } from './settlements.js';
 import { nativeLayers } from './native.js';
+import { journeyLayers } from './journeys.js';
+import { adsLayers } from './ads.js';
+import { countyLines } from './base.js';
 
 const PAPER = [252, 249, 242, 235];
 const INK = [42, 29, 20, 255];
@@ -23,6 +31,80 @@ export function burnhamPath(b, upTo) {
   return [b.stops[0].position, ...b.segments.filter((g) => g.to <= upTo).flatMap((g) => g.path)];
 }
 const keyOf = (s) => s.county ?? s.label; // North Carolina has no county
+
+// T-046: his whole line as one TripsLayer path; each vertex's timestamp is its place in the stops (stop k at k, the move to
+// stop n from n − 1 to n), so currentTime = upTo draws the line to stop upTo, and a hop's stroke runs upTo − 1 → upTo.
+const lines = new WeakMap();
+function burnhamLine(b) {
+  if (!lines.has(b)) {
+    const path = [b.stops[0].position];
+    const times = [b.stops[0].n];
+    for (const g of b.segments) {
+      path.push(...g.path);
+      times.push(...g.path.map((_, k) => g.from + ((k + 1) / g.path.length) * (g.to - g.from)));
+    }
+    lines.set(b, { path, times });
+  }
+  return lines.get(b);
+}
+
+// T-046 S7: when each journey draws. A seeded random rank per journey (the same every load); its start is
+// span × rank^(1 / power), a concave curve: a few start slowly, then the flood. Its moves follow at `move` ms each (data.js
+// timestamps = the stop index along the path), a journey in at most maxDraw. end = when the last line is complete.
+// started(t) = how many journeys have started by t (the headline's count).
+let drawTimes = null;
+export function tripTimes(data) {
+  if (drawTimes) return drawTimes;
+  const { span, move, maxDraw, power, seed } = STORY.anim.draw;
+  const len = data.journeys.length;
+  let a = seed; // mulberry32
+  const rand = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const rank = Array.from({ length: len }, (_, i) => i);
+  for (let i = len - 1; i > 0; i -= 1) {
+    const k = Math.floor(rand() * (i + 1));
+    [rank[i], rank[k]] = [rank[k], rank[i]];
+  }
+  let end = 0;
+  const times = data.journeys.map((j, i) => {
+    const start = span * (rank[i] / Math.max(1, len - 1)) ** (1 / power);
+    const each = Math.min(move, maxDraw / Math.max(1, j.n - 1));
+    const ts = j.timestamps.map((x) => start + x * each);
+    end = Math.max(end, ts.at(-1));
+    return ts;
+  });
+  const started = (t) => (t < 0 ? 0 : Math.min(len, Math.floor((len - 1) * Math.min(1, t / span) ** power) + 1));
+  drawTimes = { times, end, len, started };
+  return drawTimes;
+}
+// The draw at progress p (0 → 1), even in the number of journeys started: the handoff's draw (S11).
+export const flood = (T, p) => T.end * p ** (1 / STORY.anim.draw.power);
+
+// Every journey as one TripsLayer (the Explore base tier's look: colour, alpha, width). Drawn: currentTime = time (S7, S11),
+// or everything.
+function journeyTrips(data, a, visible, opacity) {
+  const T = tripTimes(data);
+  return new TripsLayer({
+    id: 'story-trips',
+    data: data.journeys,
+    visible,
+    opacity,
+    getPath: (j) => j.path,
+    getTimestamps: (j, { index }) => T.times[index],
+    getColor: [...COLORS.line, LINE.alpha],
+    getWidth: TIERS.base.width,
+    widthUnits: 'pixels',
+    capRounded: true,
+    jointRounded: true,
+    fadeTrail: false,
+    currentTime: a.time ?? T.end + 1,
+    pickable: false,
+  });
+}
 
 // B-062c labels: a stronger paper halo, so state and county borders don't cut through the text. deck.gl's SDF outline is
 // measured in atlas pixels (fontSize 64): a wider glyph buffer and SDF radius leave room for a halo of about 3 px on screen.
@@ -74,27 +156,38 @@ function placeLabels(view, items, obstacles) {
   return out;
 }
 
-function burnhamLayers(b, m, view) {
+// T-047 S7: plain (0 → 1, a.plain over the pull-back; m.plain = 1) eases his line to the base tier (width, alpha) and fades
+// his points and labels; lines = the journeys' opacity, which a plain line follows (S8: it fades out with them).
+function burnhamLayers(b, m, view, a, lines) {
   const upTo = m.upTo;
-  const path = burnhamPath(b, upTo);
+  const plain = a.plain ?? (m.plain ? 1 : 0);
+  const marks = 1 - plain; // the points' and labels' opacity
+  const lineFade = m.plain ? lines : 1;
   const stops = b.stops.filter((s) => s.n <= upTo);
   const current = stops.at(-1);
   // One point per place; earlier places (not the current one) get a muted label once (labels: false = none, as in S6).
   const places = [...new Map(stops.map((s) => [keyOf(s), s])).values()];
   const earlier = m.labels ? places.filter((s) => keyOf(s) !== keyOf(current)) : [];
   const layers = [];
-  if (path.length > 1) {
-    layers.push(new PathLayer({
-      id: 'story-burnham-path',
-      data: [path],
-      getPath: (p) => p,
-      getColor: [...COLORS.line, 255],
-      getWidth: STORY.line.width,
-      widthUnits: 'pixels',
-      capRounded: true,
-      jointRounded: true,
-    }));
-  }
+  // T-046: the line to stop upTo; during a hop's fly (S4, S5) it runs on to a.line as the camera moves (m.lineTo = where the
+  // stroke ends, the new stop, whose point and label come on arrival).
+  const line = burnhamLine(b);
+  layers.push(new TripsLayer({
+    id: 'story-burnham-path',
+    data: [line],
+    getPath: (d) => d.path,
+    getTimestamps: (d) => d.times,
+    getColor: [...COLORS.line, 255],
+    getWidth: STORY.line.width,
+    widthUnits: 'pixels',
+    widthScale: 1 + (TIERS.base.width / STORY.line.width - 1) * plain, // uniforms only: no buffers rebuilt per frame
+    opacity: (1 + (LINE.alpha / 255 - 1) * plain) * lineFade,
+    capRounded: true,
+    jointRounded: true,
+    fadeTrail: false,
+    currentTime: a.line ?? m.lineTo ?? upTo,
+  }));
+  if (marks <= 0) return layers; // a plain line: no points, no labels
   const extra = m.lexington ? [{ position: STORY.lexington, label: 'Lexington' }] : [];
   const points = [...places, ...extra];
   layers.push(new ScatterplotLayer({
@@ -108,6 +201,7 @@ function burnhamLayers(b, m, view) {
     getLineColor: PAPER,
     getLineWidth: 1,
     lineWidthUnits: 'pixels',
+    opacity: marks,
   }));
   // B-062a: the current place is read at its point: its name in spaced caps beside the point, its year under it in EB Garamond
   // numerals (only where the file gives one). S2: Lexington is the current place; East Hartford drops to a muted label. S4
@@ -139,6 +233,22 @@ function burnhamLayers(b, m, view) {
       gap: m.ad && s.county === 'Buckingham Co., VA' ? RING_GAP : 7, sides: [1, -1],
     });
   }
+  // T-046 S3: the current point pulses once (a ring grows and fades).
+  if (a.pulse != null && m.current) {
+    layers.push(new ScatterplotLayer({
+      id: 'story-pulse',
+      data: [at],
+      getPosition: (p) => p,
+      getRadius: STORY.line.point + STORY.anim.pulse.grow * a.pulse,
+      radiusUnits: 'pixels',
+      filled: false,
+      stroked: true,
+      getLineColor: [...COLORS.end, Math.round(220 * (1 - a.pulse))],
+      getLineWidth: 1.5,
+      lineWidthUnits: 'pixels',
+      updateTriggers: { getRadius: a.pulse, getLineColor: a.pulse },
+    }));
+  }
   const placed = placeLabels(view, items, obstacles);
   const mutedLabels = placed.filter((it) => !it.current);
   const placeLabel = placed.filter((it) => it.current);
@@ -159,6 +269,7 @@ function burnhamLayers(b, m, view) {
       characterSet: 'auto',
       ...HALO,
       outlineWidth: haloWidth(MUTED_SIZE, 2.5),
+      opacity: marks,
       updateTriggers: { getTextAnchor: key, getPixelOffset: key },
     }));
   }
@@ -178,6 +289,7 @@ function burnhamLayers(b, m, view) {
       characterSet: 'auto',
       ...HALO,
       outlineWidth: haloWidth(CAPS_SIZE, 3),
+      opacity: marks,
       updateTriggers: { getTextAnchor: key, getPixelOffset: key },
     }));
     if (placeLabel.some((it) => it.year)) {
@@ -195,6 +307,7 @@ function burnhamLayers(b, m, view) {
         characterSet: 'auto',
         ...HALO,
         outlineWidth: haloWidth(YEAR_SIZE, 3),
+        opacity: marks,
         updateTriggers: { getTextAnchor: key, getPixelOffset: key },
       }));
     }
@@ -230,11 +343,15 @@ function adPin(b) {
 }
 
 // S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, as Explore's end circles look.
-// S11 (soft): the same circles, lighter, under the closing text.
 const lastR = (d) => STORY.last.min + STORY.last.per * Math.sqrt(d.n_veterans);
-const lastLayer = (last, soft) => new ScatterplotLayer({
+const bigFirst = new WeakMap(); // sorted once (a new array per render would rebuild the layer every animation frame)
+const sortedLast = (last) => {
+  if (!bigFirst.has(last)) bigFirst.set(last, [...last].sort((a, b) => b.n_veterans - a.n_veterans));
+  return bigFirst.get(last);
+};
+const lastLayer = (last, grow = 1) => new ScatterplotLayer({
   id: 'story-last',
-  data: [...last].sort((a, b) => b.n_veterans - a.n_veterans), // big first, small on top
+  data: sortedLast(last), // big first, small on top
   getPosition: (d) => [d.lon, d.lat],
   getRadius: lastR,
   radiusUnits: 'pixels',
@@ -243,33 +360,66 @@ const lastLayer = (last, soft) => new ScatterplotLayer({
   getLineColor: [...COLORS.end, 150],
   getLineWidth: 0.6,
   lineWidthUnits: 'pixels',
-  opacity: soft ? SOFT : 1,
+  radiusScale: grow, // S10: the circles grow; T-047 S11: they shrink away
 });
-const SOFT = 0.4; // S11: the circles softened
-const FADED = 0.3; // S10–S11: the Native land faded under the circles
+
+// T-047: his line, points and label layers, hidden while no scene shows them (S0, S8–S11), with every letter and figure the
+// labels use, so their shaders and glyph atlases (built once per font) exist before S1 (before: a 150–180 ms frame as S1's
+// first label came in). The same layer instances every render (nothing to update), and only until a scene with his line has
+// drawn: by then the atlases and shaders are cached, and a layer instance can't be reused once its state has moved on.
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 (),.’';
+const WARM = { upTo: 15, labels: true, current: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ (),.', year: ALPHABET };
+const warmed = new WeakMap();
+function warmBurnham(b) {
+  if (!warmed.has(b)) warmed.set(b, burnhamLayers(b, WARM, null, {}, 1).map((l) => l.clone({ visible: false })));
+  return warmed.get(b);
+}
+let warm = true; // until his line has drawn once
 
 const unpicked = (layers) => layers.map((l) => l.clone({ pickable: false }));
 
-// All the layers for the keyframe map state m, drawn on top of the base map.
+// T-047: Explore's own layers, as main.js buildLayers draws them on a fresh #explore (same ids, data and props), hidden
+// under the story from its first frame. Their buffers are built while the page loads, so at the end of the handoff (S12)
+// toExplore only shows them (before: a 300 ms frame rebuilding 12k lines, their stops and the county borders).
+function explorePrebuilt(data, state) {
+  const { under, over } = journeyLayers(data, state);
+  return [...countyLines(data, state.zoomedIn), ...under, ...adsLayers(data, state), ...over].map((l) => l.clone({ visible: false }));
+}
+
+// All the layers for the scene's map state m (and the animation values in state.story.anim), on top of the base map.
 export function storyLayers(data, state, m) {
   const s = state.story;
-  const out = [];
+  const a = s.anim ?? {};
+  const out = explorePrebuilt(data, state);
   if (!m) return out;
-  if (m.settlement && s.pop) out.push(...unpicked(countyPopLayers(s.pop, { view: 'settlement' }, data.states)));
-  // S9: the grey east taken before 1784 (and the areas left open there, as Explore draws them), then the cessions in their
-  // 1840 colours (T-046 runs them in year by year). S10–S11: both faded.
-  const native = (ids, how) => (s.ctx && how ? unpicked(nativeLayers(s.ctx, { view: 'native' }).filter((l) => ids.includes(l.id)))
-    .map((l) => (how === 'fade' ? l.clone({ opacity: FADED }) : l)) : []);
-  out.push(...native(['before-1784', 'open-1784'], m.before1784), ...native(['cessions'], m.cessions));
-  // The Explore base tier as it is (same layer id, so its buffers carry over to Explore), not pickable.
-  if (m.journeys != null) {
-    const opacity = typeof m.journeys === 'string' ? STORY.fade[m.journeys] : m.journeys; // 'settlement' = faded
-    out.push(journeyLayers(data, state).under[0].clone({ pickable: false, opacity }));
+  // S8: the settlement fill (a.reveal: filling in); S9: fading out (a.settlement).
+  if (s.pop) {
+    const shown = Boolean(m.settlement) || a.settlement != null;
+    out.push(...unpicked(countyPopLayers(s.pop, { view: shown ? 'settlement' : null }, data.states, { reveal: a.reveal ?? 1 }))
+      .map((l) => (a.settlement != null ? l.clone({ opacity: l.props.opacity * a.settlement }) : l)));
   }
-  if (m.last && s.last) out.push(lastLayer(s.last, m.last === 'soft'));
+  // S9: the grey east taken before 1784 (and the areas left open there, as Explore draws them), fading in (a.grey), then the
+  // cessions in treaty order (a.asOf; none = their 1840 colours). T-047 S10: both fade out (a.native) as the circles grow.
+  if (s.ctx) {
+    const fading = a.native != null;
+    const grey = Boolean(m.before1784) || a.grey != null || fading;
+    const all = unpicked(nativeLayers(s.ctx, { view: 'native' }, { asOf: a.asOf, fadeIn: STORY.anim.cede.fadeIn }));
+    for (const l of all) {
+      if (l.id === 'before-1784' || l.id === 'open-1784') out.push(l.clone({ visible: grey, opacity: a.native ?? a.grey ?? 1 }));
+    }
+    const ces = all.find((l) => l.id === 'cessions');
+    out.push(ces.clone({ visible: Boolean(m.cessions) || fading, opacity: a.native ?? 1 }));
+  }
+  // The journeys: shown at an opacity (m.journeys, or a.journeys while fading), drawing in (a.time).
+  const shown = m.journeys != null || a.journeys != null;
+  const opacity = a.journeys ?? (typeof m.journeys === 'string' ? STORY.fade[m.journeys] : m.journeys ?? 0);
+  out.push(journeyTrips(data, a, shown && opacity > 0, opacity));
+  // The circles: S10 (growing, a.last 0 → 1), and while they shrink away in the handoff (S11, a.last 1 → 0).
+  if (s.last) out.push(lastLayer(s.last, a.last ?? 1).clone({ visible: Boolean(m.last) || a.last != null }));
   if (s.burnham && m.upTo) {
     if (m.ad) out.push(adPin(s.burnham));
-    out.push(...burnhamLayers(s.burnham, m, s.view));
-  }
+    out.push(...burnhamLayers(s.burnham, m, s.view, a, m.journeys == null && a.journeys == null ? 1 : opacity));
+    warm = false;
+  } else if (s.burnham && warm) out.push(...warmBurnham(s.burnham));
   return out;
 }

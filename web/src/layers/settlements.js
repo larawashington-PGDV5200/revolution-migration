@@ -1,6 +1,6 @@
 // T-028: county population, 1840 density choropleth: the Settlement view (T-041; largest towns removed).
 import { GeoJsonLayer } from '@deck.gl/layers';
-import { COUNTY_POP, COLORS } from '../config.js';
+import { COUNTY_POP, COLORS, STORY } from '../config.js';
 
 const n = (x) => x.toLocaleString();
 
@@ -11,9 +11,40 @@ const POP_RAMP = COUNTY_POP.ramp.map(rgb);
 export const densityClass = (d) => COUNTY_POP.breaks.filter((b) => d >= b).length;
 export const densityColor = (d) => (d == null ? COUNTY_POP.none : [...POP_RAMP[densityClass(d)], 255]);
 
-export function countyPopLayers(cp, state, states) {
+// T-046 (story S8): the reveal, 0 → 1. The counties go paper first (reveal.paper of the way), then each class fills in, the
+// light classes first, each over reveal.each of the way. One layer per class, so the reveal is an opacity per layer (no
+// colours recomputed per frame); at reveal = 1 they look as the Explore layer. Explore: no reveal (one layer, as before).
+const byClass = new WeakMap();
+function classes(cp) {
+  if (!byClass.has(cp)) {
+    const out = POP_RAMP.map(() => []);
+    for (const f of cp.counties.features) if (f.properties.density != null) out[densityClass(f.properties.density)].push(f);
+    byClass.set(cp, out);
+  }
+  return byClass.get(cp);
+}
+const clamp = (p) => Math.min(1, Math.max(0, p));
+function revealLayers(cp, visible, reveal) {
+  const { paper, each } = STORY.anim.reveal;
+  const gap = (1 - paper - each) / (POP_RAMP.length - 1);
+  const county = (id, data, color, opacity) => new GeoJsonLayer({
+    id, data, visible, opacity, filled: true, stroked: true, getFillColor: color,
+    getLineColor: COUNTY_POP.edge, getLineWidth: 0.5, lineWidthUnits: 'pixels',
+  });
+  return [
+    county('county-pop-paper', cp.counties, COUNTY_POP.none, clamp(reveal / paper)),
+    ...classes(cp).map((fs, c) => county(`county-pop-${c}`, fs, [...POP_RAMP[c], 255], clamp((reveal - paper - c * gap) / each))),
+  ];
+}
+
+export function countyPopLayers(cp, state, states, { reveal } = {}) {
   if (!cp) return [];
   const visible = state.view === 'settlement';
+  if (reveal != null) {
+    return [...revealLayers(cp, visible, reveal), new GeoJsonLayer({
+      id: 'county-pop-states', data: states, visible, filled: false, getLineColor: COLORS.state, getLineWidth: 1, lineWidthUnits: 'pixels',
+    })];
+  }
   return [
     new GeoJsonLayer({
       id: 'county-pop',

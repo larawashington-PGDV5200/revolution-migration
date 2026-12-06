@@ -11,7 +11,7 @@ import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/jost/latin-500.css';
-import { Deck, WebMercatorViewport, FlyToInterpolator } from '@deck.gl/core';
+import { Deck, WebMercatorViewport, FlyToInterpolator, LinearInterpolator } from '@deck.gl/core';
 import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS, COUNTY_LINES } from './config.js';
 import { loadAll, loadContext, loadCountyPop, placeLabel } from './data.js';
 import { baseLayers, countyLines } from './layers/base.js';
@@ -359,12 +359,18 @@ function toExplore() {
   panel.update();
   render();
 }
-// The story camera: a fly of ms between keyframes, or a jump (ms 0: #k=, resize, a held camera). Zoom limits are the map's,
-// not the Explore fit's.
+// The story camera: a move of ms between scenes, or a jump (ms 0: #k=, resize, a held camera). Zoom limits are the map's,
+// not the Explore fit's. T-047 rev 2: a cut, not a flight: a straight line (no zoom-out / zoom-in arc), eased out (fast
+// start, soft landing).
+const STORY_EASE = (p) => 1 - (1 - p) ** 3;
 function storyCamera(target, ms) {
   const t = { ...target, minZoom: VIEW.minZoom, maxZoom: VIEW.maxZoom };
-  if (ms > 0) flyTo(t, { speed: 1.2, maxDuration: ms }, ms);
-  else {
+  if (ms > 0 && !reduceMotion.matches) {
+    view = { ...view, ...t, width: window.innerWidth, height: window.innerHeight };
+    deck.setProps({
+      initialViewState: { ...view, transitionDuration: ms, transitionInterpolator: new LinearInterpolator(), transitionEasing: STORY_EASE },
+    });
+  } else {
     view = { ...view, ...t, width: window.innerWidth, height: window.innerHeight };
     deck.setProps({ initialViewState: { ...view } });
   }

@@ -53,6 +53,15 @@ Years marked ~ are worked out from the durations he gives ("after about 3 yearsâ
 - **Chrome:** progress marks (upper left) and "Skip to explore". No upper-left text block.
 - **Type rules (updated):** italic only for quotes from the files; the script face only for narration; spaced caps only for place labels. The title card is the one place with heavier weight (Lara: more prominent on load).
 
+## Scenes v5.3 (Lara, 2026-12-06): pacing
+Changes to v5.2 below (T-047); copy unchanged.
+- Camera moves are quick beats (about half the v5.2 times or less); S4 and the S5 hops faster still.
+- **S6 + S7 are one click:** a quick pull-back from Vigo, his highlight easing into a plain line like every other; then the headline and text, and every line draws in.
+- **S8:** lines fade out first, then the counties fill (slightly slower, time to read).
+- **S9:** quicker fade into the grey east.
+- **S10:** the lines don't come back; the Native land fades out fully as the circles are drawn.
+- **S11 + S12 are one click:** S11's text shows; the circles shrink, every line draws back in slowly and the camera eases to Explore; the text fades slowly, gone as Explore is fully in.
+
 ## Scenes v5.2 (Lara, 2026-12-06)
 One click per scene; *then* = plays on its own. Copy in quotation marks is what appears on screen. **Edit copy here; the build copies it into `web/src/story/beats.js`** (each scene's `copy`), which Lara can also edit directly.
 

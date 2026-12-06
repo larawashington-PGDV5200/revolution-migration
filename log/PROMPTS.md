@@ -825,7 +825,7 @@ Report back: counties, totals check, top 10, file size, build passes.
 Also 2026-12-03, no brief (Lara: "show widow files and add tag/distinction that its a widow file … add function to turn off moves layer so i can click on land ads separately"): orchestrator edited W01 (skip printed regulations page; `who: widow`), drawer.js / panel.js / main.js / index.html / style.css (widow tag, Journeys Off chip). Award page: left out (Lara: "no leave it"). Then (Lara: "yes add"): orchestrator added the selected ad-place ring (`adPlaceRing`, layers/ads.js + main.js). Then (Lara: "fix tooltip location- appears in top left corner"): orchestrator moved the map tooltip under the cursor (margin, not transform). Then (Lara: "drop one, keep most recent"): orchestrator added SAME_TRACT_OLDER to W02 and reran it.
 
 ### B-060 End-of-session log · scribe · 2026-12-04
-**Status:** approved by Lara 2026-12-04 · output reviewed by Lara: ☐
+**Status:** approved by Lara 2026-12-04 · done · output reviewed by Lara: ☐
 **Output:** log/DECISIONS.md, log/PROMPTS.md, diagram/decisions.mmd
 ```text
 Goal: record this session's decisions, sample prompts and this brief in the project logs.
@@ -997,8 +997,33 @@ Don't edit anything outside log/ (and don't commit). Report back: entries added 
 
 **Result:** central and western New York added as an open area (T-043 follow-up).
 
+### P-019 The narrative before Explore · 2026-12-04 · D-076, D-077, D-078, D-079
+> on page load, the user will be taken through this narrative and then to the final explore… 1 of 12k journeys to explore, each with their own story told through their pension files… native land being ceded, more as time goes on…
+
+**Result:** T-043 master plan; T-044 shell.
+
+### P-020 Less text, documentary map · 2026-12-04 · D-080, D-084
+> (voice note, paraphrased) the flow is way too text heavy; focus on the camera, flyovers and points, text supplementary; documentary mapmaking style.
+
+**Result:** STORY.md v5 keyframes; T-045.
+
+### P-021 Text directly on the map · 2026-12-05 · D-081
+> like this method of text directly on the map… all location points should be read directly on the map.
+
+**Result:** B-062a: places and dates as labels at their points.
+
+### P-022 One click per scene, script narration · 2026-12-06 · D-082
+> (voice note, paraphrased) narration should look handwritten, as a heading above the panel on the right; no individual clicks per stop, one click plays all; "use arrows to navigate".
+
+**Result:** STORY.md v5.1; B-062b.
+
+### P-023 Reading order and closing scenes · 2026-12-06 · D-083, D-084, D-085
+> move narrative text to below the location/date on the map… place and date first, then narrative, then panel box.
+
+**Result:** STORY.md v5.2; B-062c and addendum.
+
 ### B-060 Story v4 wording and numbers · historian · 2026-12-04 · T-043 (pass 1)
-**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · output reviewed by Lara: ☐
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · done · output reviewed by Lara: ☐
 ```text
 Goal: Check the claims story beats 5–8 (v4) will make and draft their wording.
 Context: tasks/T-043-story-mode-master.md (beats table); docs/STORY.md (v3 watchouts 6–9); research/R13-story-v3-wording.md; web/data/story_stats.json (journeys.veterans 11,905; last_residence.veterans 39,134).
@@ -1009,7 +1034,7 @@ Report back: the draft text for beats 5–8 and any claim that can't be supporte
 ```
 
 ### B-061 Story shell · coder · 2026-12-04 · T-044-story-shell.md
-**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · output reviewed by Lara: ☐
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032) · done · output reviewed by Lara: ☐
 ```text
 Goal: Build story mode's shell: the 9 beats at their static end states, step navigation, and handoff to the current Explore map.
 Context: tasks/T-044-story-shell.md (the spec); tasks/T-043-story-mode-master.md (beats + design); docs/STORY.md (Burnham stops table, v3 text as draft); docs/storyboard/burnham/TRANSCRIPTS.md; web/src/main.js, layers/*, config.js, style.css (type rules at the top).
@@ -1020,7 +1045,7 @@ Report back: build status, headless results, and what Lara should click on the d
 ```
 
 ### B-062 Story keyframes v5 · coder · 2026-12-04 · T-045-story-keyframes.md
-**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032); from her v5 rework (P-017) · output reviewed by Lara: ☐
+**Status:** under master plan T-043, approved by Lara 2026-12-04 (D-032); from her v5 rework (P-017) · done · output reviewed by Lara: ☐
 ```text
 Goal: Rebuild story mode as the v5 keyframes K0–K27 with exact copy, documentary-style datelines and labels, real camera flies and auto-playing hop chains.
 Context: tasks/T-045-story-keyframes.md (the spec); docs/STORY.md ("Style: documentary map", "Keyframes v5", Burnham stops); your T-044 build (web/src/story/*, layers/story.js, burnham.json) and its Result in tasks/T-044-story-shell.md.
@@ -1031,7 +1056,7 @@ Report back: build status, headless results, anything in the script that didn't 
 ```
 
 ### B-060a Check v5 keyframe copy · historian (resumed B-060 run) · 2026-12-04 · T-043
-**Status:** under master plan T-043 (D-032) · output reviewed by Lara: ☐
+**Status:** under master plan T-043 (D-032) · done · output reviewed by Lara: ☐
 ```text
 Goal: Check the on-screen copy of the v5 keyframes in docs/STORY.md ("Keyframes v5") for factual and wording risks.
 Do: check K3 (Lexington and Concord, 19 April 1775), K4–K5 (Burnham's enlistment and service summary against research/R14-burnham.md), K21, K23–K26 (esp. K25 "the United States took more and more Native land" and K26 "By 1869 … 39,134 veterans had told where they lived"). For each line say: fine / suggest a change (keep Lara's voice and length) / can't support.
@@ -1041,7 +1066,7 @@ Report back: only the lines that need a change, with the suggested wording.
 ```
 
 ### B-062a Keyframes: places on the map, text upper left · coder (resumed B-062 run) · 2026-12-05 · T-045
-**Status:** under master plan T-043 (D-032); Lara's review of T-045 (2026-12-05) · output reviewed by Lara: ☐
+**Status:** under master plan T-043 (D-032); Lara's review of T-045 (2026-12-05) · done · output reviewed by Lara: ☐
 ```text
 Goal: Move every place and year onto the map at its point, and put all supplementary story text on the map in the upper-left corner.
 Context: Lara liked K21's on-map text (no box, paper halo) and found the lower-left dateline disconnected from the map. docs/STORY.md "Style: documentary map" (updated 2026-12-05) has the new rules; web/src/story/beats.js (dateline fields), layers/story.js, style.css.
@@ -1052,7 +1077,7 @@ Report back: build status, headless pass (no console errors, #k= for every keyfr
 ```
 
 ### B-062b Scenes v5.1: one click per scene, script narration on the right · coder (resumed B-062 run) · 2026-12-06 · T-045
-**Status:** under master plan T-043 (D-032); Lara's review of T-045 (P-018, 2026-12-06) · output reviewed by Lara: ☐
+**Status:** under master plan T-043 (D-032); Lara's review of T-045 (P-018, 2026-12-06) · done · output reviewed by Lara: ☐
 ```text
 Goal: Rebuild the story as the v5.1 scenes S0–S11 (+ S3a): one click per scene, narration in a script face on the right (bottom right for the wide scenes), exact copy from docs/STORY.md.
 Context: docs/STORY.md "Style: documentary map (v5.1)" and "Scenes v5.1" (replaces the K0–K27 table); your T-045 / B-062a build (web/src/story/*, layers/story.js, style.css, index.html).
@@ -1063,7 +1088,7 @@ Report back: build status, headless pass (no console errors, #k= every scene, na
 ```
 
 ### B-062c Scenes v5.2: layout order, IM Fell, cards, new closing scenes · coder (resumed B-062 run) · 2026-12-06 · T-045
-**Status:** under master plan T-043 (D-032); Lara's review of B-062b (P-019, 2026-12-06) · output reviewed by Lara: ☐
+**Status:** under master plan T-043 (D-032); Lara's review of B-062b (P-019, 2026-12-06) · done · output reviewed by Lara: ☐
 ```text
 Goal: Build the v5.2 scenes in docs/STORY.md ("Scenes v5.2"): new copy, reading order place → narration → card, IM Fell narration, cleaner cards, the pre-1784 start for cessions and two closing scenes.
 Context: docs/STORY.md "Scenes v5.2" (table + Cards); your B-062b build. Lara's notes: the --narration-font change didn't work because a second :root rule (style.css ~line 304) overrides her line 10.
@@ -1074,8 +1099,87 @@ Report back: build status, headless pass (no console errors, #k= every scene, no
 ```
 
 ### B-062c addendum · coder (same run) · 2026-12-06 · T-045
-**Status:** Lara's notes during B-062c (P-020) · output reviewed by Lara: ☐
+**Status:** Lara's notes during B-062c (P-020) · done · output reviewed by Lara: ☐
 ```text
 Add to B-062c (STORY.md updated): 1) S3 has no camera move: stay on the S2 view, Lexington stays labelled; the Hartford label grows to full size with "May 1775" under it, at the same level as Lexington's; "The Revolutionary War begins." fades and "At nineteen…" appears beneath, then the service card; 2) the land ad card shows in full, no scrolling (scale crop and type to fit; check at 1024 × 700); 3) S9: no year on screen; 4) in Explore, a "Revisit the story" button where "Skip to explore" was (story chrome position), replaying from S0; it is the one change to Explore's UI.
 ```
 - 2026-12-06 addendum 2 (Lara): S10 footnote adds "and 18,894 widow files, are not mapped" (may change later).
+
+### B-067 End-of-session record · scribe · 2026-12-06 · T-043–T-046 (logged as B-063 when sent; renumbered, B-063 is used by the last-residence session)
+**Status:** CLAUDE.md rule 4 (end of session) · output reviewed by Lara: ☐
+```text
+Goal: Record this session's decisions and sample prompts (story mode, 2026-12-04 → 06).
+Context: tasks/T-043-story-mode-master.md, T-044, T-045 (Result notes), T-046 (next); docs/STORY.md v5.2 (Notes on the copy); research/R15-story-v4-wording.md; log/PROMPTS.md B-060–B-062c (briefs already logged).
+Do: 1) log/DECISIONS.md: story mode before Explore with step-through navigation; script-first workflow, storyboard PNGs superseded; beat 8 kept with lines undrawing into circles; settlement as a reveal, not a timeline; v5 keyframes then v5.1/v5.2 scenes (one click per scene, places and dates on the map, narration in IM Fell English italic set on the map, cards only for evidence); historian copy fixes (K5 two captures, K26 no 1869, K25/S9 "treaty by treaty" wording; "Hartford (now East Hartford)"); S10 footnote (widow files not mapped, may change); Lara's 2026-12-06 calls (wider Vigo zoom OK, S3a may scroll, Revisit reloads); 2) log/PROMPTS.md Sample prompts: P-015 onward for Lara's prompts this session (the T-043 request, the v5 rework, the on-map text note, the v5.1 and v5.2 notes), short quotes + Result lines, as in earlier entries; 3) mark B-060–B-062c statuses.
+Don't: change code, STORY.md or task files; commit.
+Output: edits to log/DECISIONS.md and log/PROMPTS.md.
+Report back: the D- and P- numbers added.
+```
+
+### B-064 Story animation · coder · 2026-12-06 · T-046-story-animation.md
+**Status:** under master plan T-043 (D-032) · output reviewed by Lara: ☐
+```text
+Goal: Animate the settled v5.2 scenes as a map documentary (guns.periscopic.com), per T-046, without changing copy, layout or Explore.
+Context: tasks/T-046-story-animation.md (the spec, animations 1–8); docs/STORY.md "Scenes v5.2"; the T-045 build (web/src/story/*, layers/story.js) and its Result in tasks/T-045-story-keyframes.md.
+Do: 1) add web/src/story/clock.js: one rAF clock that drives per-scene tweens and sets currentTime/reveal/asOf props, cancellable so a click or ← jumps to the end state; 2) build animations 1–7 in order; S7 uses one TripsLayer with per-journey start offsets (random rank, concave curve, ~10 s) and a counter tied to the same clock; 3) put durations and easing in config.js; 4) prefers-reduced-motion and mid-animation clicks land on each scene's end state; 5) keep #k=, Skip, Revisit and toExplore() routes matching a fresh #explore load; 6) run npm run build and a headless Chrome pass (console errors, #k= every scene, S7 frame rate logged via requestAnimationFrame timing, reduced motion emulated).
+Don't: change copy, layout or Explore defaults; add packages (TripsLayer is in @deck.gl/geo-layers; if it isn't installed, stop and report); touch data pipelines; take screenshots; commit.
+Output: edited/new files listed in T-046; a Result section in tasks/T-046-story-animation.md (what was built, S7 fps, anything left out, review list per scene).
+Report back: build status, headless pass results, S7 fps, and the per-scene review list.
+```
+
+### B-065 Verify story animation · tester · 2026-12-06 · T-046-story-animation.md
+**Status:** under master plan T-043 (D-032); T-046 "Done when" · output reviewed by Lara: ☐
+```text
+Goal: Independently verify the B-064 build against T-046 "Done when".
+Context: tasks/T-046-story-animation.md (spec + coder's Result); git diff on web/src (story/*, layers/{story,native,settlements}.js, config.js).
+Do: 1) npm run build; 2) headless Chrome on the dev server with your own script (don't reuse the coder's): console errors across S0→S12, #k= every scene, mid-animation clicks, reduced motion emulated; 3) S7 frame rate via rAF timing; 4) handoff routes (S12, Skip, #k=S12, #explore, Revisit) vs a fresh #explore load; 5) review the diff for Explore-default changes, copy changes, clock leaks (rAF left running after a jump or ←), and ← mid-animation.
+Don't: edit production code (report fixes for the coder); take screenshots; commit.
+Output: a Verification section appended to tasks/T-046-story-animation.md; any regression test scripts under web/tests/ only if the project already has that folder, else scratchpad.
+Report back: pass/fail per Done-when item, S7 fps, and any defects with file:line and root cause.
+```
+
+### B-066 Story pacing · coder · 2026-12-06 · T-047-story-pacing.md
+**Status:** under master plan T-043 (D-032); Lara's review of T-046 (2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Re-pace the story per T-047: quick camera beats, S6+S7 and S11+S12 as single clicks, Burnham's line joining the others, the S12 hitch fixed.
+Context: tasks/T-047-story-pacing.md (changes 1–8); docs/STORY.md "Scenes v5.3"; your T-046 build and the tester's Verification in tasks/T-046-story-animation.md (S12 hitch root cause).
+Do: 1) changes 1–7 in order, timings in config.js; 2) change 8: play S0 → Explore end to end and tune so each scene's text has reading time and no wait is dead; list the final times; 3) keep #k= (S6 → S7, S12 → S11 end), Skip, Revisit, toExplore(), reduced motion, mid-click jumps; 4) npm run build and a headless pass (console, #k=, handoff frame times, S7 fps).
+Don't: change copy (beats.js copy, STORY.md) or Explore; add packages; take screenshots; commit.
+Output: edited files listed in T-047; a Result section in tasks/T-047-story-pacing.md with the timing table and a per-scene review list.
+Report back: build status, headless results, worst handoff frame, the timing table, review list.
+```
+
+- Unlogged: two last-residence briefs (T-047-last-residence-layer), sent as B-063 (data-analyst) and B-064 (coder) at 14:07, are in `log/raw/2026-12-06_agent-briefs.md`. Their numbers clash with the logged B-064 and the T-047 name with T-047-story-pacing (B-066). That session logs them.
+
+### B-067 Verify story pacing · tester · 2026-12-06 · T-047-story-pacing.md
+**Status:** under master plan T-043 (D-032); T-047 "Done when" · output reviewed by Lara: ☐
+```text
+Goal: Independently verify the B-066 build against T-047 "Done when".
+Context: tasks/T-047-story-pacing.md (spec, coder's Result + timing table); git diff on web/src (story/*, layers/story.js, config.js).
+Do: 1) npm run build; 2) your own headless Chrome pass on the real GPU: console errors S0 → Explore, #k= every scene (S6 → S7 end, S11/S12 → Explore), mid-animation clicks and ←, reduced motion; 3) handoff frame times (none over 100 ms) and S7 fps; 4) handoff routes vs a fresh #explore load; 5) diff review: copy unchanged, Explore defaults unchanged, hidden Explore layers in the story not pickable or visible, no clock or timer leaks, the inline fade style cleaned up after handoff.
+Don't: edit production code; take screenshots; commit; stop Lara's own dev servers.
+Output: a Verification section appended to tasks/T-047-story-pacing.md; scripts in scratchpad.
+Report back: pass/fail per Done-when item, worst handoff frame, S7 fps, defects with file:line and root cause.
+```
+
+### B-068 Story pacing rev 2: cutscene timing · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-066 (2026-12-06; B-067 tester stopped, build superseded) · output reviewed by Lara: ☐
+```text
+Goal: Make the story play like a video intro: snappy camera cuts, overlapping text, → always to the next scene (T-047 "Rev 2").
+Context: tasks/T-047-story-pacing.md "Rev 2" (rules 1–5); your B-066 build and timing table.
+Do: 1) rules 1–4, all times in config.js; 2) storyCamera in main.js: linear/ease-out interpolation, no zoom arc; 3) → mid-animation goes to the next scene (end-state jumps stay for #k= and reduced motion); 4) update the timing table; 5) npm run build and a quick headless pass (console, #k=, handoff frame times, → spam through S0 → Explore without errors or stuck state).
+Don't: change copy or Explore (main.js: storyCamera only); add packages; take screenshots; commit; stop Lara's dev servers.
+Output: edited files; T-047 Result updated with the rev 2 timing table and review list.
+Report back: build status, headless results, the new timing table.
+```
+
+### B-069 Verify story pacing rev 2 · tester · 2026-12-06 · T-047-story-pacing.md
+**Status:** under master plan T-043 (D-032); T-047 "Done when" (replaces stopped B-067) · output reviewed by Lara: ☐
+```text
+Goal: Independently verify the B-068 build against T-047 "Done when" and Rev 2.
+Context: tasks/T-047-story-pacing.md (spec, Rev 2, "Result, rev 2"); git diff on web/src (story/*, layers/*, config.js, main.js storyCamera).
+Do: 1) npm run build; 2) your own headless Chrome pass on the real GPU: console errors S0 → Explore, #k= every scene, → mid-animation cuts to the next scene, ← mid-animation, → spam, reduced motion; 3) handoff frame times (none over 100 ms) and S7 fps; 4) handoff routes vs a fresh #explore load; 5) diff review: copy unchanged, Explore unchanged (main.js: storyCamera only), hidden Explore layers not visible or pickable during the story, no clock or timer leaks.
+Don't: edit production code; take screenshots; commit; stop Lara's dev servers; leave your own vite or Chrome running.
+Output: a Verification section appended to tasks/T-047-story-pacing.md.
+Report back: pass/fail per Done-when item, worst handoff frame, S7 fps, defects with file:line and root cause.
+```

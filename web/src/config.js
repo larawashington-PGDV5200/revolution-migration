@@ -138,21 +138,47 @@ export const COUNTY_POP = {
   edge: [252, 249, 242, 150],
 };
 
-// T-044 / T-045 story mode (before Explore): the keyframes K0–K27 in docs/STORY.md v5, at their end states (stroke, counter,
-// fill and year animation come in T-046). Times in ms.
+// T-044 / T-045 story mode (before Explore): the scenes of docs/STORY.md (v5.3 pacing, T-047). Times in ms.
 // step: one click keyframe per wheel or swipe gesture, then a lock of step.lock (extended by step.tail while the gesture's
-// inertia keeps firing), so one flick never skips two. fly: camera times (push = slow push-in, hop = flyover between his
-// stops, pull = long pull-back). hold: how long an auto keyframe stays before the next plays. zoom: close views.
-// line: his line, a little heavier than the Explore lines (TIERS.base 0.75). fade: the journeys under the settlement (K24).
+// inertia keeps firing), so one flick never skips two. fly: camera times (push = push-in to Hartford, nudge = a short move,
+// seaboard = S4's pull-out, hop = flyover between his stops, pull = pull-back from Vigo, S7). T-047 rev 2 (cutscene pacing):
+// camera moves are cuts, 400–700 ms, eased out on a straight line (main.js storyCamera); hops ≤ 300 ms, holds ≤ 350 ms. hold: how long a step stays before the next plays (hop = at each flyover stop, edgar = the
+// longer hold at Edgar, May 1832; grey = S9, after the grey east is in, before the cessions). stagger: label → narration → card after
+// the camera arrives (rev 2: ≤ 150 ms, text overlaps the landing). zoom: close views. line: his line, a little heavier than the Explore lines (TIERS.base 0.75).
+// fade: the journeys under the settlement (S8; T-047: 0 = gone before the counties fill).
 export const STORY = {
   step: { lock: 700, tail: 250, minDelta: 4, swipe: 40 },
-  fly: { push: 3000, nudge: 1500, seaboard: 2200, hop: 1200, pull: 3000 },
-  hold: 1500,
+  fly: { push: 650, nudge: 450, seaboard: 500, hop: 280, pull: 550 },
+  hold: { hop: 300, edgar: 350, grey: 100 },
+  stagger: 120,
+  jump: 400, // ← (or a resize) flies to the scene's end state in this time
   zoom: { home: 7.2, lexington: 6.7, hop: 6, settle: 7 },
-  seaboard: [-84, 31.5, -69.5, 43.5], // K6: the eastern seaboard (west, south, east, north)
-  lexington: [-71.23, 42.45], // K3
+  seaboard: [-84, 31.5, -69.5, 43.5], // S4: the eastern seaboard (west, south, east, north)
+  lexington: [-71.23, 42.45], // S2
   line: { width: 1.75, point: 2.5 },
-  fade: { settlement: 0.3 },
-  last: { min: 1.5, per: 1.0 }, // K26 circles, radius px = min + per × √veterans
-  ad: { radius: 13 }, // K13: the 1777 ad's ring around Buckingham
+  fade: { settlement: 0 },
+  last: { min: 1.5, per: 1.0 }, // S10 circles, radius px = min + per × √veterans
+  ad: { radius: 13 }, // S4: the 1777 ad's ring around Buckingham
+  // T-046 animations (story/clock.js; ms; ease = a name in clock.js EASE). Under prefers-reduced-motion every scene opens at
+  // its end state, and a click mid-animation jumps there.
+  anim: {
+    fadeLines: { ease: 'inOut' }, // S1: every line fades out over the push-in (fly.push)
+    hop: { ease: 'inOut' }, // S4, S5: his stroke draws over each hop's fly (fly.hop); the label comes as it reaches the point
+    pulse: { ms: 1100, ease: 'out', grow: 16 }, // S3: Hartford's point pulses once (a ring grows by `grow` px and fades)
+    // T-047 S7: over the pull-back (fly.pull) his line eases to a plain base-tier line, his points and labels fade.
+    plain: { ease: 'inOut' },
+    // S7: every line draws in. Each journey gets a random rank (seeded, the same every time); its start is
+    // span × rank^(1 / power), so a few start slowly, then the flood. Each move draws in `move` ms, a journey in at most
+    // maxDraw. The headline counts the journeys started. Total ≈ span + maxDraw.
+    draw: { span: 3000, move: 250, maxDraw: 1000, power: 3, seed: 1775 },
+    fadeTo: { ease: 'inOut' }, // S8: the lines fade out over the camera's move (fly.nudge), before the fill
+    reveal: { ms: 2000, paper: 0.15, each: 0.3 }, // S8: counties go paper (first 15%), then each class fills, light first
+    grey: { ms: 300, ease: 'inOut' }, // S9: the settlement fades out, the grey east fades in
+    cede: { ms: 3000, ease: 'inOut', fadeIn: 1.5 }, // S9: asOf runs 1784 → 1840; a cession fades in over fadeIn years
+    retire: { ms: 1200, ease: 'inOut' }, // S10: the Native land fades out as the last-residence circles grow
+    // T-047 S11 → Explore, one click: S11's text shows; the circles shrink (shrink); every line draws back in (draw) and the
+    // camera eases to the Explore view (camera); the text holds (read), then the story UI fades out as the Explore UI fades in
+    // (out). Explore takes over at read + out.
+    handoff: { shrink: 1000, draw: 3000, camera: 700, read: 3000, out: 1000, ease: 'inOut', drawEase: 'out' },
+  },
 };

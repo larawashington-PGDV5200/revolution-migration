@@ -477,3 +477,74 @@ D-001–D-003 were written after the fact (2026-10-30).
 - `web/data/urban_places.json` is no longer loaded; Lara to delete or keep.
 - `web/data/before_1784.topojson` was extracted from `archive/v2-exploded/data/native_land.topojson` plus a one-off shapely step. Re-extract it if C01 is re-run.
 - Uncertainty hatching for the pre-1784 zone: offered to Lara, not decided.
+
+## D-076 Story mode before Explore, step-through · 2026-12-04
+**Why:** Lara (P-019): on page load, take the reader through one veteran's story to the wider picture, then to Explore.
+**Decided:** `state.mode` story → explore. One step per arrow key, click or scroll gesture; ← goes back; "Skip to explore" and `#explore` skip the story. Explore itself is unchanged.
+**Rejected:** scroll-driven scrollytelling (Lara chose step-through).
+**In → out:** D-072 to D-075 (Explore as built) → T-043 master plan, T-044 shell
+**Prompt:** P-019
+
+## D-077 Script first; storyboard frames superseded · 2026-12-04
+**Why:** the storyboard PNGs (2026-12-03) predate the current UI (one line colour, no towns, new settlement and cession ramps).
+**Decided:** `docs/STORY.md` is the single source for copy, camera and map state; the story is built live in the app. `docs/storyboard/STORYBOARD.md` points to it; the frames are kept, not re-rendered.
+**In → out:** D-053 → `docs/STORY.md`, T-044, T-045
+**Prompt:** P-019
+
+## D-078 Last-residence scene kept; lines undraw into circles · 2026-12-04
+**Why:** Lara (P-019): the closing data overview stays; "lines should disappear to the circles (get undrawn) … then to explore where the lines appear again."
+**Decided:** the journeys undraw into their last stop as the last-residence circles grow; in Explore the lines draw back in.
+**In → out:** D-076 → T-043 (scene S10), T-046
+**Prompt:** P-019
+
+## D-079 Settlement shown as a reveal, not a timeline · 2026-12-04
+**Why:** 640 counties changed borders over the period, so a census-by-census timeline would mislead.
+**Decided:** counties fill from paper to their 1840 class, light classes first. No years on screen.
+**In → out:** D-070 → T-043, T-046
+**Prompt:** P-019
+
+## D-080 Story v5: less text, documentary map · 2026-12-04
+**Why:** Lara (P-020): the first pass was too text-heavy; the camera, flyovers and points carry the story, text is supplementary.
+**Decided:** keyframes with exact copy in STORY.md; flyovers through Burnham's stops with place labels only; state-only places go to a point in the state; the copy and keyframes are settled before animation.
+**In → out:** D-077 → STORY.md v5, T-045
+**Prompt:** P-020
+
+## D-081 Places and dates on the map · 2026-12-05
+**Why:** Lara (P-021) liked text set directly on the map; the lower-left dateline felt disconnected from it.
+**Decided:** each place and its date are a label at the point on the map; the dateline box is gone.
+**In → out:** D-080 → T-045 (B-062a)
+**Prompt:** P-021
+
+## D-082 Scenes v5.1: one click per scene, script narration · 2026-12-06
+**Why:** Lara (P-022): too many clicks; the narration should read like a storybook, next to the map.
+**Decided:** one click per scene; label → narration → card play on their own; the flyovers (S4, S5) play from one click; a click mid-scene jumps to its end. Title card reworked, "Use arrow keys to navigate".
+**In → out:** D-081 → STORY.md v5.1, T-045 (B-062b)
+**Prompt:** P-022
+
+## D-083 Scenes v5.2: reading order, IM Fell, cards, closing scenes · 2026-12-06
+**Why:** Lara (P-023): read place and date first, then narration, then the card, left to right and top to bottom.
+**Decided:** narration in IM Fell English, set under the label in the bottom-right half; `--narration-font` declared once (a second `:root` rule had overridden Lara's edit). Cards show only the quoted passage, no highlight; ad selling phrases in EB Garamond 600, ad card without scroll. S3 has no camera move. S9 starts from the grey pre-1784 east, no year shown. New closing scenes S10–S12. Explore gets a "Revisit the story" button where "Skip to explore" was.
+**In → out:** D-082, D-074 → STORY.md v5.2, T-045 (B-062c), T-046
+**Prompt:** P-023
+
+## D-084 Historian copy fixes · 2026-12-04 to 06
+**Why:** R15 (B-060, B-060a) checked the on-screen claims.
+**Decided:** "twice captured at sea, imprisoned, and exchanged" (two captures, not one); "By 1869 … last of these pension files" dropped (widow files run later); Lara's 39,104 corrected to 39,134; Burnham's last stop is Vigo, Indiana; "Hartford (now East Hartford)".
+**In → out:** R14, R15 → STORY.md v5.2
+**Prompt:** P-020, P-023
+
+## D-085 S10 footnote: what the circles leave out · 2026-12-06
+**Why:** Lara's call.
+**Decided:** footnote: of 78,745 files, the circles show the 39,134 veterans placed to a town or county; 6,809 placed only to a state and 18,894 widow files are not mapped. The widow-file exclusion may change later.
+**In → out:** D-078 → STORY.md v5.2 (S10)
+**Prompt:** P-023
+
+## D-086 Three calls on the v5.2 build · 2026-12-06
+**Why:** Lara's call.
+**Decided:** Vigo's wider zoom in S5 is fine; S3a may scroll at small windows; "Revisit the story" reloads the page.
+**In → out:** D-083 → T-046
+
+## Open (retro owed) · session 2026-12-04 to 06
+- S4 and S5 narration is placeholder copy for Lara to refine.
+- Narrow screens are untested.
+- Prompt numbers: B-062 to B-062c cite P-017 to P-020 as sent; this session's prompts are logged as P-019 to P-023 (P-017 and P-018 were already the Native-land prompts). P-015 stays empty.
