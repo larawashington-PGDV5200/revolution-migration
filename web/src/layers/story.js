@@ -51,15 +51,18 @@ function placeLabels(view, items, obstacles) {
     const [x, y] = v.project(at);
     return [x - r, y - r, x + r, y + r];
   });
+  const offWin = (q) => q[0] < 4 || q[2] > view.width - 4; // a side that would run off the window is the last resort
   const hits = (q) => boxes.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]);
   const out = [];
   for (const it of items) {
     const [x, y] = v.project(it.at);
     let placed = null;
-    for (const side of it.sides) {
+    const inside = x > 0 && x < view.width; // labels of points off screen: no window test
+    const order = [...it.sides.map((s) => [s, true]), ...it.sides.map((s) => [s, false])];
+    for (const [side, strict] of order) {
       const x0 = side > 0 ? x + it.gap : x - it.gap - it.w;
       const q = [x0, y + it.dy, x0 + it.w, y + it.dy + it.h];
-      if (!hits(q)) {
+      if (!hits(q) && !(strict && inside && offWin(q))) {
         placed = { ...it, side };
         boxes.push(q);
         break;
@@ -109,8 +112,10 @@ function burnhamLayers(b, m, view) {
   // B-062a: the current place is read at its point: its name in spaced caps beside the point, its year under it in EB Garamond
   // numerals (only where the file gives one). S2: Lexington is the current place; East Hartford drops to a muted label. S4
   // (mute): his point keeps only a small roman label. B-062c: no label over a point or the ad ring (placeLabels).
-  const muted = m.lexington || m.mute ? [current, ...earlier] : earlier;
-  const at = m.lexington ? STORY.lexington : current.position;
+  // S3: Lexington keeps its full label (m.lexington = { place, date }) while Hartford is the current place.
+  const lexCurrent = m.lexington === true;
+  const muted = lexCurrent || m.mute ? [current, ...earlier] : earlier;
+  const at = lexCurrent ? STORY.lexington : current.position;
   const side = labelSide(b, current, m);
   const ring = m.ad && current.county === 'Buckingham Co., VA';
   const obstacles = [
@@ -118,14 +123,16 @@ function burnhamLayers(b, m, view) {
     ...(m.ad ? [{ at: adStop(b).position, r: STORY.ad.radius + 2 }] : []),
   ];
   const items = [];
-  if (m.current && !m.mute) {
-    const text = spaced(m.current);
-    const w = Math.max(textWidth(text, `500 ${CAPS_SIZE}px Jost`), m.year ? textWidth(m.year, `${YEAR_SIZE}px "EB Garamond"`) : 0);
-    items.push({
-      at, text, year: m.year, w, h: m.year ? 9 + YEAR_SIZE * 1.15 + CAPS_SIZE / 2 : CAPS_SIZE, dy: -CAPS_SIZE / 2,
-      gap: ring ? RING_GAP : LABEL_GAP, sides: [side, -side], keep: true, current: true,
-    });
-  }
+  const full = (pos, name, year, gap, sides) => {
+    const text = spaced(name);
+    const w = Math.max(textWidth(text, `500 ${CAPS_SIZE}px Jost`), year ? textWidth(year, `${YEAR_SIZE}px "EB Garamond"`) : 0);
+    return {
+      at: pos, text, year, w, h: year ? 9 + YEAR_SIZE * 1.15 + CAPS_SIZE / 2 : CAPS_SIZE, dy: -CAPS_SIZE / 2,
+      gap, sides, keep: true, current: true,
+    };
+  };
+  if (m.lexington && !lexCurrent) items.push(full(STORY.lexington, m.lexington.place, m.lexington.date, LABEL_GAP, [1, -1]));
+  if (m.current && !m.mute) items.push(full(at, m.current, m.year, ring ? RING_GAP : LABEL_GAP, [side, -side]));
   for (const s of muted) {
     items.push({
       at: s.position, text: s.label, w: textWidth(s.label, `${MUTED_SIZE}px "EB Garamond"`), h: MUTED_SIZE, dy: -MUTED_SIZE / 2,
@@ -173,10 +180,10 @@ function burnhamLayers(b, m, view) {
       outlineWidth: haloWidth(CAPS_SIZE, 3),
       updateTriggers: { getTextAnchor: key, getPixelOffset: key },
     }));
-    if (m.year) {
+    if (placeLabel.some((it) => it.year)) {
       layers.push(new TextLayer({
         id: 'story-label-year',
-        data: placeLabel,
+        data: placeLabel.filter((it) => it.year),
         getPosition: (it) => it.at,
         getText: (it) => it.year,
         getSize: YEAR_SIZE,

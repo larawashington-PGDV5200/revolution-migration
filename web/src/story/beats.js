@@ -3,7 +3,8 @@
 // STORY.md (S4 and S5 narration are marked placeholder there): edit them there first, then here (or here directly). Quotes and
 // transcriptions: docs/storyboard/burnham/TRANSCRIPTS.md (his spelling kept). {name} placeholders are counts filled from the data
 // in story.js: journeys = 11,905 (story_stats.json), veterans = 39,134 (the sum of last_residence.json), files = 78,745 and
-// stateOnly = 6,809 (story_stats.json files.total and last_residence.not_placed_state_only.veteran).
+// stateOnly = 6,809 and widowFiles = 18,894 (story_stats.json files.total, last_residence.not_placed_state_only.veteran and
+// last_residence.widow_files).
 // Type rules: titles of ships and papers set roman (italic is only for quotes and the narration face); spaced caps only for place
 // labels; heavier weight only on the title card and the ad's selling phrases (Lara's exception, v5.2).
 //   scene:  { id, copy, title? (S0: the title card from copy), steps: (copy) => [...], optional? (S3a), handoff? (S12) }
@@ -12,7 +13,8 @@
 //   camera: { kind: 'bounds' | 'stop' | 'box' | 'lexington' | 'settled', n?, zoom?, box?, ms }  ('settled' = every county with
 //           settlement data, S8–S11)
 //   map:    what layers/story.js draws: journeys (opacity | 'settlement'), upTo (his stops so far), labels (earlier stops), current
-//           (the place label at the current stop, spaced caps) and year (its date under it), lexington, mute, ad, settlement,
+//           (the place label at the current stop, spaced caps) and year (its date under it), lexington (true: Lexington is the
+//           current place; { place, date }: it keeps its full label beside his, S3), mute, ad, settlement,
 //           before1784 (the grey east, as Explore), cessions (true | 'fade'), last (true | 'soft')
 //   narr:   our narration in the narration face: { at: 'side' (Burnham scenes: under the place label, bottom-right half, its card
 //           under it) | 'wide' (S7–S11: bottom right), head?, body?, small? (a footnote), num? }
@@ -55,6 +57,8 @@ const hop = (n, current, extra = {}, wait = hold) => ({
   wait, fly: { kind: 'stop', n, zoom: zoom.hop, ms: fly.hop }, map: { upTo: n, labels: true, current, ...extra },
 });
 
+// S3, S3a: Lexington's label stays (full size) while Hartford is the current place.
+const LEXINGTON = { place: 'LEXINGTON AND CONCORD, MASSACHUSETTS', date: '19 April 1775' };
 const SERVICE = {
   place: 'HARTFORD (NOW EAST HARTFORD)', date: 'May 1775',
   narr: 'At nineteen, Burnham enlists as a drummer in Captain George Pitkin’s company.',
@@ -84,14 +88,14 @@ const RAW = [
   },
   {
     id: 'S2',
-    copy: { place: 'LEXINGTON AND CONCORD, MASSACHUSETTS', date: '19 April 1775', narr: 'The Revolutionary War begins.' },
+    copy: { ...LEXINGTON, narr: 'The Revolutionary War begins.' },
     steps: (c) => [
       { wait: 0, fly: { kind: 'lexington', ms: fly.nudge }, map: { upTo: 1, lexington: true, current: c.place, year: c.date } },
       { wait: STAGGER, narr: { at: 'side', body: c.narr } },
     ],
   },
   {
-    id: 'S3', // the pulse: T-046
+    id: 'S3', // no camera move: the S2 view; Lexington keeps its label, Hartford's grows to full size (the pulse: T-046)
     copy: {
       ...SERVICE,
       card: 'He served until 1779, on land and at sea. He was burned when his fireship attacked British warships, and swam two miles to shore. Then, he was captured twice at sea, imprisoned, and exchanged.',
@@ -99,7 +103,7 @@ const RAW = [
       button: 'Read more about his service',
     },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'stop', n: 1, zoom: zoom.home, ms: fly.nudge }, map: { upTo: 1, current: c.place, year: c.date } },
+      { wait: 0, fly: { kind: 'lexington', ms: 0 }, map: { upTo: 1, current: c.place, year: c.date, lexington: LEXINGTON } },
       { wait: STAGGER, narr: { at: 'side', body: c.narr } },
       { wait: STAGGER, card: serviceCard(c) },
     ],
@@ -109,7 +113,7 @@ const RAW = [
     id: 'S3a', optional: true,
     copy: { ...SERVICE, head: 'From his declaration', back: 'Back to the story' },
     steps: (c) => [
-      { wait: 0, fly: { kind: 'stop', n: 1, zoom: zoom.home, ms: 0 }, map: { upTo: 1, current: c.place, year: c.date },
+      { wait: 0, fly: { kind: 'lexington', ms: 0 }, map: { upTo: 1, current: c.place, year: c.date, lexington: LEXINGTON },
         narr: { at: 'side', body: c.narr },
         card: `<h3 class="label s-head">${c.head}</h3>
       <ol class="s-timeline">
@@ -180,23 +184,22 @@ const RAW = [
     ],
   },
   {
-    id: 'S9', // the grey east taken before 1784 first, then the cessions (year by year in T-046; for now their 1840 end state)
+    id: 'S9', // the grey east taken before 1784 first, then the cessions (year by year in T-046; for now their 1840 end state; no year on screen)
     copy: {
-      year: '1840',
       head: 'Native American land cessions',
       narr: 'Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes.',
     },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: true } },
       { wait: hold, map: { before1784: true, cessions: true } },
-      { wait: STAGGER, narr: { at: 'wide', num: c.year, head: c.head, body: c.narr } },
+      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
     ],
   },
   {
     id: 'S10', // the cession colours fade, then the circles (the undraw into circles: T-046)
     copy: {
       narr: 'Through the pension files, we have records of where {veterans} veterans lived.¹',
-      note: '¹ Of {files} files in the collection, the circles show the {veterans} veterans whose last home can be placed in a town or county. Another {stateOnly} veterans are placed only to a state and are not mapped.',
+      note: '¹ Of {files} files in the collection, the circles show the {veterans} veterans whose last home can be placed in a town or county. Another {stateOnly} veterans placed only to a state, and {widowFiles} widow files, are not mapped.',
     },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: 'fade', cessions: 'fade' } },

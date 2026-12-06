@@ -56,9 +56,10 @@
       <div class="bar"><span class="crumb"></span><button type="button" class="close" aria-label="Close panel">×</button></div>
     </aside>
 
-    <!-- T-044 / T-045 / B-062b: story mode (src/story/story.js), the scenes S0–S11 of docs/STORY.md v5.1, shown on load before
+    <!-- T-044 / T-045 / B-062c: story mode (src/story/story.js), the scenes S0–S12 of docs/STORY.md v5.2, shown on load before
          Explore; #explore skips it, #k=S4 opens a scene. Chrome: the progress marks (upper left) and Skip. Narration (our voice,
-         script face) sits on the map: right, over its evidence card (S1–S5), or bottom right (S7–S10). -->
+         the narration face) sits on the map: under the place label with its evidence card under it (Burnham scenes), or bottom
+         right (S7–S11). -->
     <div id="story" hidden>
       <div id="story-title" class="s-fade" role="button" tabindex="-1">
         <h1></h1><p class="sub"></p><p class="cue"></p>
@@ -71,6 +72,8 @@
       <div id="story-narr-wide" class="s-fade s-halo s-narr" aria-live="polite"></div>
       <button id="story-skip" type="button" class="link">Skip to explore</button>
     </div>
+    <!-- B-062c: in Explore, where Skip was: replays the story from S0 (the one story control in Explore's UI) -->
+    <button id="story-revisit" type="button" class="link">Revisit the story</button>
 
     <!-- T-036: page viewer, src/viewer.js -->
     <dialog id="viewer" aria-labelledby="viewer-caption">

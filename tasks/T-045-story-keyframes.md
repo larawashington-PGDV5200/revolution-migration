@@ -217,3 +217,57 @@ check finds every quoted string of the scenes table verbatim in `beats.js` (S4 a
 - S7: all the lines, "11,905" and the narration bottom right.
 - S8, S9, S10: settlement, the cessions with "1840", the last-residence circles, each with its narration bottom right.
 - Font: to compare, set `--narration-font: 'IM Fell English', serif` at the top of the story section in `web/src/style.css`.
+
+### B-062c (2026-12-06): scenes v5.2
+**What changed** (`web/src/story/beats.js`, `story.js`, `web/src/layers/story.js`, `web/src/style.css`, `web/index.html`)
+- Copy: v5.2 verbatim, S0–S12. Each scene now has a `copy` object in `beats.js` (the words only), so copy edits don't touch
+  the steps. S9 shows no year. Footnote figures come from the data (78,745; 39,134; 6,809), not typed in.
+- Narration face: IM Fell English, roman and italic loaded, narration set in the italic. The second `--narration-font` (the one
+  that overrode Lara's line) is gone: line 10 of `style.css` is the only place it's set. Petit Formal Script is no longer imported.
+- Title card: opaque paper, slight drop shadow, subtitle in regular weight, ← → key icons before "Use arrow keys to navigate".
+- Reading order: the camera puts his current point upper left of centre (32% across, 27% down); the narration starts under it in
+  the bottom-right half, with the card under the narration. If his line would run under them, the camera zooms out half a step
+  at a time, then moves the point further up and left. S5 at Vigo ends at zoom 5 to clear the line. Wide scenes keep the
+  narration bottom right.
+- S2 and S3: one view, Hartford at the point's place with Lexington up and to the right, so both labels sit above the narration.
+  S3 doesn't move the camera. Lexington keeps its full label, and Hartford gets a full label with "May 1775".
+- Labels: a real paper halo (about 3 px; the old outline was under 1 px). Each label checks its sides in the target view: no label
+  covers a point, the Buckingham ad ring (the label sits 20 px from its centre) or another label. A muted label with no free side
+  is dropped.
+- Cards: only the quoted passage, as running text, with no highlight. Birth, fireship and reason crops are trimmed to the
+  passage's lines (bands read from the scans' ink rows). The ad keeps the top of the ad, with its selling phrases in EB Garamond
+  600. The ad card fits without scrolling: its crop shrinks first, and its type scales with window height.
+- S8–S11: the camera fits every county with settlement data (`matched` in counties_1840), kept clear of the narration. In S9 the
+  grey before-1784 area shows first (as Explore draws it, open areas too), then the cessions. In S10 both fade, then the
+  circles and the footnote appear. In S11 the circles soften under the closing text.
+- S12: the camera eases to Explore's opening view while the story UI fades out and Explore's fades in, then Explore takes over.
+  The view matches a fresh `#explore`, so nothing jumps.
+- Explore: "Revisit the story", top right where Skip was, reloads the page without the hash, so the story plays from S0. This is
+  the one change to Explore's UI.
+
+**How it was tested** (headless Chrome on `npm run dev`, no screenshots)
+- `npm run build` passes. No console errors in any run.
+- `#k=` for every scene (S0–S11, S3a) at 1440 × 900, 1280 × 720 and 1024 × 700. Narration and card stay inside the window and
+  don't overlap. His line and points stay clear of the narration and card. Every label (measured with its font) is inside the
+  window, clear of points, the ad ring, other labels and the text. Labels sit above the narration, and the narration above the
+  card. No card scrolls, except S3a at 1024 × 700 (see below).
+- S2 → S3 leaves the camera where it is. One click per scene, S0 → S12, ends in Explore. S12 by clicks, Skip, `#k=S12` and a
+  typed `#explore` all give the same Explore state (view included) as a fresh `#explore` load. Mid-scene click, ←, S3a, a
+  trackpad flick and Revisit (Skip → Revisit → S0) all work.
+- Copy check: every quoted string in the v5.2 table is in `beats.js` once the counts are filled in.
+
+**Open**
+- S3a (the service timeline) still scrolls at 1024 × 700, by about 170 px. It fits at 1280 × 720 and above.
+- The S12 fade could not be timed headless: the transitions start, but headless Chrome draws too few frames to play them.
+- During playback on a slow machine, a label can still appear a moment before the camera settles (steps are timed).
+- Narrow screens (≤ 700 px) not tested.
+
+**Review list (Lara: `cd web && npm run dev`; arrow keys; `#k=S4` opens a scene, `#k=S12` opens Explore)**
+- S0: opaque title card, shadow, regular subtitle, the ← → keys.
+- S1: Hartford upper left, its label and date, then the narration under it to the right, then the birth card with its trimmed crop.
+- S2 → S3: no camera move. Both labels stay full size, the narration swaps, then the service card with "From his declaration".
+- S4: the halo on the labels over state lines; the Buckingham label clear of the blue ring; the ad card in full at 1024 × 700.
+- S5: the flyover; Vigo ends further out (zoom 5) to keep his line clear of the card.
+- S8: the zoom-out to every county with settlement data. S9: grey first, then the cessions, no year. S10: faded cessions,
+  the circles, ¹ and the footnote. S11: the closing text over softer circles.
+- S12: the ease to Explore and the fade-in; "Revisit the story" top right, which replays from S0.

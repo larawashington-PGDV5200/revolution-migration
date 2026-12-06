@@ -30,6 +30,7 @@ const counts = ({ stats, last }) => ({
   veterans: n(last.reduce((s, d) => s + d.n_veterans, 0)),
   files: n(stats.files.total),
   stateOnly: n(stats.last_residence.not_placed_state_only.veteran),
+  widowFiles: n(stats.last_residence.widow_files),
 });
 // Where the camera puts his current point (share of the window): upper left of centre. style.css #story-side starts under it
 // (top: 27vh + 64px). Narrow windows: top centre, over the bottom sheet.
@@ -56,6 +57,11 @@ function settledData(pop) {
   };
   return settled;
 }
+// Explore's "Revisit the story" (index.html, Skip's place): the page again without #explore, so the story plays from S0.
+document.getElementById('story-revisit')?.addEventListener('click', () => {
+  history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+});
 // While the camera flies, his line stays as it was but its labels go; anything else (S0's lines) goes at once.
 const inFlight = (m) => (m?.upTo ? { upTo: m.upTo, labels: m.labels } : {});
 
@@ -153,8 +159,9 @@ export function initStory(state, data, { render, camera, toExplore }) {
   }
   function target(c) {
     if (c.kind === 'stop') return stopView(stopAt(c.n), c.zoom, burnhamPath(state.story.burnham, c.n));
-    // S2: Lexington is the current point, Hartford (his point) down and to the left of it.
-    if (c.kind === 'lexington') return stopView(STORY.lexington, STORY.zoom.lexington, [stopAt(1)]);
+    // S2, S3 (one view): Hartford, the lower of the two, at the point's place; Lexington up and to the right of it, so both labels
+    // sit above the narration.
+    if (c.kind === 'lexington') return stopView(stopAt(1), STORY.zoom.lexington, [STORY.lexington]);
     // S4: the seaboard, left of the block.
     if (c.kind === 'box') return fit(c.box, 24, undefined, narrow.matches ? {} : { right: W() - rect(side)[0] });
     if (c.kind === 'settled') {

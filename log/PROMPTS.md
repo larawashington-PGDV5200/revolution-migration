@@ -1078,3 +1078,4 @@ Report back: build status, headless pass (no console errors, #k= every scene, no
 ```text
 Add to B-062c (STORY.md updated): 1) S3 has no camera move: stay on the S2 view, Lexington stays labelled; the Hartford label grows to full size with "May 1775" under it, at the same level as Lexington's; "The Revolutionary War begins." fades and "At nineteen…" appears beneath, then the service card; 2) the land ad card shows in full, no scrolling (scale crop and type to fit; check at 1024 × 700); 3) S9: no year on screen; 4) in Explore, a "Revisit the story" button where "Skip to explore" was (story chrome position), replaying from S0; it is the one change to Explore's UI.
 ```
+- 2026-12-06 addendum 2 (Lara): S10 footnote adds "and 18,894 widow files, are not mapped" (may change later).

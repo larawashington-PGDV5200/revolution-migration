@@ -307,8 +307,10 @@ body.story #panel, body.story #county, body.story #drawer { display: none; }
 #story[hidden] { display: none; }
 /* S12: the story UI fades out while the Explore UI fades in, over the camera's ease (story.js handoff sets --s-handoff). */
 body.s-out #story { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
-body.s-out #panel, body.s-out #county, body.s-out #drawer { opacity: 0; }
-body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer { opacity: 1; transition: opacity var(--s-handoff, 1s) ease; }
+body.s-out #panel, body.s-out #county, body.s-out #drawer, body.s-out #story-revisit { opacity: 0; }
+body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer, body.s-out.s-in #story-revisit {
+  opacity: 1; transition: opacity var(--s-handoff, 1s) ease;
+}
 /* Copy fades in as a scene plays (story.js staggers label → narration → card). */
 .s-fade { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
 .s-fade.on { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
@@ -379,8 +381,14 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer { opaci
 .s-crop img { display: block; width: 100%; height: auto; }
 .s-crop.trim { aspect-ratio: var(--ar); }
 .s-crop.trim img { height: 100%; object-fit: cover; object-position: 50% var(--y); }
-.s-fig.ad-fig .s-crop { max-height: 240px; }
+/* The ad card shows in full, no scrolling (v5.2): the card is a column, the ad's crop (the top of the ad) gives way first and its
+   type scales with the window height. */
+#story-card:has(.ad-fig) { display: flex; flex-direction: column; overflow: hidden; }
+.s-fig.ad-fig { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin-top: 0; }
+.s-fig.ad-fig .s-crop { flex: 0 1 auto; min-height: 72px; max-height: 240px; }
 .s-fig.ad-fig .s-crop img { width: 70%; margin: 0 auto; }
+.s-fig.ad-fig blockquote, .s-fig.ad-fig figcaption { flex: none; }
+.s-fig.ad-fig blockquote { font-size: clamp(13px, 2vh, 15px); line-height: 1.4; }
 .s-fig blockquote { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
 .s-fig blockquote.big { font-size: 18px; line-height: 1.35; color: var(--ink); }
 .s-fig .sell { font-weight: 600; } /* the ad's selling phrases (Lara's exception to the no-bold rule, v5.2) */
@@ -394,13 +402,17 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer { opaci
 #story-marks li { width: 14px; height: 2px; background: var(--rule-2); transition: background 0.3s; }
 #story-marks li.on { background: #b08a70; }
 #story-marks li.now { background: var(--rust); }
-#story-skip {
+#story-skip, #story-revisit {
   position: absolute; top: 14px; right: 16px; z-index: 6; padding: 4px 8px; font-size: var(--fs-small);
   background: rgba(252, 249, 242, 0.92); border: 1px solid var(--rule); text-decoration: underline;
 }
-.s-more:focus-visible, #story-skip:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+/* Explore: "Revisit the story" in Skip's place, under the right-hand panels when they open. */
+#story-revisit { z-index: 2; }
+body.story #story-revisit { display: none; }
+.s-more:focus-visible, #story-skip:focus-visible, #story-revisit:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .s-fade, .s-fade.on, #story-marks li, body.s-out #story, body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer { transition: none; }
+  .s-fade, .s-fade.on, #story-marks li, body.s-out #story, body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer,
+  body.s-out.s-in #story-revisit { transition: none; }
 }
 /* Narrow screens: the narration and card are a bottom sheet; the point sits at the top (story.js PT_NARROW). */
 @media (max-width: 700px) {
