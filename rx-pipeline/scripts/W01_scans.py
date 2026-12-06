@@ -52,12 +52,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--residents", action="store_true",
+                    help="T-047: also scan the one-place veterans of residents.json (j = 0); existing entries in --out are kept as they are")
     a = ap.parse_args()
 
     journeys = json.loads((a.src / "journeys_county.json").read_text())["journeys"]
     naids = sorted({str(j["id"]) for j in journeys})
     claim = {str(j["id"]): j.get("claim") for j in journeys}
     cards = load_cards(a.src)
+    old = {}
+    if a.residents:
+        for f in sorted(a.out.glob("[0-9].json")):
+            old.update(json.loads(f.read_text()))
+        extra = sorted({r[0] for v in json.loads((a.src / "residents.json").read_text()).values() for r in v if not r[2]})
+        naids = sorted((set(naids) | set(extra)) - set(old))   # only the NAIDs not scanned yet
+        claim.update({n: cards[n]["claim"] for n in extra if n in cards})
+        print(f"residents: {len(extra)} one-place NAIDs; already scanned {len(old)}; to scan {len(naids)}")
     print(f"NAIDs in journeys: {len(naids)}; with a card: {sum(n in cards for n in naids)}")
 
     con = remote.connect()
@@ -115,6 +125,8 @@ def main():
     print(f"pages wanted {len(pairs)}, rows back {len(rows)}, bad/blank URL {bad_prefix}")
 
     parts = {str(i): {} for i in range(10)}
+    for n, v in old.items():
+        parts[n[-1]][n] = v
     miss = Counter()
     miss["no_decl_page"] = decl_src["none"]
     miss["not_in_cards"] = sum(n not in cards for n in naids if n not in want)
@@ -137,7 +149,7 @@ def main():
         covered += len(part)
         print(f"{f.name}: {len(part)} veterans, {f.stat().st_size / 1e6:.3f} MB")
     npages = sorted(len(v["pages"]) for p in parts.values() for v in p.values())
-    print(f"covered {covered}/{len(naids)}; misses: {dict(miss)}")
+    print(f"covered {covered} in total, {covered - len(old)}/{len(naids)} of those scanned now; misses: {dict(miss)}")
     nw = sum("who" in v for p in parts.values() for v in p.values())
     print(f"widow declarations: {nw} of {sum(v == 'W' for v in claim.values())} W files")
     print(f"pages per veteran: median {npages[len(npages) // 2]}, max {npages[-1]}")

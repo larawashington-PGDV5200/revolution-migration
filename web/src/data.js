@@ -1,7 +1,7 @@
 // T-024: loads web/data (written by rx-pipeline/notebooks/V01_journeys.ipynb), TopoJSON → GeoJSON,
 // one curve per move, and the county → veterans index for the side panel.
 import { feature } from 'topojson-client';
-import { BORDER_YEAR, LINE, stopClass } from './config.js';
+import { BORDER_YEAR, LINE, STATE_NAMES, stopClass } from './config.js';
 
 const getJSON = async (file) => {
   const res = await fetch(`data/${file}`);
@@ -41,12 +41,20 @@ export function miles([lon1, lat1], [lon2, lat2]) {
 }
 
 export async function loadAll() {
-  const [borders, J, ads] = await Promise.all([
+  const [borders, J, ads, last, stats] = await Promise.all([
     getJSON('borders.topojson'),
     getJSON('journeys_county.json'),
     getJSON('ads_counties.json'),
+    getJSON('last_residence.json'), // T-047: Last known residence circles (small; the legend key needs its total)
+    getJSON('story_stats.json'), // B-064a: the last-residence counts in Methodology (2 KB)
   ]);
   const inYear = (f) => f.properties.years?.includes(BORDER_YEAR);
+  // T-047: a place_id with no county part (vts, labelled "Vermont Co., VT") is a state-wide row, not a county.
+  const lastPlaces = last.filter((d) => d.n_veterans > 0).map((d) => ({
+    ...d,
+    position: [d.lon, d.lat],
+    label: d.place_id.includes('_') ? d.label : `${STATE_NAMES[d.state] ?? d.state} (county not named)`,
+  }));
 
   const counties = J.counties.map(([id, lon, lat, label], i) => ({ id, i, position: [lon, lat], label }));
   // Already sorted by number of stops in V01, so many-stop journeys draw last (on top).
@@ -103,8 +111,16 @@ export async function loadAll() {
     journeys,
     byId: new Map(journeys.map((j) => [j.id, j])),
     byCounty,
+    countyIdx,
     ads,
     adsByCounty,
+    // T-047: one circle per county of last known residence; big first, so small ones stay on top and clickable. Veterans
+    // only: the places with widow files alone (n_veterans 0) are left out. Its place_ids are not all journey counties
+    // (234 of 1,252), so a circle carries its own label and position.
+    last: lastPlaces.sort((a, b) => b.n_veterans - a.n_veterans),
+    lastById: new Map(lastPlaces.map((d) => [d.place_id, d])),
+    lastStats: stats.last_residence,
+    residents: null, // T-047: loadResidents(), once the layer is first turned on
     kinds: J.kinds,
     outcomes: J.outcomes, // ['successful', 'rejected', 'bounty']
     themes: J.themes, // ['family', 'age_health', 'poverty', 'land_work']
@@ -122,6 +138,28 @@ export async function loadVeteran(id) {
   const d = id.slice(-1);
   if (!parts.has(d)) parts.set(d, getJSON(`veterans/${d}.json`));
   return (await parts.get(d))[id];
+}
+
+// T-047: the veterans behind each Last known residence circle (residents.json, written by V01): place_id →
+// [[naid, name, j]], j = 1 when he has a journey. Loaded the first time the layer is turned on.
+// byPlace: place_id → [{ id, name, j }]; home: NAID → place_id (a one-place veteran's county); who: NAID → row.
+let residents = null;
+export function loadResidents() {
+  residents ??= getJSON('residents.json').then((r) => {
+    const byPlace = new Map();
+    const home = new Map();
+    const who = new Map();
+    for (const [place, rows] of Object.entries(r)) {
+      byPlace.set(place, rows.map(([naid, name, j]) => {
+        const row = { id: String(naid), name: name ?? 'Name not read', j: j === 1 };
+        home.set(row.id, place);
+        who.set(row.id, row);
+        return row;
+      }));
+    }
+    return { byPlace, home, who };
+  });
+  return residents;
 }
 
 // T-036 declaration scans (written by rx-pipeline/scripts/W01_scans.py): page images hotlinked from NARA, split by the

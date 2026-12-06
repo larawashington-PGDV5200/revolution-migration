@@ -1,5 +1,6 @@
 // T-024 / T-038 / T-041: the left panel's legend box. Two parts:
-// - the map itself: Journeys and Land for sale, each entry toggling its layer, with its key beneath;
+// - the map itself: Journeys, Last known residence (T-047) and Land for sale, each entry toggling its layer, with its key
+//   beneath; Journeys and Last known residence take turns (one on = the other off), the land ads go over either;
 // - "Explore the wider historical context": Native land and Settlement, each its own view (state.view) shown instead of
 //   the journeys and ads; a second click, or a click on Journeys or Land for sale, returns to the journeys.
 // Then Methodology and Sources: an open one fills the box (T-041). The county list (county.js) and the cards
@@ -38,16 +39,36 @@ const VIEWS = { native: 'native', settlement: 'settlement' };
 // Is this legend entry on?
 const isOn = (state, id) => (id in VIEWS ? state.view === id : state.view === 'journeys' && Boolean(state[id]));
 
+// T-047: turn a map layer on or off. Last known residence on hides the journeys (and closes their county and card); off
+// brings them back. Journeys on turns the residence layer off (and closes its list, and a one-place card).
+function setLayer(state, data, id, on) {
+  state[id] = on;
+  if (id === 'residence') {
+    state.journeys = !on;
+    state.county = null;
+    state.home = null;
+    state.locked = null;
+    state.hover = null;
+  } else if (id === 'journeys' && on && state.residence) {
+    state.residence = false;
+    state.home = null;
+    if (state.locked && !data.byId.has(state.locked)) state.locked = null;
+  }
+}
+
 export function initPanel(state, data, { render, toView }) {
   const legend = document.getElementById('legend');
   const body = document.getElementById('panel-body');
 
   const b = COUNTY_POP.breaks;
   const popLabels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
+  const residents = data.last.reduce((k, d) => k + d.n_veterans, 0);
   legend.innerHTML = `
     <div class="group">
-      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, 'one line per veteran', 'line']])}
-        <p class="note">Circles: where journeys end, sized by number of veterans.</p>`)}
+      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, `one line per veteran journey (total: ${n(data.journeys.length)})`, 'line']])}
+        <p class="note">Circles: where journeys end, sized by number of veterans per county.</p>`)}
+      ${entry('residence', 'Last known residence', css(COLORS.end, 0.5),
+        `<p class="note">Circles: last known residence of ${n(residents)} veterans, sized by number of veterans per county.</p>`)}
       ${entry('ads', 'Land for sale', css(COLORS.ads, 0.6), '<p class="note">Circles: counties named in newspaper land ads, 1770–1810, sized by number of ads.</p>')}
     </div>
     <div class="group context">
@@ -72,10 +93,10 @@ export function initPanel(state, data, { render, toView }) {
     const id = t.dataset.v;
     if (id in VIEWS) toView(state.view === id ? 'journeys' : id);
     else if (state.view !== 'journeys') {
-      state[id] = true; // back from a context view: that layer on
+      setLayer(state, data, id, true); // back from a context view: that layer on
       toView('journeys');
     } else {
-      state[id] = !state[id];
+      setLayer(state, data, id, !state[id]);
       update();
       render();
     }
@@ -83,8 +104,13 @@ export function initPanel(state, data, { render, toView }) {
 
   // Methodology and Sources. T-041: opening one fills the box (the legend steps aside) instead of opening below the
   // fold; its heading closes it again.
+  const L = data.lastStats;
+  const counts = {
+    n: data.journeys.length,
+    resVeterans: residents, resOne: L.veterans_single_place, resWidows: L.widow_files, resStateOnly: L.not_placed_state_only.veteran,
+  };
   document.querySelector('#method dl').innerHTML = METHOD
-    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d.replace('{n}', n(data.journeys.length)))}</dd>`).join('');
+    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? n(counts[k]) : m)))}</dd>`).join('');
   document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${esc(t)}</li>`).join('');
   const abouts = [...body.querySelectorAll('details.about')];
   for (const d of abouts) {

@@ -6,6 +6,7 @@
 import { WebMercatorViewport } from '@deck.gl/core';
 import { PathLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { COLORS, STORY } from '../config.js';
+import { LAST_STYLE } from './residence.js';
 import { journeyLayers } from './journeys.js';
 import { countyPopLayers } from './settlements.js';
 import { nativeLayers } from './native.js';
@@ -229,20 +230,12 @@ function adPin(b) {
   });
 }
 
-// S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, as Explore's end circles look.
-// S11 (soft): the same circles, lighter, under the closing text.
-const lastR = (d) => STORY.last.min + STORY.last.per * Math.sqrt(d.n_veterans);
+// S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, in the style Explore's
+// Last known residence layer shares (LAST_STYLE, B-064a). S11 (soft): the same circles, lighter, under the closing text.
 const lastLayer = (last, soft) => new ScatterplotLayer({
   id: 'story-last',
   data: [...last].sort((a, b) => b.n_veterans - a.n_veterans), // big first, small on top
-  getPosition: (d) => [d.lon, d.lat],
-  getRadius: lastR,
-  radiusUnits: 'pixels',
-  getFillColor: [...COLORS.end, 30],
-  stroked: true,
-  getLineColor: [...COLORS.end, 150],
-  getLineWidth: 0.6,
-  lineWidthUnits: 'pixels',
+  ...LAST_STYLE,
   opacity: soft ? SOFT : 1,
 });
 const SOFT = 0.4; // S11: the circles softened

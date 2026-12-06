@@ -1079,3 +1079,36 @@ Report back: build status, headless pass (no console errors, #k= every scene, no
 Add to B-062c (STORY.md updated): 1) S3 has no camera move: stay on the S2 view, Lexington stays labelled; the Hartford label grows to full size with "May 1775" under it, at the same level as Lexington's; "The Revolutionary War begins." fades and "At nineteen…" appears beneath, then the service card; 2) the land ad card shows in full, no scrolling (scale crop and type to fit; check at 1024 × 700); 3) S9: no year on screen; 4) in Explore, a "Revisit the story" button where "Skip to explore" was (story chrome position), replaying from S0; it is the one change to Explore's UI.
 ```
 - 2026-12-06 addendum 2 (Lara): S10 footnote adds "and 18,894 widow files, are not mapped" (may change later).
+
+### B-063 Last-residence people + one-place cards · data-analyst · 2026-12-06 · T-047-last-residence-layer.md
+**Status:** Lara approved ("approving all coding briefs go", P-021) · output reviewed by Lara: ☐
+```text
+Goal: Export the list of veterans behind each last-residence circle, plus card data and scans for the one-place veterans (T-047 data contract).
+Context: worktree ../revolutionary-xroads--last-residence, branch last-residence (data/ is a symlink to the main tree's). tasks/T-047 "Data contract"; T-031 Result + B-059 (the person rule and the county rollup behind last_residence.json); V01 §1.7; the existing veterans/ and scans/ exports; rx-pipeline/scripts/W01_scans.py.
+Do: 1) in V01, a new section after 1.7: web/data/residents.json {place_id: [[naid, name, j]]}, with the same people and rule as last_residence.json; assert that the counts per place = n_veterans and the sum = 39,134; 2) add card records for the one-place veterans to veterans/{d}.json in the same shape (n_stops 1, the residence quote as the stop); 3) extend scans/{d}.json for the new NAIDs with W01 (the remote query as it is); 4) count the journey veterans whose last residence county ≠ the last stop of their journey, and print 5 examples; 5) print the file sizes before and after.
+Don't: change the person rule, last_residence.json, journeys_county.json or existing card records; edit web/src; touch data/raw; download raw data; commit or push.
+Output: edited V01 (run with nbconvert, revx kernel, the main tree's .venv), new and extended web/data files, "Result B-063" in tasks/T-047.
+Report back: counts (people, j=1 / j=0), the mismatch count + examples, file sizes, how many new veterans have a quote or a scan, and anything odd.
+```
+
+### B-064 Explore: Last known residence layer · coder · 2026-12-06 · T-047-last-residence-layer.md
+**Status:** Lara approved ("approving all coding briefs go", P-021) · output reviewed by Lara: ☐
+```text
+Goal: Build the Last known residence layer and its click flow in Explore, as T-047 "Flow" describes.
+Context: worktree ../revolutionary-xroads--last-residence (web/node_modules installed). tasks/T-047 (Flow + Data contract); layers/story.js lastLayer + STORY.last (the S10 look); panel.js, county.js, drawer.js, main.js. residents.json and the one-place cards are being built in parallel by B-063: code to the contract, and test with the real files once they land (they are web/data/residents.json and the extended veterans/*.json).
+Do: 1) a legend toggle between Journeys and Land for sale: turning it on hides the journeys, and ads can stay on; take the circles line out of the Journeys key and give the new entry an accurate key line; 2) the circles in their own layer (reuse the S10 style; share the constants, don't copy them); 3) circle click → the county panel in residence mode: "N veterans last lived here", rows like the journeys list, tag "journey" or no tag; 4) journey row → journeys back on, that veteran locked and flown to (as now); 5) one-place row → his card through loadVeteran / loadScans, plus one active point at his county; closing the card goes back to the list; 6) keep the story's S10/S11 working; update the METHOD text only where the end circles are described.
+Don't: change data files or the pipeline; change the story scenes; add packages; take screenshots; commit or push.
+Output: edited web/src files (+ new layers/residence.js), "Result B-064" in tasks/T-047.
+Report back: build status, a headless check (no console errors, toggle, circle click, both row types, back and close), and what Lara should click to review.
+```
+
+### B-064a Residence layer: keys, method, zoom, back to the list · coder (resumed B-064 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-064 (P-022) · output reviewed by Lara: ☐
+```text
+Goal: Apply Lara's B-064 review: legend copy, a METHOD entry, zoom on a circle click, shared circle style, and a way back to the residence list from a journey.
+Context: your B-064 build; tasks/T-047.
+Do: 1) Journeys key: "one line per veteran journey (total: 11,905)" (number from data) + "Circles: where journeys end, sized by number of veterans per county."; Last known residence key: "Circles: last known residence of 39,134 veterans, sized by number of veterans per county." (number from data); 2) METHOD entry "Last known residence": the rule (latest residence in the file; town rolled up to its county), veterans only, widow files and state-only places not mapped (counts from story_stats where available); 3) a circle click flies to fit that county (FOCUS, as the journeys county click does); 4) one shared circle style (fill/stroke opacities, width, radius) used by layers/story.js lastLayer and layers/residence.js; 5) journey row from a residence list: keep the residence county panel underneath with its header showing, as for one-place veterans; clicking that header goes back to the residence list (residence layer on again, journeys hidden, the same county, list scroll kept if cheap). Do it the simplest way: remember where the card came from in state rather than adding a new panel.
+Don't: change data files or story scenes beyond the shared style; add packages; take screenshots; commit.
+Output: edited web/src; Result B-064a appended in tasks/T-047.
+Report back: build status, headless check of all five, and what Lara should click.
+```

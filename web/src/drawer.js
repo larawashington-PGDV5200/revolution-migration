@@ -1,6 +1,8 @@
 // T-036: the right-hand source panel. One thing at a time: a veteran (declaration scan as a banner, then the
 // transcribed stops and quotes) or a land-ad place (a gallery of original ads). Non-modal: the map stays usable.
 // Opened by setting state.locked or state.place; main.js calls sync() on every render.
+// T-047: a one-place veteran (Last known residence list) has no journey in data.byId: his card is built from his
+// residents.json row and his residence county, with his claim from his card record. No fly: his point is the circle clicked.
 import { CLAIMS, KIND_LABELS, STATE_NAMES, AD_IMAGE } from './config.js';
 import { loadVeteran, loadScans, loadAdGallery, scanURL, adImageURL, placeLabel } from './data.js';
 import { openViewer } from './viewer.js';
@@ -11,6 +13,7 @@ const n = (x) => x.toLocaleString();
 const lazy = 'loading="lazy" decoding="async"';
 const naraLink = (id, page) =>
   `https://catalog.archives.gov/id/${encodeURIComponent(id)}${page != null ? `?objectPage=${page}` : ''}`;
+const claimRow = (c) => `<div><dt>Claim</dt><dd>${esc(CLAIMS[c] ?? c)}</dd></div>`;
 const date = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
 export function initDrawer(state, data, { refresh, onJourney }) {
@@ -43,16 +46,24 @@ export function initDrawer(state, data, { refresh, onJourney }) {
     to?.focus({ preventScroll: true });
   }
 
+  // A one-place veteran as the card reads him: name, claim (from the record, once loaded) and his one stop.
+  function onePlace(id) {
+    const place = data.residents?.home.get(id);
+    const p = place && data.lastById.get(place);
+    if (!p) return null;
+    return { id, name: data.residents.who.get(id).name, claim: null, stops: [{ label: p.label, kind: 'residence', year: null }] };
+  }
+
   function veteranView(j) {
     crumb.textContent = 'Veteran';
     const t = token;
     // Heading first in the DOM (focus lands there, Tab goes on to "View full page"); the banner shows above it (CSS order).
     body.innerHTML = `<h2 id="drawer-title" tabindex="-1">${esc(j.name)}</h2>
       <div class="banner-slot"></div>
-      <dl class="facts" id="card-facts"><div><dt>Claim</dt><dd>${esc(CLAIMS[j.claim] ?? j.claim)}</dd></div></dl>
+      <dl class="facts" id="card-facts">${j.claim ? claimRow(j.claim) : ''}</dl>
       <ol class="stops">${j.stops.map((s, i) => `<li>
         <span class="num">${i + 1}</span>
-        <div><span class="place">${esc(placeLabel(data, s))}</span>
+        <div><span class="place">${esc(s.label ?? placeLabel(data, s))}</span>
         <span class="kind">${KIND_LABELS[s.kind]}${s.year != null ? `, ${s.year}` : ''}</span>
         <blockquote data-i="${i}" class="pending">…</blockquote></div></li>`).join('')}</ol>
       <div class="reasons"></div>
@@ -94,6 +105,7 @@ export function initDrawer(state, data, { refresh, onJourney }) {
         body.querySelectorAll('blockquote.pending').forEach((q) => { q.textContent = 'Could not load the declaration text.'; });
         return;
       }
+      if (!j.claim && v.claim) body.querySelector('#card-facts').insertAdjacentHTML('beforeend', claimRow(v.claim));
       const service = v.service.filter((y) => y != null);
       const served = v.served && v.served !== 'Cont' ? `served ${STATE_NAMES[v.served] ?? v.served}` : v.served === 'Cont' ? 'served Continental line' : '';
       const years = service.length ? (service[0] === service[1] || service.length === 1 ? `${service[0]}` : `${service[0]}–${service[1]}`) : '';
@@ -200,8 +212,14 @@ export function initDrawer(state, data, { refresh, onJourney }) {
     }
     if (state.locked) {
       const j = data.byId.get(state.locked);
-      veteranView(j);
-      onJourney(j);
+      if (j) {
+        veteranView(j);
+        onJourney(j);
+      } else {
+        const o = onePlace(state.locked);
+        if (!o) return;
+        veteranView(o);
+      }
     } else {
       const p = places.get(state.place);
       if (!p) return;
