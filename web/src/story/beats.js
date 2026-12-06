@@ -148,7 +148,7 @@ const RAW = [
   {
     id: 'S5', // the flyover west on its own; a longer hold at Edgar; back at Vigo the narration swaps and the reason card comes in
     copy: {
-      narr: 'He continued moving west.', // placeholder (STORY.md)
+      narr: 'Then Burnham continued moving west.',
       vigo: 'His final move brought him and his wife back to Indiana, to be near their children in their elderly years.',
     },
     steps: (c) => [
@@ -186,7 +186,7 @@ const RAW = [
   {
     id: 'S9', // the grey east taken before 1784 first, then the cessions (year by year in T-046; for now their 1840 end state; no year on screen)
     copy: {
-      head: 'Native American land cessions',
+      head: 'Native land cessions',
       narr: 'Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes.',
     },
     steps: (c) => [
