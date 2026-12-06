@@ -155,5 +155,4 @@ export const STORY = {
   fade: { settlement: 0.3 },
   last: { min: 1.5, per: 1.0 }, // K26 circles, radius px = min + per × √veterans
   ad: { radius: 13 }, // K13: the 1777 ad's ring around Buckingham
-  wideText: [-74.4, 37.6], // K23–K25: where the map text starts (the Atlantic off Virginia), clamped into the window
 };

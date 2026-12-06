@@ -1,17 +1,26 @@
-// T-044 / T-045: story mode controller. Runs on page load (unless the URL has #explore), before the Explore map, through the
-// keyframes K0–K27 of docs/STORY.md v5 (story/beats.js), each at its end state (strokes, counters, fills, years: T-046).
-// Reading: a click on the map, a wheel or swipe gesture (one per STORY.step.lock), space, Enter, ↓ or PgDn = next; ↑ or PgUp,
-// a wheel or swipe back = back. Auto keyframes (K7–K12, K15–K20) play on after the click keyframe before them; a "next"
-// during a chain skips to its end, "back" from inside a chain or its end goes to the keyframe before it (K6, K14), which then
-// waits. ← → step exactly one keyframe, with no auto-play (for review). Skip, #explore, and the dev aid #k=K14 (opens a keyframe).
+// T-044 / T-045 / B-062c: story mode controller. Runs on page load (unless the URL has #explore), before the Explore map,
+// through the scenes S0–S12 of docs/STORY.md v5.2 (story/beats.js). Strokes, counters, fills and years are T-046.
+// Reading order in the Burnham scenes (v5.2): the point and its label upper left of centre → the narration under it, in the
+// bottom-right half → the card under the narration; the camera puts the point there and keeps his line out of the narration.
+// One click per scene: a click on the map or the title card, a wheel or swipe gesture (one per STORY.step.lock), →, ↓, space,
+// Enter or PgDn starts the next scene, whose steps (camera, then label → narration → card, the flyover stops) play on their own.
+// The same input during a scene jumps to its end state. ←, ↑, PgUp or a wheel or swipe back go back one scene (its end state).
+// S3's button opens S3a; "Back to the story" returns to S3; next from S3a goes on to S4. S12 eases to the Explore view while
+// Explore fades in. Skip, #explore, and #k=S4 (opens a scene at its end state; #k=S12 opens Explore).
+import '@fontsource/im-fell-english/latin-400.css'; // the narration face (style.css --narration-font), roman and italic;
+import '@fontsource/im-fell-english/latin-400-italic.css'; // the narration is set in the italic
+import '@fontsource/eb-garamond/latin-600.css'; // the ad's selling phrases (v5.2: heavier instead of highlighted)
+import '@fontsource/eb-garamond/latin-600-italic.css';
 import { WebMercatorViewport } from '@deck.gl/core';
-import { BOUNDS, FIT_PAD, STORY } from '../config.js';
+import { BOUNDS, FIT_PAD, LIMIT, STORY, VIEW } from '../config.js';
 import { loadStoryShell, loadContext, loadCountyPop } from '../data.js';
-import { SEQUENCE, byId } from './beats.js';
+import { SEQUENCE, byId, endState } from './beats.js';
+import { burnhamPath } from '../layers/story.js';
 
 const n = (x) => x.toLocaleString();
 const fill = (html, counts) => html.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? counts[k] : m));
-const FADE = 250; // ms, text fades between keyframes (style.css .s-fade)
+const FADE = 250; // ms, text fades out before new text comes in (style.css .s-fade)
+const JUMP = 800; // ms, the camera's fly to a scene's end state (mid-scene click) or back to the scene before
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 700px)');
 
@@ -19,191 +28,305 @@ const narrow = window.matchMedia('(max-width: 700px)');
 const counts = ({ stats, last }) => ({
   journeys: n(stats.journeys.veterans),
   veterans: n(last.reduce((s, d) => s + d.n_veterans, 0)),
+  files: n(stats.files.total),
+  stateOnly: n(stats.last_residence.not_placed_state_only.veteran),
 });
+// Where the camera puts his current point (share of the window): upper left of centre. style.css #story-side starts under it
+// (top: 27vh + 64px). Narrow windows: top centre, over the bottom sheet.
+const PT = { x: 0.32, y: 0.27 };
+const PT_NARROW = { x: 0.5, y: 0.22 };
+// The extent of every county with settlement data (counties_1840 `matched`), for S8–S11.
+let settled = null; // { box, centres }
+function bboxOf(coords) {
+  let [w, s, e, nn] = [180, 90, -180, -90];
+  const walk = (c) => {
+    if (typeof c[0] === 'number') {
+      w = Math.min(w, c[0]); e = Math.max(e, c[0]); s = Math.min(s, c[1]); nn = Math.max(nn, c[1]);
+    } else c.forEach(walk);
+  };
+  walk(coords);
+  return [w, s, e, nn];
+}
+function settledData(pop) {
+  if (settled || !pop) return settled;
+  const boxes = pop.counties.features.filter((f) => f.properties.matched).map((f) => bboxOf(f.geometry.coordinates));
+  settled = {
+    box: [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))],
+    centres: boxes.map(([w, s, e, nn]) => [(w + e) / 2, (s + nn) / 2]), // each county's box centre, to keep out of the narration
+  };
+  return settled;
+}
+// While the camera flies, his line stays as it was but its labels go; anything else (S0's lines) goes at once.
+const inFlight = (m) => (m?.upTo ? { upTo: m.upTo, labels: m.labels } : {});
 
 export function initStory(state, data, { render, camera, toExplore }) {
   const $ = (id) => document.getElementById(id);
   const root = $('story');
   const title = $('story-title');
-  const dateline = $('story-dateline');
+  const side = $('story-side'); // Burnham scenes: the narration and its card, bottom-right half
+  const narrSide = $('story-narr');
   const card = $('story-card');
-  const text = $('story-text');
-  const wide = $('story-wide');
-  const stat = $('story-stat');
+  const narrWide = $('story-narr-wide'); // S7–S11: narration bottom right
   const marks = $('story-marks');
-  const CLICKS = SEQUENCE.filter((k) => k.advance === 'click');
-  marks.innerHTML = CLICKS.map((k) => `<li data-k="${k.id}"></li>`).join('');
+  const MARKED = SEQUENCE.filter((s) => !s.handoff); // one mark per scene (S12 is Explore)
+  marks.innerHTML = MARKED.map((s) => `<li data-k="${s.id}"></li>`).join('');
   let nums = {};
   let on = true;
-  let cur = null; // the keyframe shown (K5a included)
+  let cur = null; // the scene shown (S3a included)
+  let playing = false; // the scene's steps are still running
   let timers = [];
-  let chain = false; // an auto keyframe is scheduled
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   const clearTimers = () => {
     timers.forEach(clearTimeout);
     timers = [];
-    chain = false;
+    playing = false;
   };
-  const idx = (k) => SEQUENCE.indexOf(k.id === 'K5a' ? byId.get('K5') : k);
+  const idx = (s) => SEQUENCE.indexOf(s.id === 'S3a' ? byId.get('S3') : s);
 
   // ── Camera ──
-  // The map area: the whole window, less the evidence-card column on the right while the camera is on Burnham (K1–K21),
-  // so a card never covers his point. The column = the card's CSS width (style.css #story-card) + its margin.
-  function area(k) {
-    const { innerWidth: width, innerHeight: height } = window;
-    const reserve = !narrow.matches && k.camera.kind !== 'bounds';
-    const col = reserve ? Math.min(420, Math.max(320, 0.28 * width)) + 32 : 0;
-    return { width, height, left: 0, right: width - col, top: 0, bottom: height };
-  }
-  const fit = (a, [w, s, e, nn], pad, maxZoom) => {
-    const f = new WebMercatorViewport({ width: a.width, height: a.height }).fitBounds([[w, s], [e, nn]], {
-      padding: { left: a.left + pad, right: a.width - a.right + pad, top: a.top + pad, bottom: a.height - a.bottom + pad }, maxZoom,
+  const W = () => window.innerWidth;
+  const H = () => window.innerHeight;
+  const fit = (box, pad, maxZoom, more = { left: 0, right: 0, top: 0, bottom: 0 }) => {
+    const [w, s, e, nn] = box;
+    const f = new WebMercatorViewport({ width: W(), height: H() }).fitBounds([[w, s], [e, nn]], {
+      padding: { left: pad + (more.left ?? 0), right: pad + (more.right ?? 0), top: pad + (more.top ?? 0), bottom: pad + (more.bottom ?? 0) },
+      maxZoom,
     });
     return { longitude: f.longitude, latitude: f.latitude, zoom: f.zoom };
   };
-  // A point at the centre of the free area, at a zoom.
-  const centre = (a, [lon, lat], zoom) => {
-    const v = new WebMercatorViewport({ width: a.width, height: a.height, longitude: lon, latitude: lat, zoom });
-    const [longitude, latitude] = v.unproject([a.width - (a.left + a.right) / 2, a.height - (a.top + a.bottom) / 2]);
+  // The view that puts lonlat at screen point (x, y), at a zoom.
+  const placeAt = ([lon, lat], zoom, x, y) => {
+    const v = new WebMercatorViewport({ width: W(), height: H(), longitude: lon, latitude: lat, zoom });
+    const [longitude, latitude] = v.unproject([W() - x, H() - y]);
     return { longitude, latitude, zoom };
   };
+  // How many of the points fall inside a screen box (+ margin) in view t.
+  const under = (t, pts, [x0, y0, x1, y1], m = 10) => {
+    const v = new WebMercatorViewport({ width: W(), height: H(), ...t });
+    return pts.reduce((k, q) => {
+      const [x, y] = v.project(q);
+      return k + (x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m ? 1 : 0);
+    }, 0);
+  };
+  const rect = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.left, r.top, r.right, r.bottom];
+  };
   const stopAt = (nn) => state.story.burnham.stops.find((s) => s.n === nn).position;
-  function target(k) {
-    const c = k.camera;
-    const a = area(k);
-    if (c.kind === 'stop') return centre(a, stopAt(c.n), c.zoom);
-    if (c.kind === 'lexington') {
-      const [p, q] = [stopAt(1), STORY.lexington];
-      return fit(a, [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])], 140, STORY.zoom.lexington);
+  // A Burnham view: the point upper left of centre (PT), the narration-and-card block (#story-side) in the bottom-right half.
+  // If his line so far would run under the block (S4 at Buckingham, S5 at Vigo: the moves east of him), the camera zooms out
+  // half a step at a time and then moves the point further up and left, until the line clears the block; failing that, the
+  // view with the least of his line under the block.
+  function stopView(p, zoom, path) {
+    if (narrow.matches) return placeAt(p, zoom, PT_NARROW.x * W(), PT_NARROW.y * H());
+    const box = rect(side);
+    const box2 = [box[0], box[1], W(), H()]; // the block can grow to the bottom: keep the line out of all of it
+    const spots = [PT, { x: 0.26, y: 0.22 }, { x: 0.22, y: 0.17 }];
+    const tries = [[0, 0], [-0.5, 0], [0, 1], [-1, 0], [-0.5, 1], [-1.5, 0], [-1, 1], [-2, 0], [-1.5, 1], [-1, 2], [-2, 1], [-1.5, 2], [-2, 2]];
+    let best = null;
+    for (const [dz, k] of tries) {
+      const t = placeAt(p, zoom + dz, spots[k].x * W(), spots[k].y * H());
+      const hit = under(t, path, box2);
+      if (!hit) return t;
+      if (!best || hit < best.hit) best = { t, hit };
     }
-    if (c.kind === 'box') return fit(a, c.box, 24);
-    return fit(a, BOUNDS, FIT_PAD);
+    return best.t;
   }
-  const viewport = (k, t) => new WebMercatorViewport({ width: window.innerWidth, height: window.innerHeight, ...t });
+  // The wide views (S0, S6, S7: BOUNDS; S8–S11: every county with settlement data), clear of the bottom-right narration
+  // (#story-narr-wide: 36 px from the right, 44 from the bottom, up to 440 wide; its height estimated, the copy loads after the
+  // camera). If his line (S6, S7) or the county centres (S8–S11) would run under it, the map moves left, or up, 40 px at a time.
+  function wideView(box, pts, h) {
+    const w = Math.min(440, W() - 72);
+    const nb = [W() - 36 - w, H() - 44 - h, W() - 36, H() - 44];
+    const base = fit(box, FIT_PAD);
+    if (narrow.matches || !pts.length || !under(base, pts, nb, 8)) return base;
+    let best = { t: base, hit: under(base, pts, nb, 8) };
+    for (let k = 40; k <= 320; k += 40) {
+      for (const more of [{ right: k }, { bottom: k }, { right: k, bottom: k }]) {
+        const t = fit(box, FIT_PAD, undefined, more);
+        const hit = under(t, pts, nb, 8);
+        if (!hit) return t;
+        if (hit < best.hit) best = { t, hit };
+      }
+    }
+    return best.t;
+  }
+  function target(c) {
+    if (c.kind === 'stop') return stopView(stopAt(c.n), c.zoom, burnhamPath(state.story.burnham, c.n));
+    // S2: Lexington is the current point, Hartford (his point) down and to the left of it.
+    if (c.kind === 'lexington') return stopView(STORY.lexington, STORY.zoom.lexington, [stopAt(1)]);
+    // S4: the seaboard, left of the block.
+    if (c.kind === 'box') return fit(c.box, 24, undefined, narrow.matches ? {} : { right: W() - rect(side)[0] });
+    if (c.kind === 'settled') {
+      const d = settledData(state.story.pop); // LIMIT until the counties have loaded
+      return wideView(d?.box ?? LIMIT, d?.centres ?? [], 260);
+    }
+    return wideView(BOUNDS, burnhamPath(state.story.burnham, 15), 200);
+  }
+  const fly = (c, ms) => {
+    const t = target(c);
+    state.story.view = { ...t, width: W(), height: H() }; // where the camera will be: layers/story.js places the labels for it
+    camera(t, reduceMotion.matches ? 0 : ms);
+  };
 
   // ── Copy ──
-  // Swap an element's content with a fade; `delay` = the fly time, so text by a point appears as the camera arrives.
-  function swap(el, content, delay = 0, place = null) {
+  // Swap an element's content with a fade (the old text fades out first).
+  function swap(el, content) {
     const html = content || '';
-    if (el.dataset.want === html && el.dataset.shown === html && !place) return; // unchanged: no flicker
+    if (el.dataset.want === html && el.dataset.shown === html) return; // unchanged: no flicker
     el.dataset.want = html;
     el.classList.remove('on');
-    el.style.transitionDelay = '0ms';
     const put = () => {
-      if (el.dataset.want !== html) return; // a later keyframe asked for something else
+      if (el.dataset.want !== html) return; // a later step asked for something else
       el.dataset.shown = html;
       el.innerHTML = html;
       if (!html) return;
-      place?.();
       void el.offsetWidth; // apply the hidden state first, so the fade-in runs (no frame wait: frames can lag behind)
-      el.style.transitionDelay = `${delay}ms`;
       el.classList.add('on');
     };
-    if (el.dataset.shown) setTimeout(put, FADE); // fade the old text out first
+    if (el.dataset.shown) setTimeout(put, FADE);
     else put();
   }
-  // Keep a box inside the window (16 px margin).
-  const clampBox = (el, x, y) => {
-    const r = el.getBoundingClientRect();
-    el.style.left = `${Math.max(16, Math.min(x, window.innerWidth - r.width - 16))}px`;
-    el.style.top = `${Math.max(16, Math.min(y, window.innerHeight - r.height - 16))}px`;
+  // Narration, our voice in the script face; a counter or year in EB Garamond numerals.
+  const narrHtml = (r) => (r ? [
+    r.num && `<span class="num">${fill(r.num, nums)}</span>`,
+    r.head && `<p class="head">${fill(r.head, nums)}</p>`,
+    r.body && `<p class="body">${fill(r.body, nums)}</p>`,
+    r.small && `<p class="small note">${fill(r.small, nums)}</p>`,
+  ].filter(Boolean).join('') : '');
+  function setNarr(r) {
+    swap(narrSide, r?.at === 'side' ? narrHtml(r) : '');
+    swap(narrWide, r?.at === 'wide' ? narrHtml(r) : '');
+  }
+  const setCard = (html) => swap(card, html);
+  const setMap = (m) => {
+    state.story.map = m;
+    render();
   };
-  function showCopy(k, t, ms) {
-    const c = k.copy;
-    const v = viewport(k, t);
-    title.classList.toggle('on', Boolean(c.title));
-    if (c.title) {
-      title.querySelector('h1').textContent = c.title.title;
-      title.querySelector('.sub').textContent = c.title.sub;
-      title.querySelector('.cue').textContent = c.title.cue;
+  function frame(s) {
+    cur = s;
+    if (!document.body.classList.contains('story')) { // back from S12's handoff: the story UI returns
+      document.body.classList.add('story');
+      document.body.classList.remove('s-out', 's-in');
     }
-    const d = k.dateline;
-    swap(dateline, d ? `<span class="date">${d.date}</span>${d.place ? `<span class="place">${d.place}</span>` : ''}` : '', ms);
-    const cardHtml = c.service ?? c.card ?? '';
-    card.classList.toggle('service', Boolean(c.service));
-    swap(card, cardHtml, c.service ? 0 : ms);
-    // Text by a point: to its right, vertically centred, where the point will be once the camera arrives.
-    const at = c.text && (c.text.at === 'lexington' ? STORY.lexington : stopAt(c.text.at));
-    swap(text, c.text?.html ?? '', ms, at && (() => {
-      const [x, y] = v.project(at);
-      text.style.left = `${x + 18}px`;
-      text.style.top = `${y}px`;
-      text.style.transform = 'translateY(-50%)';
-    }));
-    // Wide beats: in open space (the Atlantic off Virginia), kept inside the window.
-    const w = c.wide && `${c.wide.counter ? `<span class="counter">${fill(c.wide.counter, nums)}</span>` : ''}<p>${fill(c.wide.html, nums)}</p>`;
-    swap(wide, w || '', ms, w && (() => {
-      const [x, y] = v.project(STORY.wideText);
-      clampBox(wide, x, y);
-    }));
-    swap(stat, c.stat ? `<p class="big">${fill(c.stat.big, nums)}</p><p class="small">${fill(c.stat.small, nums)}</p>` : '', ms);
-    const on1 = CLICKS.filter((x) => idx(x) <= idx(k)).at(-1);
+    state.story.beat = s.id;
+    title.classList.toggle('on', Boolean(s.title));
+    if (s.title) {
+      title.querySelector('h1').textContent = s.copy.title;
+      title.querySelector('.sub').textContent = s.copy.sub;
+      title.querySelector('.cue').innerHTML = `<kbd aria-hidden="true">←</kbd><kbd aria-hidden="true">→</kbd> ${s.copy.cue}`;
+    }
+    const at = MARKED.filter((x) => idx(x) <= idx(s)).at(-1);
     [...marks.children].forEach((li) => {
-      li.classList.toggle('on', idx(byId.get(li.dataset.k)) <= idx(on1));
-      li.classList.toggle('now', li.dataset.k === on1.id);
+      li.classList.toggle('on', idx(byId.get(li.dataset.k)) <= idx(at));
+      li.classList.toggle('now', li.dataset.k === at.id);
     });
   }
 
-  // ── Keyframes ──
-  // fly: the camera flies (false: jumps, as for #k=); play: auto keyframes after this one play on.
-  function show(k, { fly = true, play = false } = {}) {
+  // ── Scenes ──
+  // Play a scene from its start: each step waits, flies, then shows its map, narration and card on arrival.
+  function play(s) {
     if (!on) return;
     clearTimers();
-    if (k.id === 'K27') {
+    if (s.handoff) {
+      handoff(s, STORY.fly.nudge);
+      return;
+    }
+    frame(s);
+    setNarr(null);
+    setCard(null);
+    playing = true;
+    const arrive = (st) => {
+      if (st.map) setMap(st.map);
+      if ('narr' in st) setNarr(st.narr);
+      if ('card' in st) setCard(st.card);
+    };
+    const run = (i) => {
+      if (i >= s.steps.length) {
+        playing = false;
+        return;
+      }
+      const st = s.steps[i];
+      later(st.wait, () => {
+        const ms = st.fly && !reduceMotion.matches ? st.fly.ms : 0;
+        if (st.fly) fly(st.fly, ms);
+        if (ms > 0) {
+          setMap(inFlight(state.story.map));
+          later(ms, () => {
+            arrive(st);
+            run(i + 1);
+          });
+        } else {
+          arrive(st);
+          run(i + 1);
+        }
+      });
+    };
+    run(0);
+  }
+  // A scene at its end state: a mid-scene click, ←, #k=, resize. ms = the camera's fly there (0 = jump).
+  function settle(s, ms) {
+    if (!on) return;
+    clearTimers();
+    if (s.handoff) {
+      handoff(s, ms && Math.max(ms, FADE));
+      return;
+    }
+    frame(s);
+    const end = endState(s);
+    fly(end.camera, ms);
+    setMap(end.map);
+    setNarr(end.narr);
+    setCard(end.card);
+  }
+  function next() {
+    if (cur.handoff) stop(); // during S12's ease: straight to Explore
+    else if (playing) settle(cur, JUMP); // skip to the end of the scene
+    else play(cur.id === 'S3a' ? byId.get('S4') : SEQUENCE[idx(cur) + 1]);
+  }
+  function back() {
+    const prev = cur.id === 'S3a' ? byId.get('S3') : SEQUENCE[idx(cur) - 1];
+    if (prev) settle(prev, JUMP);
+    else settle(cur, 0);
+  }
+  const go = (id, ms = 0) => byId.has(id) && settle(byId.get(id), ms);
+
+  // S12: the camera eases to the Explore view (main.js fitted(): BOUNDS, clear of the sidebar) while the story UI fades out and
+  // the Explore UI fades in (style.css body.s-out / .s-in); then Explore takes over (stop → toExplore, the same view: no jump).
+  function exploreView() {
+    const [w, h] = [W(), H()];
+    let a = { left: 0, right: w, top: 0, bottom: h };
+    if (!$('panel').classList.contains('collapsed')) {
+      const p = $('panel-body').getBoundingClientRect();
+      const wide = p.top < h / 2 && p.right < w / 2;
+      a = wide ? { left: p.right, right: w, top: 0, bottom: h } : { left: 0, right: w, top: 0, bottom: p.top };
+    }
+    const padding = { left: a.left + FIT_PAD, right: w - a.right + FIT_PAD, top: FIT_PAD, bottom: Math.min(h - a.bottom + FIT_PAD, h / 2) };
+    const f = new WebMercatorViewport({ width: w, height: h }).fitBounds([[BOUNDS[0], BOUNDS[1]], [BOUNDS[2], BOUNDS[3]]], { padding });
+    return { longitude: f.longitude, latitude: f.latitude, zoom: Math.max(VIEW.minZoom, f.zoom), pitch: 0, bearing: 0 };
+  }
+  function handoff(s, ms) {
+    clearTimers();
+    cur = s;
+    state.story.beat = s.id;
+    title.classList.remove('on');
+    setNarr(null);
+    setCard(null);
+    setMap({ journeys: 1 }); // Explore's lines (the same layer) come back under the fade
+    const b = document.body;
+    b.style.setProperty('--s-handoff', `${ms}ms`);
+    b.classList.add('s-out'); // the story UI fades out; the Explore UI is laid out at opacity 0 …
+    b.classList.remove('story');
+    void b.offsetWidth;
+    b.classList.add('s-in'); // … and fades in
+    if (!ms || reduceMotion.matches) {
       stop();
       return;
     }
-    const prev = cur;
-    cur = k;
-    state.story.beat = k.id;
-    const ms = fly && !reduceMotion.matches ? k.camera.ms : 0;
-    const t = target(k);
-    camera(t, ms);
-    // A hop: the new segment, its point and its label appear as the camera arrives (T-046 draws the stroke behind it).
-    const hop = ms > 0 && prev?.map?.upTo && k.map?.upTo === prev.map.upTo + 1;
-    state.story.map = hop ? { ...k.map, upTo: prev.map.upTo, current: null, labels: prev.map.labels } : k.map;
-    render();
-    if (hop) {
-      later(ms, () => {
-        state.story.map = k.map;
-        render();
-      });
-    }
-    showCopy(k, t, ms);
-    const next = SEQUENCE[idx(k) + 1];
-    if (play && next?.advance === 'auto') {
-      chain = true;
-      later(ms + (k.hold ?? STORY.hold), () => show(next, { play: true }));
-    }
+    playing = true;
+    camera(exploreView(), ms);
+    later(ms, stop);
   }
-  const chainEnd = (k) => {
-    let i = idx(k);
-    while (SEQUENCE[i + 1]?.advance === 'auto') i += 1;
-    return SEQUENCE[i];
-  };
-  const chainStart = (k) => {
-    let i = idx(k);
-    while (SEQUENCE[i].advance === 'auto') i -= 1;
-    return SEQUENCE[i];
-  };
-  function next() {
-    if (chain) {
-      show(chainEnd(cur)); // skip to the end of the chain
-      return;
-    }
-    show(cur.id === 'K5a' ? byId.get('K6') : SEQUENCE[idx(cur) + 1], { play: true });
-  }
-  function back() {
-    if (cur.id === 'K5a') show(byId.get('K5'));
-    else if (cur.advance === 'auto') show(chainStart(cur));
-    else if (idx(cur) > 0) show(SEQUENCE[idx(cur) - 1]);
-    else clearTimers();
-  }
-  function stepOne(d) {
-    const i = idx(cur) + d;
-    if (i >= 0 && i < SEQUENCE.length) show(SEQUENCE[i]);
-  }
-  const go = (id, opts) => byId.has(id) && show(byId.get(id), opts);
 
   // Handoff: the story UI goes, Explore comes back as on a #explore load.
   function stop() {
@@ -219,6 +342,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
     window.removeEventListener('hashchange', onHash);
     mapEl.removeEventListener('click', next);
     title.removeEventListener('click', next);
+    document.body.classList.remove('s-out', 's-in');
     toExplore();
   }
 
@@ -265,26 +389,24 @@ export function initStory(state, data, { render, camera, toExplore }) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const onControl = e.target instanceof Element && e.target.closest('button, a');
     if (onControl && (e.key === ' ' || e.key === 'Enter')) return; // the control's own click
-    if (e.key === 'ArrowRight') stepOne(1);
-    else if (e.key === 'ArrowLeft') stepOne(-1);
-    else if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) next();
-    else if (['ArrowUp', 'PageUp'].includes(e.key)) back();
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) next();
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) back();
     else return;
     e.preventDefault();
   }
-  const onResize = () => cur && show(cur, { fly: false });
-  const fromHash = () => location.hash.match(/^#k=(K\d+a?)$/)?.[1];
+  const onResize = () => cur && settle(cur, 0);
+  const fromHash = () => location.hash.match(/^#k=(S\d+a?)$/)?.[1];
   const onHash = () => {
     if (location.hash === '#explore') stop();
-    else if (fromHash()) go(fromHash(), { fly: false });
+    else if (fromHash()) go(fromHash());
   };
 
   const mapEl = $('map');
   mapEl.addEventListener('click', next);
   title.addEventListener('click', next);
-  card.addEventListener('click', (e) => {
+  side.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (b) go(b.dataset.go, { fly: false });
+    if (b) go(b.dataset.go);
   });
   $('story-skip').addEventListener('click', stop);
   window.addEventListener('keydown', onKey);
@@ -294,23 +416,27 @@ export function initStory(state, data, { render, camera, toExplore }) {
   window.addEventListener('resize', onResize);
   window.addEventListener('hashchange', onHash);
 
-  // K0 needs only the journeys; Burnham, the counts and the fonts for the map labels load first (the TextLayer's glyph atlas
-  // is built once, on first draw). Settlement and Native land (K24, K25) load meanwhile.
+  // S0 needs only the journeys; Burnham, the counts and the fonts load first (the TextLayer's glyph atlas is built once, on
+  // first draw). Settlement and Native land (S8, S9) load meanwhile.
   const ready = Promise.all([
     loadStoryShell(), document.fonts.load('15px "EB Garamond"'), document.fonts.load('500 12px Jost'),
+    document.fonts.load('italic 24px "IM Fell English"'),
   ]).then(([shell]) => {
     Object.assign(state.story, shell);
     nums = counts(shell);
     root.hidden = false;
-    go(fromHash() ?? 'K0', { fly: false });
+    go(fromHash() ?? 'S0');
   }).catch(stop);
   Promise.all([loadCountyPop(), loadContext()]).then(([pop, ctx]) => {
     Object.assign(state.story, { pop, ctx });
-    if (on) render();
-  }).catch(() => {}); // the keyframe shows without its context layer; Explore reports the error when the view opens
+    if (!on) return;
+    const c = cur && endState(cur).camera;
+    if (c?.kind === 'settled' && !playing) fly(c, JUMP); // S8–S11 opened before the counties: fit them now
+    render();
+  }).catch(() => {}); // the scene shows without its context layer; Explore reports the error when the view opens
   return {
-    go, next, back, stepOne, stop, ready,
+    go, next, back, stop, ready,
     get beat() { return cur?.id; },
-    get chain() { return chain; },
+    get playing() { return playing; },
   };
 }

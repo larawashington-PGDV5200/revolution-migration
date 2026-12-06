@@ -1039,3 +1039,42 @@ Don't: rewrite STORY.md; write code.
 Output: append a "v5 keyframe copy" section to research/R15-story-v4-wording.md.
 Report back: only the lines that need a change, with the suggested wording.
 ```
+
+### B-062a Keyframes: places on the map, text upper left · coder (resumed B-062 run) · 2026-12-05 · T-045
+**Status:** under master plan T-043 (D-032); Lara's review of T-045 (2026-12-05) · output reviewed by Lara: ☐
+```text
+Goal: Move every place and year onto the map at its point, and put all supplementary story text on the map in the upper-left corner.
+Context: Lara liked K21's on-map text (no box, paper halo) and found the lower-left dateline disconnected from the map. docs/STORY.md "Style: documentary map" (updated 2026-12-05) has the new rules; web/src/story/beats.js (dateline fields), layers/story.js, style.css.
+Do: 1) remove the lower-left dateline; 2) each dateline place becomes the label at its point on the map: place in spaced caps, year under it in EB Garamond numerals (K1 1756 Hartford (now East Hartford); K3 19 April 1775 Lexington and Concord, with its point; K4 May 1775; K20 May 1832 Edgar; K21 By 1835 Vigo); hop stops keep their label with no year; 3) non-place datelines ("After the war", "West", K25's year) and all supplementary text go in one upper-left text block on the map (no box, paper halo, the K21 look), below the progress marks; keep it clear of cards and of the line where possible; 4) labels must not collide with the line head or the card; 5) update the T-045 Result with what changed.
+Don't: change copy wording, animate (T-046), touch Explore, add dependencies, take screenshots, commit.
+Output: edited beats.js / layers/story.js / story.js / style.css; Result note in tasks/T-045-story-keyframes.md.
+Report back: build status, headless pass (no console errors, #k= for every keyframe, text inside the window, no overlap with cards), and which keyframes Lara should look at.
+```
+
+### B-062b Scenes v5.1: one click per scene, script narration on the right · coder (resumed B-062 run) · 2026-12-06 · T-045
+**Status:** under master plan T-043 (D-032); Lara's review of T-045 (P-018, 2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Rebuild the story as the v5.1 scenes S0–S11 (+ S3a): one click per scene, narration in a script face on the right (bottom right for the wide scenes), exact copy from docs/STORY.md.
+Context: docs/STORY.md "Style: documentary map (v5.1)" and "Scenes v5.1" (replaces the K0–K27 table); your T-045 / B-062a build (web/src/story/*, layers/story.js, style.css, index.html).
+Do: 1) map the scenes onto the existing keyframe machinery: within a scene, label → narration → card play on their own (staggered fades, ~400–600 ms apart) after the camera arrives; S4 and S5 run their whole flyover from one click, and the narration swaps on arrival at Buckingham (ad card) and back at Vigo (reason card); a click mid-scene jumps to the scene's end state; ← goes back one scene; 2) place labels with dates under them as in the table (S1 "13 February 1756"); 3) narration: a script face, set on the map with a paper halo, no box; S1–S5 on the right as a heading directly above its card (alone in that spot when there's no card); S7–S10 bottom right; remove the upper-left text block (keep the progress marks upper left, one mark per scene); 4) font: add @fontsource/petit-formal-script (self-hosted, like the other faces) as the narration face, behind one CSS variable (--narration-font) so Lara can try IM Fell English italic (@fontsource/im-fell-english) instead; install both, default Petit Formal Script; size it for legibility (≥ 22 px at 1440 wide); 5) title card: title and subtitle larger, subtitle heavier (EB Garamond 500, import its 500 weight); replace "Scroll to begin" and its mark with a small "Use the arrow keys to navigate"; 6) keep #k= working with scene ids (#k=S4), Skip, #explore, toExplore(); update the T-045 Result.
+Don't: change copy wording; animate strokes, counters, fills, years (T-046); touch Explore (its title box stays as is); take screenshots; commit.
+Output: edited web/src/story/*, layers/story.js, style.css, index.html, package.json/lock (the two font packages only); Result note in tasks/T-045-story-keyframes.md.
+Report back: build status, headless pass (no console errors, #k= every scene, narration + card inside the window and not over his line), and the review list per scene.
+```
+
+### B-062c Scenes v5.2: layout order, IM Fell, cards, new closing scenes · coder (resumed B-062 run) · 2026-12-06 · T-045
+**Status:** under master plan T-043 (D-032); Lara's review of B-062b (P-019, 2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Build the v5.2 scenes in docs/STORY.md ("Scenes v5.2"): new copy, reading order place → narration → card, IM Fell narration, cleaner cards, the pre-1784 start for cessions and two closing scenes.
+Context: docs/STORY.md "Scenes v5.2" (table + Cards); your B-062b build. Lara's notes: the --narration-font change didn't work because a second :root rule (style.css ~line 304) overrides her line 10.
+Do: 1) narration face = IM Fell English (load roman + italic; use italic); one :root declaration of --narration-font only, keeping Lara's line at the top of style.css as the single source; 2) title card: opaque paper background, slight drop shadow, subtitle back to regular weight, "Use arrow keys to navigate" with small ← → key icons; 3) layout: in Burnham scenes the point + label sit upper-left of centre; the narration sits under the label in the bottom-right half; the card under the narration; reading left→right, top→bottom; camera framing adjusted to make room; wide scenes keep narration bottom right; 4) place labels: a stronger paper halo so state/county borders don't cut through the text; no label overlapping a point or ring (Buckingham label vs the ad ring); 5) transcriptions: only the quoted passage, running text with normal wrapping, no highlight; trim the scan crop to the same lines with CSS (object-position / clip) where clean; ad card: selling phrases in a heavier weight (import EB Garamond 600), no highlight; 6) copy from the table verbatim (S3 card + caption, S5 Vigo line, S7 headline, S8–S11); 7) S8 camera zooms out to fit every county with settlement data; S9 shows the before-1784 layer (ctx.before1784, already loaded in data.js) first, then the cessions, as static end states; 8) S10: cession colours fade, last-residence circles; footnote marker ¹ and the small footnote; S11 closing text over softened circles; S12 Explore fades in (CSS opacity on the Explore UI, then toExplore()); 9) #k= for every scene, Skip, #explore; update the T-045 Result.
+Don't: animate strokes, counters, fills, years (T-046); change Explore itself; add packages beyond the font files already installed; take screenshots; commit.
+Output: edited web/src/story/*, layers/story.js, style.css, index.html; Result note in tasks/T-045-story-keyframes.md.
+Report back: build status, headless pass (no console errors, #k= every scene, nothing overlapping at 3 window sizes), and the review list.
+```
+
+### B-062c addendum · coder (same run) · 2026-12-06 · T-045
+**Status:** Lara's notes during B-062c (P-020) · output reviewed by Lara: ☐
+```text
+Add to B-062c (STORY.md updated): 1) S3 has no camera move: stay on the S2 view, Lexington stays labelled; the Hartford label grows to full size with "May 1775" under it, at the same level as Lexington's; "The Revolutionary War begins." fades and "At nineteen…" appears beneath, then the service card; 2) the land ad card shows in full, no scrolling (scale crop and type to fit; check at 1024 × 700); 3) S9: no year on screen; 4) in Explore, a "Revisit the story" button where "Skip to explore" was (story chrome position), replaying from S0; it is the one change to Explore's UI.
+```

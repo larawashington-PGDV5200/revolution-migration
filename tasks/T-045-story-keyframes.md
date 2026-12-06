@@ -127,3 +127,93 @@ Built by the coder agent, 2026-12-04, on top of T-044. Not committed.
 - K25: the cessions, "1840" lower left, the text.
 - K26: last-residence circles, the stat centred.
 - K27 (next click): Explore, as before. Also try "Skip to explore" from anywhere, and `/#explore`.
+
+### B-062a follow-up (2026-12-05, from Lara's review): places and years at their points, text upper left
+**What changed** (copy wording unchanged; STORY.md "Style: documentary map", updated 2026-12-05)
+- The lower-left dateline is gone. Each dateline place is now the label at its point: the place in spaced caps (Jost) beside the
+  point, its year under it in EB Garamond numerals: K1–K2 "HARTFORD (NOW EAST HARTFORD), CONNECTICUT" / 1756; K3 "LEXINGTON AND
+  CONCORD, MASSACHUSETTS" / 19 April 1775 at the Lexington point (East Hartford goes to a small muted label); K4–K5a "HARTFORD (NOW
+  EAST HARTFORD)" / May 1775; K20 "EDGAR COUNTY, ILLINOIS" / May 1832; K21 "VIGO COUNTY, INDIANA" / By 1835. Hop stops (K7–K19) keep
+  their label with no year. K6 (the seaboard pull-back) shows his point with a small muted "East Hartford" only.
+- The label sits on the side away from the line head (the side the last move did not come from); his first stop and Lexington go
+  right. The camera already keeps his point left of the card column, so a right-hand label clears the card.
+- One text block on the map, upper left under the progress marks (which moved to the upper left), paper halo, no box, the K21
+  look: the period ("After the war" K6–K13, "West" K14–K19, "1840" in K25), then the supplementary text (K3, K4, K13, K21, K23 with
+  its counter, K24, K25) and K26's stat (no longer centred). The wide-text anchor in the Atlantic is gone (`STORY.wideText` removed).
+- Files: `web/src/story/beats.js` (dateline fields → map `current` / `year` and copy `period` / `text` / `counter` / `stat`),
+  `web/src/layers/story.js` (place + year labels, `labelSide`), `web/src/story/story.js` (one note block), `web/src/style.css`,
+  `web/index.html` (four text elements → `#story-note`; marks moved above it), `web/src/config.js` (`wideText` removed).
+
+**How it was tested** (headless Chrome on `npm run dev`, no screenshots)
+- `npm run build` passes.
+- `#k=` for every keyframe K0–K26 and K5a at 1440 × 900, 1280 × 720 and 1024 × 700: each opens; the note block and the card are
+  inside the window and never overlap; no point of his line falls under the note; each place label (measured with its fonts) is
+  inside the window, clear of the card, and clear of the line head (the last move's curve). No console errors or warnings.
+- The navigation and handoff pass from above, rerun: same rests forward (K1 K2 K3 K4 K5 K12 K13 K20 K21 K22–K26, then Explore) and back, chains, K5a, flick, and all four handoff routes identical to a fresh `#explore` load; no console errors.
+
+**For Lara to look at:** K1 (the place and 1756 at the point), K3 (Lexington and Concord with its date, the text upper left),
+K4, K6 ("After the war" upper left), K7–K12 (labels flip to the left on westward hops), K13, K14, K20 (Edgar, May 1832), K21 (Vigo,
+By 1835), K23 (counter and text upper left over all the lines), K25 ("1840" above the text), K26 (the stat upper left, no longer centred).
+
+### B-062b follow-up (2026-12-06, from Lara's review): scenes v5.1, one click per scene, script narration
+Replaces the K0–K27 keyframes with the scenes S0–S11 (+ S3a) of docs/STORY.md "Scenes v5.1". Copy unchanged from the script: a
+check finds every quoted string of the scenes table verbatim in `beats.js` (S4 and S5 narration are the script's placeholders).
+
+**What changed**
+- `web/src/story/beats.js`: `SCENES` as data. A scene is a list of steps `{ wait, fly?, map?, narr?, card? }`: a step with a fly
+  shows its map, narration and card when the camera arrives; label → narration → card are 500 ms apart (`STAGGER`); flyover
+  hops fly 1.2 s and hold 1.5 s, Edgar holds 2.5 s. `endState(scene)` = what a mid-scene click, ←, `#k=` and resize show.
+  Labels and dates as in the table (S1 "13 February 1756", S2 "19 April 1775", S3 "May 1775", S5 Edgar "May 1832", Vigo "By 1835");
+  hops without dates.
+- `web/src/story/story.js`: one click per scene (map or title click, wheel or swipe gesture with the 700 ms lock, →, ↓, space,
+  Enter, PgDn); the same input mid-scene jumps to the scene's end state; ←, ↑, PgUp, wheel or swipe back = the scene before,
+  at its end state. S3's button opens S3a, "Back to the story" returns to S3, next from S3a plays S4. `#k=S4` opens any scene
+  (S0–S11, S3a) at its end state; Skip, `#explore`, `toExplore()` as before. While the camera flies, his line stays but its labels
+  go (S0's lines go at once). The camera keeps his line clear of the narration: on a stop it slides the stop left or zooms out
+  half a step if the line would run under the right-hand column (S4 at Buckingham settles at zoom 6.5, left of centre); the wide
+  view (S0, S6–S10) moves the map left or up if his line would run under the bottom-right narration (only needed on small windows).
+  Imports the fonts below.
+- Narration (our voice) in Petit Formal Script, self-hosted (`@fontsource/petit-formal-script`), behind `--narration-font` in
+  `style.css`; IM Fell English italic (`@fontsource/im-fell-english`, italic loaded) is installed to try:
+  `--narration-font: 'IM Fell English', serif`. Body size clamp(22px, 1.7vw, 28px), 24.5 px at 1440 wide; S4's heading 1.25×.
+  On the map with a paper halo, no box: S1–S5 in a right-hand column as a heading over its card (alone there with no card);
+  S7–S10 bottom right. Counters and years (S7 "11,905", S9 "1840") in EB Garamond numerals. The upper-left text block is gone;
+  the progress marks stay upper left, one per scene (S0–S10).
+- Title card (S0): title 42 px, subtitle EB Garamond 500 at 20 px (`@fontsource/eb-garamond/latin-500.css`), and a small
+  "Use the arrow keys to navigate" (the old cue and its mark are gone). Explore's own title box is unchanged.
+- Files: `web/src/story/{beats.js, story.js}`, `web/src/layers/story.js` (comments only), `web/src/style.css`, `web/index.html`
+  (title, marks, the side column with narration and card, the wide narration), `web/package.json` and `package-lock.json`
+  (the two font packages only). `config.js` and `main.js` not touched.
+
+**Not done / to know**
+- No animation (T-046): S3's pulse, the line drawing behind the camera, S7's draw-in and count-up, S8's fill, S9's years, S10's
+  undraw. S9 shows the cessions' 1840 colours and "1840".
+- The script face is new to the type rules (v5.1 in STORY.md). With IM Fell English the narration would be italic, which the
+  rules otherwise keep for quotes from the files.
+- On a slow machine, the steps after a fly are timed (not tied to the camera finishing), so a label can appear a moment before the
+  camera settles. Headless (2 frames a second) caught S1's label while the push-in was still finishing; at rest it is clear.
+- Narrow screens (≤ 700 px) not tested.
+
+**How it was tested** (headless Chrome on `npm run dev`, no screenshots)
+- `npm run build` passes. No console errors or warnings in any run.
+- One click per scene S0 → S10, then S11 hands over. Each end state has its label and date, narration in Petit Formal Script
+  (24.5 px), card (scan images load) and marks. The flyovers play on their own: S4 hops every 2.7 s from Charleston to Buckingham,
+  then the narration swaps and the ad card follows 250 ms after it; S5 the same to Vigo, with the 2.5 s hold at Edgar.
+- A click 5 s into S4 jumps to its end (Buckingham, the ad card); the same in S5. ← from S5: S4 S3 S2 S1 S0 (title back).
+  S3 → "Read more" → S3a (heading, timeline, fireship crop) → "Back to the story" → S3; next from S3a plays S4. One trackpad flick = one scene.
+- `#k=` for every scene (S0–S10, S3a) at 1440 × 900, 1280 × 720 and 1024 × 700: narration and card inside the window and not
+  overlapping; no point or segment of his line under the narration or the card; each place label (measured with its fonts) inside
+  the window and clear of the column.
+- S11 by clicks, Skip, `#k=S11` and `#explore` typed during the story give the same Explore state as a fresh `#explore` load.
+
+**Review list, per scene (Lara, `cd web && npm run dev`; arrow keys; `#k=S4` opens a scene)**
+- S0: the larger title and the heavier subtitle over all the lines; "Use the arrow keys to navigate".
+- S1: the push-in to Hartford; the label with "13 February 1756", then "Gurdin Burnham was born." in the script face, then the birth card.
+- S2: the pull-out to Lexington and Concord, "19 April 1775"; the narration alone on the right.
+- S3: back on Hartford, "May 1775"; the enlistment narration, then the service card; try "Read more about his service" (S3a).
+- S4: the seaboard, "After the war, 1783" as the heading, the flyover on its own to Buckingham, then the narration swap and the ad card.
+- S5: the flyover west on its own, the longer hold at Edgar ("May 1832"), back to Vigo ("By 1835"), the reason card.
+- S6: the pull-back to his whole line, no text.
+- S7: all the lines, "11,905" and the narration bottom right.
+- S8, S9, S10: settlement, the cessions with "1840", the last-residence circles, each with its narration bottom right.
+- Font: to compare, set `--narration-font: 'IM Fell English', serif` at the top of the story section in `web/src/style.css`.

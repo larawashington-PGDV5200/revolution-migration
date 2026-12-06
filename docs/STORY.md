@@ -1,4 +1,4 @@
-# Story v5: keyframes (draft, 2026-12-04)
+# Story v5.2: scenes (draft, 2026-12-06)
 
 The narrative that plays on page load, before Explore. **A map documentary, not a slideshow:** the camera, the points and the lines carry the story; the text is short and supplementary. This file is the script: every keyframe with its camera, map state and **exact copy**. The build copies it into `web/src/story/beats.js`.
 Plan: `tasks/T-043-story-mode-master.md`; keyframe build `tasks/T-045-story-keyframes.md`. Wording checks: `research/R15-story-v4-wording.md`, `research/R14-burnham.md`; quotes: `docs/storyboard/burnham/TRANSCRIPTS.md`.
@@ -41,51 +41,48 @@ Years marked ~ are worked out from the durations he gives ("after about 3 years�
 - **Checked (R14):** enlistment, fireship attack, *Alfred* and county dates are supported. Only his file supports the two-mile swim, Cohasset, Senegal/Cape Verde, the powder-chest explosion, Bridgetown jail and the Martinique exchange: frame them as "he said". *Nancy* not found; *Felicity* confirmed as a prison ship, year not. Fireship captain Thomas: "missing, presumed drowned". Col. Benjamin Hinman (1775) and Capt. Elisha Hinman (*Alfred*) are two men. Cite the 1775 roll only after checking Johnston (1889).
 - **Data bug:** A05 service extraction gives 1779–1779 (it caught only "1779 when he again entered into the service" and missed "May 1775. he enlisted"). Fixed in T-031 (B-052): now 1775–1779.
 
-## Style: documentary map
-- **Camera first.** Slow push-ins onto a place (2–3 s), quick flyovers between his stops (about 1.2 s each, the line drawing behind the camera), a hold of about 1.5 s on each stop, and long pull-backs for the wide beats. Steps that are **auto** play on from the step before without a click.
-- **Datelines** (lower third, left): the date in EB Garamond numerals, large; the place under it in spaced caps (Jost). They give the year and place the way a documentary title does. No other heading.
-- **Place labels:** the current stop's name above its point in spaced caps. Earlier stops keep a small roman label (EB Garamond), muted. A place named only by state gets a point at the state's centre.
-- **His line:** one plain rust line, a little heavier than the Explore lines, with small dark points at each stop. No keyline, numbered discs or hover styling.
-- **Cards only for evidence:** a scan crop with its transcription, the ad, and the short service card. Each card has at most about 30 words of our own text.
-- **Wide beats (K22–K25):** the copy is written straight on the map in open space (the Atlantic, the Gulf), in EB Garamond with a paper halo and no box. No legend and no data notes; those live in Explore.
-- **Chrome:** only the progress marks and "Skip to explore". Type rules hold: italic only for quotes from the files, spaced caps only for labels, no bold.
+## Style: documentary map (v5.1, Lara 2026-12-06)
+- **Camera first.** Slow push-ins onto a place (2–3 s), quick flyovers between his stops (about 1.2 s each, with a hold of about 1.5 s on each stop), long pull-backs for the wide beats. **One click per scene:** everything inside a scene (labels, narration, cards, the flyover stops) plays on its own after the camera arrives.
+- **Places on the map, at their point:** the place in spaced caps beside the point, its date under it in EB Garamond numerals where the file gives one (13 February 1756; 19 April 1775; May 1775; May 1832; by 1835). Flyover stops have no date. The current label is full size and earlier ones are small, muted and roman. A place named only by state gets a point at the state's centre.
+- **Narration, our voice, in a script face** (Lara: storytelling, like an old tale told by hand). It's set straight on the map with a paper halo and no box, and it fades in as the scene plays:
+  - **Burnham's scenes (S1–S5):** on the right, as a heading directly above the card it introduces. With no card, it sits alone in the same place.
+  - **Wide scenes (S7–S10):** bottom right, where the map has room.
+  - The script face is for our narration only. The quotes from his file stay as the scan crop plus a transcription in EB Garamond italic, so nobody mistakes the narration for his hand (watchout 2).
+- **Cards only for evidence:** the scan crops, the ad and the short service card, under their narration.
+- **His line:** one plain rust line with small dark points. No keyline or numbered discs.
+- **Chrome:** progress marks (upper left) and "Skip to explore". No upper-left text block.
+- **Type rules (updated):** italic only for quotes from the files; the script face only for narration; spaced caps only for place labels. The title card is the one place with heavier weight (Lara: more prominent on load).
 
-## Keyframes v5
-Copy in quotation marks is what appears on screen. *Crop* = scan image + typed transcription under it.
+## Scenes v5.2 (Lara, 2026-12-06)
+One click per scene; *then* = plays on its own. Copy in quotation marks is what appears on screen. **Edit copy here; the build copies it into `web/src/story/beats.js`** (each scene's `copy`), which Lara can also edit directly.
 
-| K | Step | Camera | Map | On screen (exact copy) |
-|---|---|---|---|---|
-| K0 | load | full opening view (Explore fit) | every journey line, rust, as in Explore | **Title box, centred**, the title-box look on a translucent paper ground so the lines show through: "Revolution Migration" / "Mapping Revolutionary War veterans’ journeys as told from their pension declarations, revealing the westward expansion of the 19th century." Cue under it: "Scroll to begin" |
-| K1 | click | push in to East Hartford, CT (about 3 s) | the title box fades and the lines fade out as the camera moves; one point lands at East Hartford | Dateline: "1756" / "HARTFORD (NOW EAST HARTFORD), CONNECTICUT" |
-| K2 | click | holds | the point | Card: "Gurdin Burnham was born on 13 February 1756." + *crop* p. 6 (birth lines) |
-| K3 | click | holds, slight pull-out | the point | Dateline: "19 April 1775" / "LEXINGTON AND CONCORD, MASSACHUSETTS". Map text: "The Revolutionary War begins." |
-| K4 | click | holds on East Hartford | the point pulses | Dateline: "May 1775" / "HARTFORD (NOW EAST HARTFORD)". Text: "Burnham enlists as a drummer. He is nineteen." |
-| K5 | click | holds | the point | **Service card, right:** "He served until 1779, on land and at sea. He said he was burned when his fireship attacked British warships, and swam two miles to shore. He said he was twice captured at sea, imprisoned, and exchanged." Button: "Read more about his service" |
-| K5a | optional (the button) | holds | — | **Service view**, headed "From his declaration", a timeline: 1775 drummer, Roxbury and Cohasset · 1776 New York, the fireship against the *Phoenix* and *Rose* (*crop* p. 7) · 1777–78 the *Alfred*: France, Africa, captured off Barbados, jailed, exchanged at Martinique · 1779 the *Nancy*, captured, a New York prison ship, exchanged at Boston. "Back to the story" returns to K5; Next goes on to K6. |
-| K6 | click | pull back to the eastern seaboard | the point | Dateline: "After the war" |
-| K7 | auto | fly to Charleston | line draws East Hartford → Charleston | Label: "CHARLESTON, SOUTH CAROLINA" |
-| K8 | auto | fly | line → North Carolina (state centre) | Label: "NORTH CAROLINA" |
-| K9 | auto | fly | line → Powhatan | Label: "POWHATAN COUNTY, VIRGINIA" |
-| K10 | auto | fly north | line → East Hartford | Label: "EAST HARTFORD, CONNECTICUT" |
-| K11 | auto | fly south | line → Powhatan | Label: "POWHATAN COUNTY, VIRGINIA" |
-| K12 | auto, then holds | fly, settle on Buckingham | line → Buckingham | Label: "BUCKINGHAM COUNTY, VIRGINIA" |
-| K13 | click | holds | the ad pinned at Buckingham | Text: "Here he married." Card: the ad crop with "about 1200 acres of very rich TOBACCO LAND" and "I believe no place in Virginia is healthier than hereabouts" highlighted; caption "Land for sale in Buckingham County. *Virginia Gazette*, 1777." |
-| K14 | click | fly west | line → Campbell Courthouse | Dateline: "West" · label "CAMPBELL COURTHOUSE, VIRGINIA" |
-| K15 | auto | fly | line → Fincastle | Label: "FINCASTLE, VIRGINIA" |
-| K16 | auto | fly | line → Cripple Creek (Wythe Co.) | Label: "CRIPPLE CREEK, VIRGINIA" |
-| K17 | auto | fly | line → Wayne Co., KY | Label: "WAYNE COUNTY, KENTUCKY" |
-| K18 | auto | fly | line → Knox Co., TN | Label: "KNOX COUNTY, TENNESSEE" |
-| K19 | auto | fly | line → Vigo Co., IN | Label: "VIGO COUNTY, INDIANA" |
-| K20 | auto, then holds | fly | line → Edgar Co., IL | Dateline: "May 1832" / "EDGAR COUNTY, ILLINOIS" |
-| K21 | click | short hop back, settle on Vigo | line → Vigo | Dateline: "By 1835" / "VIGO COUNTY, INDIANA". Text: "Old and infirm, he and his wife moved back to Indiana, to be near their children." Card: *crop* p. 4 (the reason) |
-| K22 | click | long pull-back to the opening view | only his line, plain rust | (no text: a beat to see the whole of one life on the map) |
-| K23 | click | holds | every other line draws in around his (Periscopic, slow then a flood); his line stays on top | Map text: "Burnham was one of 11,905 veterans whose journeys we can map from their pension files." Counter beside it: "1 … 11,905". |
-| K24 | click | holds | the lines fade back; the counties fill light → dark to 1840 (a reveal, no legend) | Map text: "At the same time, settlement was growing and moving west." |
-| K25 | click | holds | settlement fades; cessions appear year by year and darken as the years pass; the year runs on the map, 1784 → 1840 | Map text: "And as it expanded west, the United States took more and more Native land." |
-| K26 | click | holds | the cessions fade; the lines return, then undraw into their last stop; last-residence circles grow | Stat, centred on the map: "In their pension files, 39,134 veterans told where they lived." Small line under it: "Each circle is where they last lived, as their files tell it." |
-| K27 | click | eases to the Explore view | the circles ease to Explore's; the lines draw back in; the title box moves to its corner and the legend slides in | (Explore) |
+**Reading order in every Burnham scene:** place + date at the point (upper left of centre) → narration under it, in the bottom-right half → the card under the narration. The camera puts the point there to make room.
+
+| S | Camera | Map | On screen (exact copy) |
+|---|---|---|---|
+| S0 | full opening view | every journey line | Title card, centred, **opaque paper, slight drop shadow**: "Revolution Migration" / "Mapping Revolutionary War veterans’ journeys as told from their pension declarations, revealing the westward expansion of the 19th century." (larger, regular weight). Under it, small, with ← → key icons: "Use arrow keys to navigate" |
+| S1 | push in to Hartford (~3 s) | *then* point + label "HARTFORD (NOW EAST HARTFORD), CONNECTICUT" / "13 February 1756" | *then* narration: "Gurdin Burnham was born." *then* birth card |
+| S2 | slight pull-out to Lexington | point + label "LEXINGTON AND CONCORD, MASSACHUSETTS" / "19 April 1775" | narration: "The Revolutionary War begins." |
+| S3 | **no camera move** (stays on the S2 view) | Lexington stays labelled; the Hartford label grows to full size, with "May 1775" under it | "The Revolutionary War begins." fades; in its place: "At nineteen, Burnham enlists as a drummer in Captain George Pitkin’s company." *then* service card: "He served until 1779, on land and at sea. He was burned when his fireship attacked British warships, and swam two miles to shore. Then, he was captured twice at sea, imprisoned, and exchanged." Caption: "From his declaration". Button: "Read more about his service" → S3a |
+| S4 | seaboard, *then* the flyover to Buckingham | line grows hop by hop; labels, no dates | narration: "After the war, 1783" / "Burnham went to sea, then south to Charleston, and kept on moving." (**placeholder**). At Buckingham: "Here he married. Years before, a Virginia newspaper had advertised land in the same county:" (**placeholder**) *then* the ad card |
+| S5 | flyover west to Edgar ("May 1832"), back to Vigo ("By 1835") | line grows hop by hop | narration: "He continued moving west." (**placeholder**). At Vigo: "His final move brought him and his wife back to Indiana, to be near their children in their elderly years." *then* the reason card |
+| S6 | long pull-back | only his line | (no text) |
+| S7 | holds | every other line appears around his | bottom right: headline "11,905 journeys" / "Burnham is one of 11,905 veterans whose journeys are mapped from their pension files." |
+| S8 | **zooms out to fit every county with settlement data** | lines fade; counties fill to 1840 | heading "The Westward Expansion" / "During this time, populations were growing and settlements were expanding westward." |
+| S9 | holds (same view) | settlement fades; **the grey "taken before 1784" east shows first**, then the cessions come in from it (year by year in T-046); **no year shown** | heading "Native American land cessions" / "Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes." |
+| S10 | holds | the cession colours fade; the last-residence circles are drawn | "Through the pension files, we have records of where 39,134 veterans lived.¹" Footnote, small: "¹ Of 78,745 files in the collection, the circles show the 39,134 veterans whose last home can be placed in a town or county. Another 6,809 veterans are placed only to a state and are not mapped." |
+| S11 | holds | the circles stay, softened | "As we explore their journeys, we must also consider the unmapped journeys of the settlers who came before them, where their children continued on to, and the Native Americans displaced as a consequence of the Westward Expansion." |
+| S12 | eases to the Explore view | **Explore fades in** | (Explore) |
+
+**Cards (v5.2):**
+- **Transcriptions:** only the quoted passage, as running text with normal line breaks (not the scan's line breaks), and no highlight. The scan crop above it is trimmed to the same lines where that's clean.
+- **No scrolling in cards:** the ad card shows in full (scale the crop and type to fit the window).
+- **Explore:** "Revisit the story" sits where "Skip to explore" was; it replays from S0.
+- **The ad card:** the selling phrases are set in a heavier weight instead of highlighted (Lara's exception to the no-bold rule).
 
 ### Notes on the copy (orchestrator, for Lara)
+- **v5.2 (2026-12-06):** Lara's copy for S3, S5, S7–S11; "He said" dropped from the service card, with "From his declaration" as its caption instead (the swim and the captures rest on his file only, R14). Footnote figures from `story_stats.json` (files.total 78,745; last_residence.veterans 39,134; not_placed_state_only.veteran 6,809).
+- **v5.1 (2026-12-06):** scenes replace keyframes. K1+K2, K4+K5, K6–K13 and K14–K21 each became one click. Narration moved to the right, in a script face, as the heading over its card; the wide scenes are bottom right; the upper-left text block is gone. K25 now uses the historian's wording (Lara). S3 names Captain George Pitkin from his declaration. The regiment (4th CT, Col. Hinman) is from the roll and is not cited until Johnston (1889) is checked (R14). He went to sea only from 1777, so "naval" doesn't fit 1775. S4 "1783": the war ended with the Treaty of Paris, September 1783.
 - **K3 date:** Lexington and Concord on 19 April 1775 is standard; the historian checks it with the rest.
 - **K4 enlistment day:** his file gives "about the 12th or 15th of May"; the dateline says "May 1775" to avoid it.
 - **K5 framing:** the swim and the prison details come only from his own file (R14), hence "He said".
