@@ -1,121 +1,103 @@
-# Revolutionary Crossroads
+# Revolution Migration
 
-Where did Revolutionary War veterans go after the war, and on what/whose land did they settle?
-A data-visualization project mapping veterans' moves west onto ceded Native land, 1763–1840, alongside the newspaper ads that sold that land and the treaties that opened it.
+Where did Revolutionary War veterans go after the war, and on whose land did they settle?  
+An interactive cartographic narrative and exploratory map tracing post-war veteran journeys onto ceded Native land, 1763–1840, alongside the newspaper land-sale market and the treaties that opened the frontier.
 
 Parsons School of Design, MS Data Visualization: Major Studio 1.
 
-## Data sources
+## Abstract
 
-### Core: Revolution Crossroads (CC0)
-From [Revolution Crossroads](https://huggingface.co/RevolutionCrossroads) on Hugging Face, queried remotely with DuckDB.
+**Goals.** *Revolution Migration* examines how Revolutionary War veterans resettled the early American republic—where they left, which routes and regions they favored, what personal or economic reasons they gave, and how their migration intersected with frontier newspaper land sales, county settlement, and federal and state treaties with Native nations.
 
-| Dataset | Size | Used for |
+**Methodology.** Primary records were queried remotely with DuckDB from two CC0 corpora published by [Revolution Crossroads](https://huggingface.co/RevolutionCrossroads) on Hugging Face: 78,745 National Archives Revolutionary War pension and bounty-land warrant files (76,076 claim files across S, W, R, and BLWT series) and 1770–1810 issues of Library of Congress *Chronicling America* newspapers with block-level OCR. A rule-based pipeline in [`rx-pipeline/`](rx-pipeline/) matched declaration places and newspaper land ads against Newberry Library *Atlas of Historical County Boundaries* shapes and pre-1850 US post offices (Blevins and Helbock 2021), pairing them with 1840 census county densities (Forstall 1996) and Native treaty cessions and reserves (Royce 1899 via USDA Forest Service; Kappler 1904). Comparing every recorded interstate move in declarations with state-only stops (`18,990` moves) against the mapped county- and town-level dataset (`12,558` moves) confirms that omitting state-only records lowers headcount without distorting migration structure: `11,691` (`61.6%`) moves match the exact veteran and corridor, all `10` of the top `10` corridors match (`8` in the same rank), and overall corridor shares align at `90.3%` overlap (*r* = `0.992`).
+
+**Results.** The final deck.gl web application pairs a 12-beat guided narrative following veteran John Burnham from Connecticut through New York, Ohio, Kentucky, Indiana, and Illinois with an Explore mode containing `13,469` multi-stop veteran journeys (`32,828` stops across `1,103` counties), `42,797` last known veteran residences (`1,165` counties), `6,336` county-level land-sale ads (`255` counties), `1,276` matched 1840 county population densities, and `257` Native treaty cessions (`1784–1840`) with `59` mapped reserves—backed by inline declaration transcripts, National Archives page scans, and Library of Congress newspaper crops.
+
+## Final visualization
+
+Live interface source lives in [`web/`](web/) (deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)).  
+**Animation:** [All veteran journeys video (`prototypes/final/all-journeys.mov`)](prototypes/final/all-journeys.mov)
+
+| Guided story: opening | Land for sale context | Stated reasons for moving |
 |---|---|---|
-| NARA Revolutionary War pension files | 2.2M pages, ~78.7k files | Layer 4. The file title gives the type (S/W/R/BLW), name and service state. The declaration page gives the residence at application. |
-| LoC Chronicling America, 1770–1810 | 77.8k pages, 110 papers | Layer 3. Land-sale ads by place and decade. |
-| RevX OCR blocks | 19M text blocks | Layer 3. Ad text and size on the page. |
-| Smithsonian collections | 12.7k objects | Cut. |
+| ![Title view](prototypes/final/title.png) | ![Land ad frame](prototypes/final/land-ad.png) | ![Move reason frame](prototypes/final/move-reason.png) |
 
-### External layers
-| Layer | Source | Notes |
+| 1840 county settlement | Native land cessions (1784–1840) | Explore: map & veteran card |
 |---|---|---|
-| 01 Topography | NOAA ETOPO 2022 relief; Natural Earth 10m rivers, lakes, coast (public domain); Newberry Library *Atlas of Historical County Boundaries* | Modern relief and water. Borders change by year (from 1783). |
-| 02 Native land not yet ceded | USFS *Indian Land Cessions*, after Royce 1899 (CC BY 4.0); colonial treaty lines 1763–83 traced from treaty texts ([R11](research/R11-pre1784-lines.md)) | Royce polygons held until their cession year. Pre-1784 lines are hatched by uncertainty. |
-| 05 Native land ceded | USFS Royce layer; 66 reservations ([R4](research/R4-reservations.md)); NPS Trail of Tears route (2021); 47 treaties ([R1](research/R1-treaties.md)) | NPS route is the designated trail and does not name the nation or year. |
-| 06 Settlement and routes | Blevins and Helbock (2021) post offices (CC0); Gibson (1998) urban places ≥ 2,500; Atack railroads and canals (no licence stated, cited per [D-020](log/DECISIONS.md)); historic roads ([R7](research/R7-layers-history.md)) | Post offices skew to long-lived offices. Steamboat rivers dropped ([D-027](log/DECISIONS.md)). |
+| ![Settlements frame](prototypes/final/settlements.png) | ![Native land frame](prototypes/final/native-land.png) | ![Explore mode](prototypes/final/explore.png) |
 
-### Processing
-Notebooks in [`rx-pipeline/`](rx-pipeline/) run raw → interim → processed. No raw Hugging Face data is stored locally; only filtered tables are saved ([D-008](log/DECISIONS.md)). The notebooks write the JSON and TopoJSON in [`web/data/`](web/data/).
+![Explore veteran declaration drawer](prototypes/final/explore-veteran.png)
 
-Caveats and counts: [`docs/DATA.md`](docs/DATA.md). Full citations: [`research/`](research/).
+### Running locally
 
-## Status
-Data pipeline done for v2. The web viz is in [`web/`](web/) (deck.gl, six stacked layers, decade timeline). Plan: [`docs/PLAN.md`](docs/PLAN.md).
+```sh
+cd web
+npm install
+npm run dev     # local dev server
+npm run build   # production bundle in web/dist/
+```
 
-**Milestone 4 progress update**
-- Created the web visualization of isometric layers using deck.gl.
-- Each layer relates to a beat to the story, and from the bottom up, each impacts the next: 
-  - Topography
-  - Pre-revolution native terriories
-  - Newspaper land ads
-  - Migration of veterans and widows based on pension applications (showing by state)
-  - Native land cessions and reservations
-  - Settlements (towns with over 2500+) and infrastructure (railroads and traderoutes)
-- Timeline slider across the bottom to see the effect over time, binned by decades, with Pension Acts noted to correspond with the increase in data. 
-- Legend on the left needs refinement.
+## Data sources & processing
 
-**TODO**
-- Design & UX, more interactivity, better clicks for the layers and hiding the others.
-- Improve tooltip function & legend
-- Map migration to counties and cities where possible (currently shows by state). 
-- Audit all agent researched data and verify sources. Write disclaimers for native land terriories lines drawn. 
-- Look at combining all native land as a single layer. 
+### Core corpora: Revolution Crossroads (CC0)
+Queried remotely with DuckDB from [Revolution Crossroads](https://huggingface.co/RevolutionCrossroads); no raw Hugging Face archives are stored locally ([`ai-log/DECISIONS.md`](ai-log/DECISIONS.md)).
 
-## Prototypes
-
-### Sketches (Oct 2026)
-Early sketches to explore the data, built by Claude ([D-002](log/DECISIONS.md)).
-
-| How reprinted news spread | Where veterans served vs. applied from, and land for sale | Weather in print vs. in memory |
+| Dataset | Scope in pipeline | Used for |
 |---|---|---|
-| ![Reprints](/prototypes/sketches/01a-reprints-overview%20copy.png) | ![Migration and land](/prototypes/sketches/02-migration-all-layers-min200.png) | ![Weather](/prototypes/sketches/03weather-overview.png) |
+| [NARA Revolutionary War Pension Files](https://huggingface.co/datasets/RevolutionCrossroads/nara_revolutionary_war_pension_files) | 78,745 files (76,076 claim files) | Veteran journeys (`13,469` journeys, `32,828` stops), last known residences (`42,797` veterans), move reasons, awards, and NARA page scan links |
+| [LoC *Chronicling America*, 1770–1810](https://huggingface.co/datasets/RevolutionCrossroads/loc_chronicling_america_1770-1810) & [RevX OCR](https://huggingface.co/datasets/RevolutionCrossroads/RevX_OCR_results) | 1770–1810 newspapers | County-level land-sale ads (`6,336` ads across `255` counties) and Library of Congress IIIF crop gallery |
 
-Code: [`prototypes/code/`](prototypes/code/).
+### Historical gazetteers & context layers
 
-### v1 web viz (23 Nov 2026)
-First deck.gl version, coded by Lara with coaching (commit `aaa1b12`). Flat map by default, six layers, Pension Act cohort filter, decade slider.
+| Layer / Reference | Source | Notes |
+|---|---|---|
+| Historical boundaries | Newberry Library, [*Atlas of Historical County Boundaries*](https://digital.newberry.org/ahcb/downloads/united_states.html) | Historical county gazetteer (`1763–1870`) and 1840 US state/county borders |
+| Post offices | Blevins & Helbock (2021), [*US Post Offices*](https://doi.org/10.7910/DVN/NUKCNA) | Town-to-county matching for pre-1850 veteran declaration places |
+| Native land cessions & reserves | Royce (1899) via [USDA Forest Service Tribal Ceded Lands](https://catalog.data.gov/dataset/tribal-lands-ceded-to-the-united-states-feature-layer); Kappler (1904) via [OSU](https://treaties.okstate.edu/) | 257 treaty cessions (`1784–1840`), pre-1784 colonial lines (`1763–1777`), and 59 mapped reserves ([`R1`](research/R1-treaties.md), [`R4`](research/R4-reservations.md), [`R11`](research/R11-pre1784-lines.md)) |
+| 1840 county population | Forstall (1996), *Population of States and Counties of the United States: 1790 to 1990* ([archived Part III](https://web.archive.org/web/2013/http://www.census.gov/population/www/censusdata/Population_PartIII.txt)) | 1840 people per square mile across 1,276 matched historical counties ([`R12`](research/R12-county-population.md)) |
+
+Active pipeline scripts and notebooks are documented in [`rx-pipeline/README.md`](rx-pipeline/README.md) and export directly into [`web/data/`](web/data/README.md).
+
+## Process log (Prototypes)
+
+### Sketches
+Early exploratory sketches used to test questions across the pension files and newspaper corpus. Code lives in [`prototypes/sketches/code/`](prototypes/sketches/code/).
+
+| How reprinted news spread | Veterans vs. land for sale | Weather in print vs. memory |
+|---|---|---|
+| ![Reprints](prototypes/sketches/01a-reprints-overview%20copy.png) | ![Migration and land](prototypes/sketches/02-migration-all-layers-min200.png) | ![Weather](prototypes/sketches/03weather-overview.png) |
+
+### v1 web viz
+First deck.gl prototype (commit `aaa1b12`): flat map, six stacked layers, Pension Act cohort filter, and decade slider.
 
 | 1790, flat | 1840, flat | 1840, exploded |
 |---|---|---|
-| ![v1 1790](/prototypes/v1/v1-1790-flat.png) | ![v1 1840](/prototypes/v1/v1-1840-flat.png) | ![v1 1840 exploded](/prototypes/v1/v1-1840-exploded.png) |
+| ![v1 1790](prototypes/v1/v1-1790-flat.png) | ![v1 1840](prototypes/v1/v1-1840-flat.png) | ![v1 1840 exploded](prototypes/v1/v1-1840-exploded.png) |
 
-### v2 web viz (24 Nov 2026, current)
-Exploded stack by default with numbered planes, migration flows coloured by origin state, pre-1784 treaty zone, settlements, and a timeline with migration counts and Pension Act marks.
+### v2 web viz
+Exploded isometric stack prototype (commit tag `v2-exploded`, commit `826d1dd`): numbered planes, state-level flows colored by origin state, pre-1784 treaty zone, settlements, and decade timeline with Pension Act markers.
 
 | 1790, exploded | 1840, exploded | 1840, collapsed |
 |---|---|---|
-| ![v2 1790](/prototypes/v2/v2-1790-exploded.png) | ![v2 1840](/prototypes/v2/v2-1840-exploded.png) | ![v2 1840 collapsed](/prototypes/v2/v2-1840-collapsed.png) |
+| ![v2 1790](prototypes/v2/v2-1790-exploded.png) | ![v2 1840](prototypes/v2/v2-1840-exploded.png) | ![v2 1840 collapsed](prototypes/v2/v2-1840-collapsed.png) |
 
 ## AI use
-Built with Claude Code and Claude Opus 5.5. Details are in [`AI-USE.md`](AI-USE.md): agents, approval gates and the models used.
-Decisions and why: [`log/DECISIONS.md`](log/DECISIONS.md) · Prompts and agent briefs: [`log/PROMPTS.md`](log/PROMPTS.md) · Decision map: [`diagram/decisions.mmd`](diagram/decisions.mmd)
+
+Orchestration workflow, agent roles, and model approvals are documented in [`AI-USE.md`](AI-USE.md).  
+Decisions: [`ai-log/DECISIONS.md`](ai-log/DECISIONS.md) · Prompts and agent briefs: [`ai-log/PROMPTS.md`](ai-log/PROMPTS.md) · Task specs: [`ai-log/agent-tasks/`](ai-log/agent-tasks/) · Decision map: [`diagram/decisions.mmd`](diagram/decisions.mmd)
 
 ## Structure
+
+```text
+web/                  deck.gl web application (src/, public data/ in context, veterans, ads, story)
+rx-pipeline/          DuckDB extraction, gazetteer, context, and export notebooks/scripts (with archive/)
+docs/                 project plan, codebook, data notes, schema diagrams, and story script
+research/             primary-source research logs and override/treaty CSVs
+prototypes/           process log: sketches/, v1/, v2/, and final/ screenshots & video
+ai-log/               DECISIONS.md, PROMPTS.md, and agent-tasks/ specs (raw/ git-ignored)
+diagram/              decision input/output diagram
+archive/              superseded v2-exploded pipeline artifacts
+.github/              GitHub Pages deployment workflow
+.claude/              agent definitions and project config
+data/                 local raw/interim/processed parquet cache (git-ignored)
 ```
-web/          deck.gl viz (src/, data/)
-rx-pipeline/  data notebooks and helpers
-docs/         plan, data notes
-research/     sourced research (treaties, GIS layers, settlements)
-tasks/        agent task specs
-log/          decisions, prompts, agent briefs
-diagram/      decision input/output map
-prototypes/   sketches, v1 and v2 screenshots, sketch code
-.claude/      agent and hook config
-data/         local only (git-ignored)
-```
-## Progress questions (2026-11-10)
-Exploratory findings, not yet verified. Plan: [`docs/PLAN.md`](docs/PLAN.md).
-
-**What data are you using, and how have you selected or processed it?**
-- Core: NARA pension files (HF): 2.2M pages, ~78.7k files. The title gives the file type (S/W/R/BLW), name and service state; the declaration page gives the residence at application.
-- Land ads: Chronicling America 1770–1810 (77.8k pages, 110 papers), plus OCR blocks for ad text and size.
-- External: Newberry historical borders, 66 reservations (R4), Royce cession polygons, 47 treaties (R1).
-- Cut: Smithsonian collections, pension PDFs.
-- Processing: DuckDB queries HF remotely and saves only filtered tables ([D-008](log/DECISIONS.md)). Notebooks run raw → interim → processed. Every signal keeps a `method` and a `snippet`.
-
-**What patterns, relationships, or interesting findings have you discovered so far?**
-- 59,757 files have both a service state and a residence state; 52.8% applied from another state.
-- Top flows: CT/MA → NY, VA → KY, NC → TN, VA → TN, PA/NJ → OH.
-- 22,435 land-sale ad blocks: 519 military/bounty, 99 Native title/cession.
-- Virginia papers selling OH/TN/KY land dominate. Military-land ads cluster in 1795–1810.
-- ~22k files mention bounty land.
-- Dark Day (1780): 0 newspaper hits, 117 pension files, where it is used to date marriages and births.
-
-**Can qualitative information, such as personal accounts, provide context for your findings?**
-- Pension files are first-person accounts: declarations, widows' proof of marriage, Bible pages, witness statements.
-- Workstream C will extract keywords and themes from them.
-- Limit: they were written 1818–1850s about 1775–83, shaped by each Pension Act's proof rules.
-- Native voices are absent from these datasets. R3 ([`research/R3-native-voices.md`](research/R3-native-voices.md)) is a reading list of 30 sources and a limitations note.
-
-
