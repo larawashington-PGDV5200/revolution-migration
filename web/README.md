@@ -12,9 +12,9 @@ Type rules (italic only for quotes from the files and narration, spaced caps onl
 | File | Role |
 |---|---|
 | `src/main.js` | Application state, deck.gl instance, camera fitting, view clamping, and Explore/Story handoff |
-| `src/config.js` | Map bounds, palette, line tiers, story timings, Methodology copy, and Sources |
+| `src/config.js` | Map bounds, palette, line tiers, story timings, Methodology copy, and Works cited |
 | `src/data.js` | Data loaders (`web/data/`), Bézier move curves, shared stats builder, NARA scans, and LoC IIIF URLs |
-| `src/panel.js` | Left panel: title box, collapsible legend, context view switches, Methodology, and Sources |
+| `src/panel.js` | Left panel: title box, collapsible legend, context view switches, Methodology, and Works cited |
 | `src/county.js` | Right county panel: Veterans and Land ads tabs (including Last known residence lists) |
 | `src/drawer.js` | Right detail panel: veteran declaration card or county land-ad gallery |
 | `src/viewer.js` | Full-page scan/ad `<dialog>` viewer with click-to-zoom and drag-to-pan |
@@ -29,4 +29,4 @@ Type rules (italic only for quotes from the files and narration, spaced caps onl
 | `src/layers/settlements.js` | 1840 county population density choropleth |
 | `src/layers/story.js` | Story-mode map layers, Burnham route, label placement, and prebuilt Explore buffers |
 
-`data/` JSON and TopoJSON files are produced by `rx-pipeline/notebooks/` and `rx-pipeline/scripts/`. Original scans and ad images are hotlinked from NARA and the Library of Congress. Deploy: `.github/workflows/pages.yml`.
+`data/` is organized into `context/`, `veterans/`, `ads/`, and `story/` (see [`data/README.md`](data/README.md)) and produced by `rx-pipeline/notebooks/` and `rx-pipeline/scripts/`. Original scans and ad images are hotlinked from NARA and the Library of Congress. Deploy: `.github/workflows/pages.yml`.

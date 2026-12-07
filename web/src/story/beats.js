@@ -3,7 +3,7 @@ import { STORY } from '../config.js';
 const { fly, zoom, hold } = STORY;
 export const STAGGER = STORY.stagger;
 
-const SCAN = 'data/scans/story/';
+const SCAN = 'data/story/scans/';
 
 const fig = (src, alt, text, caption, { cls = '', trim } = {}) => `<figure class="s-fig ${cls}">
   <div class="s-crop${trim ? ' trim' : ''}"${trim ? ` style="--ar: ${trim[0]}; --y: ${trim[1]}"` : ''}><img src="${SCAN}${src}" alt="${alt}"></div>

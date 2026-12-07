@@ -1,6 +1,6 @@
 # rx-pipeline
 
-Data extraction and web-export pipeline for Revolutionary Crossroads. Queries Hugging Face datasets remotely via DuckDB (no raw Hugging Face files stored locally) and writes intermediate/processed tables to `data/` and final web JSON/TopoJSON files to `web/data/`.
+Data extraction and web-export pipeline for Revolution Migration. Queries Hugging Face datasets remotely via DuckDB (no raw Hugging Face files stored locally) and writes intermediate/processed tables to `data/` and final web JSON/TopoJSON files to `web/data/`.
 
 ## Active notebook run order
 
@@ -15,14 +15,14 @@ Data extraction and web-export pipeline for Revolutionary Crossroads. Queries Hu
 ### 2. Newspaper land ads & context layers (parallel)
 - `notebooks/B01_ads.ipynb` — extract and geocode 1770–1810 newspaper land-sale ads
 - `notebooks/C01_native.ipynb` — prepare Native cessions (Royce), colonial treaty lines, and reserves
-- `notebooks/E01_base.ipynb` — build 1840 state and county borders (`web/data/borders.topojson`)
-- `notebooks/S02_county_pop.ipynb` — join Forstall (1996) census populations to 1840 counties (`web/data/counties_1840.topojson`)
+- `notebooks/E01_base.ipynb` — build 1840 state and county borders (`web/data/context/borders.topojson`)
+- `notebooks/S02_county_pop.ipynb` — join Forstall (1996) census populations to 1840 counties (`web/data/context/counties_1840.topojson`)
 
 ### 3. Web exports & media scripts
-1. `notebooks/V02_context.ipynb` — clip and clean `cessions.topojson`, `before_1784.topojson`, and `reserves.json`
-2. `notebooks/V01_journeys.ipynb` — export `journeys_county.json`, `last_residence.json`, `residents.json`, `ads_counties.json`, `veterans/*.json`, and `story_stats.json`
-3. `scripts/W01_scans.py` — fetch NARA declaration scan image paths (`web/data/scans/*.json`)
-4. `scripts/W02_ad_gallery.py` — build illustrative Library of Congress IIIF land-ad crops (`web/data/ad_gallery.json`)
+1. `notebooks/V02_context.ipynb` — clip and clean `web/data/context/` (`cessions.topojson`, `before_1784.topojson`, `reserves.json`)
+2. `notebooks/V01_journeys.ipynb` — export `web/data/veterans/` (`journeys_county.json`, `last_residence.json`, `residents.json`, `index.json`, `cards/*.json`), `web/data/ads/ads_counties.json`, and `web/data/story/stats.json`
+3. `scripts/W01_scans.py` — fetch NARA declaration scan image paths (`web/data/veterans/scans/*.json`)
+4. `scripts/W02_ad_gallery.py` — build illustrative Library of Congress IIIF land-ad crops (`web/data/ads/ad_gallery.json`)
 
 ## Shared modules & archive
 - `config.py` — data paths and pinned Hugging Face dataset revisions

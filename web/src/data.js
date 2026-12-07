@@ -38,7 +38,7 @@ export function miles([lon1, lat1], [lon2, lat2]) {
 }
 
 let statsPromise = null;
-const getStats = () => (statsPromise ??= getJSON('story_stats.json'));
+const getStats = () => (statsPromise ??= getJSON('story/stats.json'));
 
 export function buildStats(raw) {
   const j = raw.journeys;
@@ -95,10 +95,10 @@ export const formatTemplate = (text, stats) =>
 
 export async function loadAll() {
   const [borders, J, ads, last, rawStats] = await Promise.all([
-    getJSON('borders.topojson'),
-    getJSON('journeys_county.json'),
-    getJSON('ads_counties.json'),
-    getJSON('last_residence.json'),
+    getJSON('context/borders.topojson'),
+    getJSON('veterans/journeys_county.json'),
+    getJSON('ads/ads_counties.json'),
+    getJSON('veterans/last_residence.json'),
     getStats(),
   ]);
   const inYear = (f) => f.properties.years?.includes(BORDER_YEAR);
@@ -171,17 +171,17 @@ export async function loadAll() {
 let index = null;
 const parts = new Map();
 export async function loadVeteran(id) {
-  index ??= getJSON('veterans.json');
+  index ??= getJSON('veterans/index.json');
   const v = await index;
   if (!v.parts) return v[id];
   const d = id.slice(-1);
-  if (!parts.has(d)) parts.set(d, getJSON(`veterans/${d}.json`));
+  if (!parts.has(d)) parts.set(d, getJSON(`veterans/cards/${d}.json`));
   return (await parts.get(d))[id];
 }
 
 let residents = null;
 export function loadResidents() {
-  residents ??= getJSON('residents.json').then((r) => {
+  residents ??= getJSON('veterans/residents.json').then((r) => {
     const byPlace = new Map();
     const home = new Map();
     const who = new Map();
@@ -203,13 +203,13 @@ export const scanURL = (path) => SCAN_PREFIX + path;
 const scanParts = new Map();
 export function loadScans(id) {
   const d = id.slice(-1);
-  if (!scanParts.has(d)) scanParts.set(d, getJSON(`scans/${d}.json`).catch(() => null));
+  if (!scanParts.has(d)) scanParts.set(d, getJSON(`veterans/scans/${d}.json`).catch(() => null));
   return scanParts.get(d).then((part) => part?.[id] ?? null);
 }
 
 let gallery = null;
 export function loadAdGallery() {
-  gallery ??= getJSON('ad_gallery.json').catch(() => null);
+  gallery ??= getJSON('ads/ad_gallery.json').catch(() => null);
   return gallery;
 }
 export function adImageURL(ad, width) {
@@ -219,7 +219,7 @@ export function adImageURL(ad, width) {
 
 let storyShell = null;
 export function loadStoryShell() {
-  storyShell ??= Promise.all(['story/burnham.json', 'last_residence.json', getStats()].map((x) => (typeof x === 'string' ? getJSON(x) : x)))
+  storyShell ??= Promise.all(['story/burnham.json', 'veterans/last_residence.json', getStats()].map((x) => (typeof x === 'string' ? getJSON(x) : x)))
     .then(([burnham, last, rawStats]) => {
       const placed = burnham.stops.filter((s) => s.position);
       const segments = placed.slice(1).map((s, i) => ({ from: placed[i].n, to: s.n, path: curve(placed[i].position, s.position) }));
@@ -234,7 +234,7 @@ export function loadStoryShell() {
 
 let context = null;
 export function loadContext() {
-  context ??= Promise.all(['cessions.topojson', 'reserves.json', 'before_1784.topojson'].map(getJSON))
+  context ??= Promise.all(['context/cessions.topojson', 'context/reserves.json', 'context/before_1784.topojson'].map(getJSON))
     .then(([topo, reserves, pre]) => {
       const cessions = toGeo(topo, 'cessions');
       cessions.features.sort((a, b) => a.properties.year - b.properties.year); // later cessions draw on top
@@ -245,7 +245,7 @@ export function loadContext() {
 
 let countyPop = null;
 export function loadCountyPop() {
-  countyPop ??= getJSON('counties_1840.topojson').then((topo) => ({ counties: toGeo(topo, 'counties') }));
+  countyPop ??= getJSON('context/counties_1840.topojson').then((topo) => ({ counties: toGeo(topo, 'counties') }));
   return countyPop;
 }
 

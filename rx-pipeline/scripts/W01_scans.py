@@ -14,8 +14,8 @@ skipped as a banner (next key page, else the first quoted stop). In W files, "wh
 declaration page that reads as the widow's (WIDOW pattern below); otherwise it is left out.
 
 Usage (from the repo root):
-    .venv/bin/python rx-pipeline/scripts/W01_scans.py --src <web/data with journeys_county.json
-        + veterans/> --out web/data/scans
+    .venv/bin/python rx-pipeline/scripts/W01_scans.py --src web/data/veterans
+        --out web/data/veterans/scans
 """
 import argparse
 import json
@@ -37,7 +37,7 @@ WIDOW = (r"(?i)\bwidow|\brelict\b|\bher (late )?husband\b|\bwife of\b"
 
 def load_cards(src: Path) -> dict:
     cards = {}
-    for f in sorted((src / "veterans").glob("*.json")):
+    for f in sorted((src / "cards").glob("*.json")):
         cards.update(json.loads(f.read_text()))
     return cards
 

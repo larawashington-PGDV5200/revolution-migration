@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
 
 ADS = config.INTERIM_DIR / "ads.parquet"
-PLACES = config.PROJECT_DIR / "web" / "data" / "ads_counties.json"
-OUT = config.PROJECT_DIR / "web" / "data" / "ad_gallery.json"
+PLACES = config.PROJECT_DIR / "web" / "data" / "ads" / "ads_counties.json"
+OUT = config.PROJECT_DIR / "web" / "data" / "ads" / "ad_gallery.json"
 CACHE = config.INTERIM_DIR / "w02_page_sizes.json"
 BUCKET = "RevolutionCrossroads/RevolutionCrossroads_VLM_OCR"
 UA = {"User-Agent": "rx-pipeline/0.1 (academic research script)"}
