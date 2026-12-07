@@ -32,7 +32,7 @@ function revealLayers(cp, visible, reveal) {
     getLineColor: COUNTY_POP.edge, getLineWidth: 0.5, lineWidthUnits: 'pixels',
   });
   return [
-    county('county-pop-paper', cp.counties, COUNTY_POP.none, clamp(reveal / paper)),
+    county('county-pop-paper', cp.counties, (f) => (f.properties.matched ? [252, 249, 242, 255] : COUNTY_POP.none), clamp(reveal / paper)),
     ...classes(cp).map((fs, c) => county(`county-pop-${c}`, fs, [...POP_RAMP[c], 255], clamp((reveal - paper - c * gap) / each))),
   ];
 }

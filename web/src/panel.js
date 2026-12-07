@@ -23,7 +23,7 @@ export const route = (data, j) =>
 const [Y0, Y1] = CESSION.years;
 const cessionGradient = CESSION.ramp.map((_, i) => {
   const y = Y0 + ((Y1 - Y0) * i) / (CESSION.ramp.length - 1);
-  return `${css(cessionColor(y), CESSION.alpha / 255)} ${(100 * i) / (CESSION.ramp.length - 1)}%`;
+  return `${css(cessionColor(y))} ${(100 * i) / (CESSION.ramp.length - 1)}%`;
 }).join(', ');
 const cessionTicks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - Y0)) / (Y1 - Y0)}%">${y}</span>`).join('');
 
@@ -77,7 +77,7 @@ export function initPanel(state, data, { render, toView }) {
         ...COUNTY_POP.ramp.map((hex, i) => [hex, popLabels[i], 'block']),
         [css(COUNTY_POP.none), 'no data', 'block none'],
       ]), 'County populations by 1840, showing people per square mile.')}
-      ${entry('native', 'Native land', css(cessionColor(1800), 0.8), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
+      ${entry('native', 'Native land', css(cessionColor(1800)), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
         <span class="ticks">${cessionTicks}</span>
         ${swatches([
           [css(RESERVE.fill), 'reserves', 'dot'],

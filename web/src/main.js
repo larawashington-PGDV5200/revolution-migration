@@ -89,7 +89,7 @@ hint.hidden = true;
 const base = baseLayers(data); // never changes
 function buildLayers() {
   if (state.mode === 'story') return [...base, ...storyLayers(data, state, state.story.map)];
-  const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state)];
+  const context = [...countyPopLayers(countyPop, state, data.states), ...nativeLayers(ctx, state, data.states)];
   if (state.view !== 'journeys') return [...base, ...context];
   context.push(...countyLines(data, state.zoomedIn)); // T-042
   // Journeys off: no lines, stops or end circles, so the land-ad circles under them can be clicked.

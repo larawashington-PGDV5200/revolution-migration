@@ -420,12 +420,15 @@ export function storyLayers(data, state, m) {
   if (s.ctx) {
     const fading = a.native != null;
     const grey = Boolean(m.before1784) || a.grey != null || fading;
-    const all = unpicked(nativeLayers(s.ctx, { view: 'native' }, { asOf: a.asOf, fadeIn: STORY.anim.cede.fadeIn }));
+    const cesVis = Boolean(m.cessions) || fading;
+    const all = unpicked(nativeLayers(s.ctx, { view: 'native' }, data.states, { asOf: a.asOf, fadeIn: STORY.anim.cede.fadeIn }));
     for (const l of all) {
       if (l.id === 'before-1784' || l.id === 'open-1784') out.push(l.clone({ visible: grey, opacity: a.native ?? a.grey ?? 1 }));
     }
     const ces = all.find((l) => l.id === 'cessions');
-    out.push(ces.clone({ visible: Boolean(m.cessions) || fading, opacity: a.native ?? 1 }));
+    out.push(ces.clone({ visible: cesVis, opacity: a.native ?? 1 }));
+    const st = all.find((l) => l.id === 'native-states');
+    out.push(st.clone({ visible: grey || cesVis, opacity: a.native ?? a.grey ?? 1 }));
   }
   // The journeys: shown at an opacity (m.journeys, or a.journeys while fading), drawing in (a.time).
   const shown = m.journeys != null || a.journeys != null;

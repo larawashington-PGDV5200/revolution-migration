@@ -130,19 +130,12 @@ export const CESSION = {
   ticks: [1784, 1800, 1820, 1840],
 };
 export const RESERVE = { fill: [58, 31, 54], radius: 3.5 };
-// T-043: land taken before 1784 (T-022 zone: colonial treaty lines 1763–1777) in a light warm grey, apart from the
-// madder ramp. The areas left open there (northern NY, Maine, Vermont: later state treaties, not Royce) share the fill
-// (Lara, to simplify); their tooltips tell them apart.
-export const PRE1784 = { fill: [62, 52, 46, 55] };
+export const PRE1784 = { fill: [198, 190, 176, 255] };
 
-// T-028: 1840 counties shaded by people per square mile (Forstall 1996; AHCB borders on census day, 1840-06-01).
-// T-041: log-spaced classes (< 1, 1–3, 3–10, 10–30, 30–100, 100+; counties 37 · 101 · 296 · 511 · 305 · 26) instead of
-// the census's own (2, 6, 18, 45, 90): density runs 0 → 15,857 (New York), median 16, 99th percentile 182, so it is
-// log-shaped. The view shows nothing else, so the ramp runs the full range, sand → deep ochre (OKLCH L 0.92 → 0.42).
 export const COUNTY_POP = {
   breaks: [1, 3, 10, 30, 100],
   ramp: ['#f3e4c6', '#e3c895', '#d0a865', '#b8863d', '#966424', '#6b4414'],
-  none: [252, 249, 242, 255], // no census match: blank paper (its own legend swatch)
+  none: [228, 221, 208, 255],
   edge: [252, 249, 242, 150],
 };
 

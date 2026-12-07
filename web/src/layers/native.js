@@ -1,30 +1,28 @@
 // T-027: Native land ceded to the United States 1784–1840 (Royce 1899 areas, via USFS), shaded by cession
 // year; reserves (R4) as points. Shown together with the journeys, not as their cause.
 import { GeoJsonLayer, ScatterplotLayer } from '@deck.gl/layers';
-import { CESSION, RESERVE, PRE1784 } from '../config.js';
+import { CESSION, COLORS, PRE1784, RESERVE } from '../config.js';
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const RAMP = CESSION.ramp.map(rgb);
+const BLEND_A = CESSION.alpha / 255;
 
-// Year → colour on the sequential ramp (linear between the ramp stops). T-041: earliest = darkest, latest = lightest.
-// T-046: as of a year (the story's S9 runs asOf 1784 → 1840), a cession darkens with the years since it was made; asOf = 1840
-// (the default) gives the Explore colours.
+// Pre-blend onto COLORS.land so overlapping cessions stay opaque and never blotch.
 export function cessionColor(year, asOf = CESSION.years[1]) {
   const [y0, y1] = CESSION.years;
   const t = Math.min(1, Math.max(0, (asOf - year) / (y1 - y0))) * (RAMP.length - 1);
   const i = Math.min(RAMP.length - 2, Math.floor(t));
   const f = t - i;
-  return RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * f));
+  return RAMP[i].map((c, k) => {
+    const raw = c + (RAMP[i + 1][k] - c) * f;
+    return Math.round(COLORS.land[k] * (1 - BLEND_A) + raw * BLEND_A);
+  });
 }
 
-// T-041: one Native land view (state.view), cessions and reserves together.
-// T-046 (story S9): with asOf, only the cessions made by then show, each fading in over fadeIn years (Explore: no asOf). The
-// story runs asOf a little past 1840, so the 1840 cessions have faded in when it ends on the Explore colours.
-export function nativeLayers(ctx, state, { asOf, fadeIn = 1 } = {}) {
+export function nativeLayers(ctx, state, states, { asOf, fadeIn = 1 } = {}) {
   if (!ctx) return [];
   const visible = state.view === 'native';
   return [
-    // T-043: under the cessions; the zone already excludes every Royce area.
     new GeoJsonLayer({
       id: 'before-1784',
       data: ctx.before1784,
@@ -47,13 +45,22 @@ export function nativeLayers(ctx, state, { asOf, fadeIn = 1 } = {}) {
       visible,
       filled: true,
       stroked: true,
-      getFillColor: asOf == null ? (f) => [...cessionColor(f.properties.year), CESSION.alpha]
-        : (f) => [...cessionColor(f.properties.year, Math.min(asOf, CESSION.years[1])), CESSION.alpha * Math.min(1, Math.max(0, (asOf - f.properties.year) / fadeIn))],
+      getFillColor: asOf == null ? (f) => [...cessionColor(f.properties.year), 255]
+        : (f) => [...cessionColor(f.properties.year, Math.min(asOf, CESSION.years[1])), Math.round(255 * Math.min(1, Math.max(0, (asOf - f.properties.year) / fadeIn)))],
       getLineColor: asOf == null ? CESSION.edge : (f) => (f.properties.year <= asOf ? CESSION.edge : [0, 0, 0, 0]),
       getLineWidth: 0.5,
       lineWidthUnits: 'pixels',
       pickable: true,
       updateTriggers: { getFillColor: asOf, getLineColor: asOf == null ? null : Math.floor(asOf) },
+    }),
+    new GeoJsonLayer({
+      id: 'native-states',
+      data: states,
+      visible,
+      filled: false,
+      getLineColor: COLORS.state,
+      getLineWidth: 1,
+      lineWidthUnits: 'pixels',
     }),
     new ScatterplotLayer({
       id: 'reserves',
