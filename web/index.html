@@ -8,12 +8,9 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <!-- T-044: story mode on load (hides the Explore UI); #explore goes straight to the map -->
     <script>if (location.hash !== '#explore') document.body.classList.add('story');</script>
     <div id="map"></div>
 
-    <!-- T-041: the left panel floats on the map as two boxes: the title (always shown) and the legend under it. A county
-         click folds the legend away; the title box stays, with the button that brings it back. -->
     <div id="panel">
       <header class="pane title-box">
         <div>
@@ -24,23 +21,19 @@
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
       </header>
       <div id="panel-body" class="pane">
-        <!-- T-038 / T-041: the legend is the layer switch (journeys, land ads), then the context views. Filled by panel.js -->
         <section id="legend" aria-label="Map layers"></section>
         <button id="reset" type="button" class="link">Reset view</button>
-        <!-- T-041: an open section fills the box (no scrolling down past the legend); its heading closes it again -->
         <details class="about" id="method"><summary>Methodology</summary><dl></dl></details>
         <details class="about" id="sources"><summary>Sources</summary><ul></ul></details>
       </div>
     </div>
 
-    <!-- T-039: county panel on the right (src/county.js); a veteran or land-ad card stacks over it, header left readable -->
     <aside id="county" aria-labelledby="county-title">
       <div class="c-head">
         <div class="bar"><span class="crumb">County</span>
           <button type="button" class="close" aria-label="Close county">×</button></div>
         <h2 id="county-title"></h2>
         <p class="meta"></p>
-        <!-- T-041: Veterans (default) and Land ads; hidden, with the meta line, while a card is open on top -->
         <div class="tabs" role="tablist" aria-label="In this county">
           <button type="button" role="tab" id="tab-vets" data-tab="vets" aria-controls="county-body">Veterans</button>
           <button type="button" role="tab" id="tab-ads" data-tab="ads" aria-controls="county-body">Land ads</button>
@@ -49,17 +42,11 @@
       <div class="c-body" id="county-body" role="tabpanel"></div>
     </aside>
 
-    <!-- T-036: right-hand source panel (veteran card or land-ad gallery), filled by src/drawer.js -->
-    <!-- DOM order = Tab order: heading → banner → stops → ×; CSS puts the bar and the banner on top. -->
     <aside id="drawer" aria-labelledby="drawer-title">
       <div class="d-body"></div>
       <div class="bar"><span class="crumb"></span><button type="button" class="close" aria-label="Close panel">×</button></div>
     </aside>
 
-    <!-- T-044 / T-045 / B-062c: story mode (src/story/story.js), the scenes S0–S12 of docs/STORY.md v5.2, shown on load before
-         Explore; #explore skips it, #k=S4 opens a scene. Chrome: the progress marks (upper left) and Skip. Narration (our voice,
-         the narration face) sits on the map: under the place label with its evidence card under it (Burnham scenes), or bottom
-         right (S7–S11). -->
     <div id="story" hidden>
       <div id="story-title" class="s-fade" role="button" tabindex="-1">
         <h1></h1><p class="sub"></p><p class="cue"></p>
@@ -72,10 +59,8 @@
       <div id="story-narr-wide" class="s-fade s-halo s-narr" aria-live="polite"></div>
       <button id="story-skip" type="button" class="link">Skip to explore</button>
     </div>
-    <!-- B-062c: in Explore, where Skip was: replays the story from S0 (the one story control in Explore's UI) -->
     <button id="story-revisit" type="button" class="link">Revisit the story</button>
 
-    <!-- T-036: page viewer, src/viewer.js -->
     <dialog id="viewer" aria-labelledby="viewer-caption">
       <div class="v-bar">
         <p id="viewer-caption"></p>

@@ -1,4 +1,4 @@
-# web/: the deck.gl page (T-024 journeys map)
+# web/: the deck.gl map and story interface
 
 ```sh
 cd web
@@ -7,20 +7,26 @@ npm run dev
 npm run build
 ```
 
-Type rules (italic only for quotes from the files, caps only for section labels, no bold): top of `src/style.css`.
+Type rules (italic only for quotes from the files and narration, spaced caps only for section and map labels, no bold in running text) live at the top of `src/style.css`.
 
-| File | Does |
+| File | Role |
 |---|---|
-| `src/main.js` | state → layers → `deck.setProps`; view frozen to `LIMIT` (T-037); fonts (@fontsource Caslon + Jost); tooltip, hover / click (lines, counties, ad circles) / Esc (viewer → right panel → county list), opening view; views (journeys, Native land, settlement; T-041); a county click flies in to its journeys and folds the legend; eases the view to fit an opened journey clear of both panels |
-| `src/config.js` | bounds, colours (one line colour, T-041), line settings, county focus, choropleth breaks, caveats; right-panel width, viewer zoom, ad image widths |
-| `src/data.js` | loads `data/`, TopoJSON → GeoJSON, one curve per move (+ stop-index timestamps), county index, land-ad places by county (nearest county for old ones, T-041); card data, declaration scans (`loadScans`, NARA hotlinks) and the land-ad gallery (`loadAdGallery`, LoC IIIF) on demand, `null` when missing |
-| `src/panel.js` | left panel (T-041): title box + legend box floating on the map; legend = journeys and land-ad toggles, then the Native land and Settlement views; Methodology and Sources fill the box when open (text in `config.js`) |
-| `src/county.js` | right panel (T-039, T-041): a county's Veterans and Land ads tabs; stays under a veteran or ad card with its header readable, a click on the header goes back |
-| `src/drawer.js` | right panel (T-036): veteran card with the declaration scan as a banner and "p. N" page links, or a land-ad place with its gallery of original ads; focus in and back out |
-| `src/viewer.js` | page viewer (`<dialog>`): fit to screen; click (or Enter / Z) to zoom ≈2.5× and drag to pan; prev / next, link to the original |
-| `src/layers/base.js` | flat US land + state borders (1840) |
-| `src/layers/journeys.js` | journey lines, stop dots, endpoint circles, highlighted journey; GPU filters (DataFilterExtension) |
-| `src/layers/native.js`, `settlements.js` | Native land view (cessions, darkest = earliest; reserves); Settlement view (1840 county density, log classes) |
-| `src/layers/ads.js` | land ads by county, one circle sized by all ads (T-038); `adRunsLayer` for the story (not mounted) |
+| `src/main.js` | Application state, deck.gl instance, camera fitting, view clamping, and Explore/Story handoff |
+| `src/config.js` | Map bounds, palette, line tiers, story timings, Methodology copy, and Sources |
+| `src/data.js` | Data loaders (`web/data/`), Bézier move curves, shared stats builder, NARA scans, and LoC IIIF URLs |
+| `src/panel.js` | Left panel: title box, collapsible legend, context view switches, Methodology, and Sources |
+| `src/county.js` | Right county panel: Veterans and Land ads tabs (including Last known residence lists) |
+| `src/drawer.js` | Right detail panel: veteran declaration card or county land-ad gallery |
+| `src/viewer.js` | Full-page scan/ad `<dialog>` viewer with click-to-zoom and drag-to-pan |
+| `src/story/story.js` | Scoped story controller (keyboard, wheel, touch, camera, and narration overlays) |
+| `src/story/beats.js` | Story scene definitions (S0–S12 + S3a) and copy |
+| `src/story/clock.js` | Shared `requestAnimationFrame` tween clock for story animations |
+| `src/layers/base.js` | 1840 US land base and zoom-dependent 1840 county boundaries |
+| `src/layers/journeys.js` | Veteran journey lines, stops, endpoint circles, and highlighted routes |
+| `src/layers/residence.js` | Last known residence circles and one-place active marker |
+| `src/layers/ads.js` | Land-ad county circles and selected ad ring |
+| `src/layers/native.js` | Native land cessions (1784–1840), pre-1784 colonial zone, 1840 state borders, and reserves |
+| `src/layers/settlements.js` | 1840 county population density choropleth |
+| `src/layers/story.js` | Story-mode map layers, Burnham route, label placement, and prebuilt Explore buffers |
 
-`data/` is written by `rx-pipeline/notebooks/V01_journeys.ipynb` (`borders.topojson` by E01; `scans/` by `rx-pipeline/scripts/W01_scans.py`, `ad_gallery.json` by `W02_ad_gallery.py`). Page images are hotlinked from NARA and the Library of Congress, not hosted. The previous exploded-stack app is in `archive/v2-exploded/` (git-ignored). Deploy: `.github/workflows/pages.yml`.
+`data/` JSON and TopoJSON files are produced by `rx-pipeline/notebooks/` and `rx-pipeline/scripts/`. Original scans and ad images are hotlinked from NARA and the Library of Congress. Deploy: `.github/workflows/pages.yml`.

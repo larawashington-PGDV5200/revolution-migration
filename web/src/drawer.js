@@ -1,8 +1,3 @@
-// T-036: the right-hand source panel. One thing at a time: a veteran (declaration scan as a banner, then the
-// transcribed stops and quotes) or a land-ad place (a gallery of original ads). Non-modal: the map stays usable.
-// Opened by setting state.locked or state.place; main.js calls sync() on every render.
-// T-048: a one-place veteran (Last known residence list) has no journey in data.byId: his card is built from his
-// residents.json row and his residence county, with his claim from his card record. No fly: his point is the circle clicked.
 import { CLAIMS, KIND_LABELS, STATE_NAMES, AD_IMAGE } from './config.js';
 import { loadVeteran, loadScans, loadAdGallery, scanURL, adImageURL, placeLabel } from './data.js';
 import { openViewer } from './viewer.js';
@@ -79,7 +74,6 @@ export function initDrawer(state, data, { refresh, onJourney }) {
       const pg = (p) => (has(p) ? `<button type="button" class="pg" data-page="${p}">p. ${p}</button>` : `p. ${p ?? '?'}`);
 
       if (sc && has(sc.decl)) {
-        // T-034 "who": "widow" = the declaration page reads as the widow's own (W files only).
         const widow = sc.who === 'widow';
         const declWho = widow ? 'Widow’s d' : 'D';
         pages = Object.keys(sc.pages).sort((a, b) => a - b).map((p) => ({
@@ -140,7 +134,6 @@ export function initDrawer(state, data, { refresh, onJourney }) {
     const label = p.label.replace(/ (\w\w)$/, (m, st) => ` ${STATE_NAMES[st] ?? st}`);
     const total = p.n_in_state + p.n_out_state;
     const stateName = STATE_NAMES[p.label.slice(-2)] ?? 'same-state';
-    // T-038: one plain line on top; the method, the in/out-of-state split and the papers go to "About these ads".
     const papers = p.papers.map(([title, k]) => `<tr><td>${esc(title)}</td><td class="num">${n(k)}</td></tr>`).join('');
     body.innerHTML = `<h2 id="drawer-title" tabindex="-1">${esc(label)}</h2>
       <p class="meta">${n(total)} land ${total === 1 ? 'ad' : 'ads'}, ${years}</p>

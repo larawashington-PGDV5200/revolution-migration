@@ -1,18 +1,5 @@
-// T-039: the county panel, on the right like the veteran and land-ad cards. Opened by a click on an end circle or a stop
-// (state.county). When a veteran or a land-ad place opens on top (drawer.js), this panel stays underneath: its header
-// stays readable above the card, the list below is covered, and a click on the header goes back to the list (closes the
-// card). main.js calls sync() on every render.
-// T-041: two tabs under the county name: Veterans (default; everyone who stopped there) and Land ads (the ad places listed
-// under this county, data.adsByCounty; for a county no ad names, the nearest ad place, with its distance). A land-ad row
-// opens the ad gallery card, so ads can be reached while the journeys cover their circles. Under a card, the header
-// shrinks to the county name (counts and tabs hidden).
-// T-048: residence mode (state.home, a Last known residence circle): the veterans who last lived there (residents.json),
-// sorted as the journeys list, tagged "journey" when they have one. A journey row switches back to the journeys with his
-// line open, this list under his card; a one-place row opens his card over this list. The circle's county may not be a journey county, so its name,
-// position and land ads come from the place itself.
 import { STATE_NAMES, AD_NEAR_MILES } from './config.js';
 import { adCount, miles } from './data.js';
-import { shownJourneys } from './layers/journeys.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => x.toLocaleString();
@@ -20,7 +7,6 @@ const plural = (k, one, many = `${one}s`) => `${n(k)} ${k === 1 ? one : many}`;
 const fullName = (label) => label.replace(/ (\w\w)$/, (m, st) => ` ${STATE_NAMES[st] ?? st}`);
 const years = (a) => (a.first_year === a.last_year ? `${a.first_year}` : `${a.first_year}–${a.last_year}`);
 const ORDER = ['born', 'enlisted', 'moved', 'ended'];
-// T-042: a chevron on every row, so the list reads as things to open (same stroke as the panel's other icons).
 const CHEV = '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
 export function initCounty(state, data, { refresh, render }) {
@@ -94,8 +80,6 @@ export function initCounty(state, data, { refresh, render }) {
     if (!li) return;
     li.focus(); // Safari doesn't focus a clicked button; the drawer returns focus here on close
     if (homeOpen() && li.dataset.journey) {
-      // T-048: his journey: the journeys back on (residence off), his line open and flown to (drawer.js onJourney).
-      // B-071a: this list stays under his card (state.home kept); its header brings the residence layer back (main.js settle).
       state.residence = false;
       state.journeys = true;
     }
@@ -105,12 +89,8 @@ export function initCounty(state, data, { refresh, render }) {
     refresh();
   });
 
-  const veteranRows = () => {
-    const shown = new Set(shownJourneys(data, state).map((j) => j.id));
-    return [...(data.byCounty.get(state.county)?.values() ?? [])]
-      .filter((r) => shown.has(r.journey.id))
-      .sort((a, b) => b.journey.n - a.journey.n || a.journey.name.localeCompare(b.journey.name));
-  };
+  const veteranRows = () => [...(data.byCounty.get(state.county)?.values() ?? [])]
+    .sort((a, b) => b.journey.n - a.journey.n || a.journey.name.localeCompare(b.journey.name));
 
   // Land-ad rows: place, number of ads and years; a place listed here from an old county says so.
   const adRow = (a, note = '') => `<li><button type="button" data-place="${esc(a.place_id)}"><span class="row">
@@ -129,7 +109,6 @@ export function initCounty(state, data, { refresh, render }) {
       <ul class="places">${adRow(near.a)}</ul>`;
   }
 
-  // T-048 residence mode: the veterans listed under the circle, most stops first (one-place veterans count 1), then by name.
   const residentRows = () => (data.residents?.byPlace.get(state.home) ?? [])
     .map((r) => {
       const j = r.j ? data.byId.get(r.id) : null;
@@ -192,11 +171,11 @@ export function initCounty(state, data, { refresh, render }) {
 
   function sync() {
     const open = state.county != null || homeOpen();
-    const sel = homeOpen() ? `home:${state.home}` : state.county; // T-048: a residence circle, or a journey county
+    const sel = homeOpen() ? `home:${state.home}` : state.county;
     if (open && sel !== shownCounty) state.countyTab = 'vets'; // a new county opens on its veterans
     shownCounty = open ? sel : null;
     const key = open
-      ? [sel, state.countyTab, state.stops, state.outcome, state.hasBorn, state.theme, Boolean(data.residents)].join('|') : null;
+      ? [sel, state.countyTab, Boolean(data.residents)].join('|') : null;
     if (open && key !== shownKey) {
       if (shownKey == null) {
         const a = document.activeElement;

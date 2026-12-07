@@ -1,20 +1,6 @@
-// T-044 / T-045 / B-062c: story mode controller. Runs on page load (unless the URL has #explore), before the Explore map,
-// through the scenes S0–S12 of docs/STORY.md v5.2 / v5.3 (story/beats.js). T-046: the scenes animate (his stroke, the lines
-// drawing in, the counter, the fills, the cessions) on one clock (story/clock.js); see ANIMS below. T-047: quicker timings
-// (config.js STORY), S6 + S7 and S11 + S12 merged.
-// Reading order in the Burnham scenes (v5.2): the point and its label upper left of centre → the narration under it, in the
-// bottom-right half → the card under the narration; the camera puts the point there and keeps his line out of the narration.
-// One click per scene: a click on the map or the title card, a wheel or swipe gesture (one per STORY.step.lock), →, ↓, space,
-// Enter or PgDn starts the next scene, whose steps (camera, then label → narration → card, the flyover stops) play on their own.
-// T-047 rev 7: the same input during a scene (or while its animation runs) jumps to that scene's end state; the next one
-// goes on to the next scene. Reduced motion: each scene opens at its end state. ←, ↑, PgUp or a wheel or swipe back go back one scene (its end state).
-// S3's button opens S3a; "Back to the story" returns to S3; next from S3a goes on to S4. S11 shows its text as the lines draw
-// back in; S12 (T-047 rev 3: its own click again) eases the camera to the Explore view as Explore fades in (a click meanwhile
-// goes straight to Explore). Skip, #explore, and #k=S4 (opens a scene at its end state; #k=S12 opens Explore; the old id S6
-// opens S7).
-import '@fontsource/im-fell-english/latin-400.css'; // the narration face (style.css --narration-font), roman and italic;
-import '@fontsource/im-fell-english/latin-400-italic.css'; // the narration is set in the italic
-import '@fontsource/eb-garamond/latin-600.css'; // the ad's selling phrases (v5.2: heavier instead of highlighted)
+import '@fontsource/im-fell-english/latin-400.css';
+import '@fontsource/im-fell-english/latin-400-italic.css';
+import '@fontsource/eb-garamond/latin-600.css';
 import '@fontsource/eb-garamond/latin-600-italic.css';
 import { WebMercatorViewport } from '@deck.gl/core';
 import { BOUNDS, FIT_PAD, LIMIT, STORY, VIEW } from '../config.js';
@@ -30,11 +16,9 @@ const FADE = TEXT.out;
 const JUMP = STORY.jump;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 700px)');
-// Where the camera puts his current point (share of the window): upper left of centre. style.css #story-side starts under it
-// (top: 27vh + 64px). Narrow windows: top centre, over the bottom sheet.
 const PT = { x: 0.32, y: 0.27 };
 const PT_NARROW = { x: 0.5, y: 0.22 };
-const LABEL_ROOM = 150; // px, T-047 rev 5: room left of the S4/S5 frames for a westmost stop's label
+const LABEL_ROOM = 150;
 // The extent of every county with settlement data (counties_1840 `matched`), for S8–S11.
 let settled = null; // { box, centres }
 function bboxOf(coords) {
@@ -82,7 +66,6 @@ export function initStory(state, data, { render, camera, toExplore }) {
   let playing = false; // the scene's steps are still running
   let timers = [];
   const later = (ms, f) => timers.push(setTimeout(f, ms));
-  // T-046: the animation clock. Its values (state.story.anim) are read by layers/story.js; one render per frame.
   state.story.anim = {};
   const clock = createClock(state.story.anim, () => {
     render();
@@ -170,10 +153,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
     // S2, S3 (one view): Hartford, the lower of the two, at the point's place; Lexington up and to the right of it, so both labels
     // sit above the narration.
     if (c.kind === 'lexington') return stopView(stopAt(1), STORY.zoom.lexington, [STORY.lexington]);
-    // A box, left of the narration-and-card block.
     if (c.kind === 'box') return fit(c.box, 24, undefined, narrow.matches ? {} : { right: W() - rect(side)[0] });
-    // T-047 rev 4 (S4, S5): his line from stop `from` to stop `to`, whole, left of the block, never closer than the old
-    // flyover zoom. Rev 5: room on the left for the labels of the westmost stops (Edgar's), so none runs off the window.
     if (c.kind === 'path') {
       const b = state.story.burnham;
       const pts = [stopAt(c.from), ...b.segments.filter((g) => g.from >= c.from && g.to <= c.to).flatMap((g) => g.path)];
@@ -193,30 +173,26 @@ export function initStory(state, data, { render, camera, toExplore }) {
   };
 
   // ── Copy ──
-  // Rev 6: the fade times are style.css .s-fade's (STORY.text in step); the classes only.
   const fadeOut = (el) => el.classList.remove('on');
   const fadeIn = (el) => el.classList.add('on');
-  // Swap an element's content with a fade (the old text fades out first).
   function swap(el, content) {
     const html = content || '';
-    if (el.dataset.want === html && el.dataset.shown === html) return; // unchanged: no flicker
+    if (el.dataset.want === html && el.dataset.shown === html) return;
     el.dataset.want = html;
     fadeOut(el);
     const put = () => {
-      if (el.dataset.want !== html) return; // a later step asked for something else
+      if (el.dataset.want !== html) return;
       el.dataset.shown = html;
       el.innerHTML = html;
       updateCount();
       if (!html) return;
-      void el.offsetWidth; // apply the hidden state first, so the fade-in runs (no frame wait: frames can lag behind)
+      void el.offsetWidth; // flush layout so the fade-in transition triggers reliably
       fadeIn(el);
     };
     if (el.dataset.shown) setTimeout(put, FADE);
     else put();
   }
-  // Narration, our voice in the script face; a counter or year in EB Garamond numerals.
-  // T-046: the head's {count} (S7) sits in a span that counts up with the lines (updateCount); the html keeps its end value, so
-  // a jump to the end state doesn't swap the text.
+  // S7 animated counter wraps {count} in .s-count while keeping the end value as the template fallback.
   const legendHtml = (kind) => {
     if (kind === 'settlement') {
       return `<div class="s-legend"><p class="s-leg-title">People per square mile, 1840</p>${settlementKeyHtml()}</div>`;
@@ -236,12 +212,10 @@ export function initStory(state, data, { render, camera, toExplore }) {
     r.legend && legendHtml(r.legend),
     r.small && `<p class="small note">${formatTemplate(r.small, nums)}</p>`,
   ].filter(Boolean).join('') : '');
-  // The journeys started so far while the lines draw in (state.story.anim.time), else the total.
   function updateCount() {
     const el = narrWide.querySelector('.s-count');
     if (!el) return;
     const t = state.story.anim.time;
-    // rev 6: from 1 (Burnham's line, already drawn) to every journey
     const k = t == null ? total : 1 + Math.round((tripTimes(data).started(t) / tripTimes(data).len) * (total - 1));
     const text = n(k);
     if (el.textContent !== text) el.textContent = text;
@@ -250,8 +224,6 @@ export function initStory(state, data, { render, camera, toExplore }) {
     swap(narrSide, r?.at === 'side' ? narrHtml(r) : '');
     swap(narrWide, r?.at === 'wide' ? narrHtml(r) : '');
   }
-  // Rev 5: a card never comes in before its narration: while the side narration is still swapping (the old text fading
-  // out), the card waits that fade and a stagger, so it follows the narration as on a fresh scene.
   const setCard = (html) => {
     if (html && narrSide.dataset.want !== narrSide.dataset.shown) later(FADE + STORY.stagger, () => swap(card, html));
     else swap(card, html);
@@ -262,17 +234,16 @@ export function initStory(state, data, { render, camera, toExplore }) {
   };
   function frame(s) {
     cur = s;
-    if (!document.body.classList.contains('story') || root.style.transition) { // back from S12's handoff: the story UI returns
+    if (!document.body.classList.contains('story') || root.style.transition) {
       document.body.classList.add('story');
       document.body.classList.remove('s-out', 's-in');
       clearHandoffStyle();
     }
     state.story.beat = s.id;
     if (s.title && !title.classList.contains('on')) {
-      void title.offsetWidth; // rev 6: lay it out hidden first (the story was just shown), so the title fades in on load too
+      void title.offsetWidth; // lay out hidden first so the title fades in on initial load
       fadeIn(title);
     } else if (!s.title) fadeOut(title);
-    // Rev 5: the narration-and-card block (to the bottom of the window), for layers/story.js to keep labels out of.
     const r = rect(side);
     state.story.avoid = narrow.matches ? null : [r[0], r[1], W(), H()];
     if (s.title) {
@@ -287,38 +258,26 @@ export function initStory(state, data, { render, camera, toExplore }) {
     });
   }
 
-  // ── Animations (T-046) ──
-  // By name, as beats.js steps call them: `during` runs over the step's camera fly (ms = the fly) and gives the map to show
-  // meanwhile, as it will be when the fly ends; `anim` starts as the step arrives. Each is a clock tween (story/clock.js) that
-  // writes values into state.story.anim; when it ends its values go and the scene's map shows its end state.
   const A = STORY.anim;
   const ANIMS = {
-    // S1: every line fades out over the push-in.
     fadeLines: (st, ms) => ({
       map: { journeys: 0 }, ms, keys: ['journeys'],
       frame: (t, v) => { v.journeys = 1 - phase(t, 0, ms, A.fadeLines.ease); },
     }),
-    // S3: Hartford's point pulses once.
     pulse: () => ({ ms: A.pulse.ms, keys: ['pulse'], frame: (t, v) => { v.pulse = phase(t, 0, A.pulse.ms, A.pulse.ease); } }),
-    // T-047 S7: over the pull-back his line eases to a plain base-tier line and his points and labels fade (they keep their
-    // places meanwhile); on arrival every line draws in.
     plain: (st, ms, prev) => ({
       map: { ...(prev?.upTo ? prev : { upTo: st.map.upTo }), plain: true }, ms, keys: ['plain'],
       frame: (t, v) => { v.plain = phase(t, 0, ms, A.plain.ease); },
     }),
-    // S7: every line draws in (layers/story.js tripTimes: the start offsets); the headline counts with it (updateCount).
     draw: () => {
       const T = tripTimes(data);
       return { ms: T.end, keys: ['time'], frame: (t, v) => { v.time = t; } };
     },
-    // S8: the lines (his plain one with them) fade to the settlement opacity (T-047: 0) over the camera's move; then, on
-    // arrival, the counties fill, light classes first.
     fadeTo: (st, ms, prev) => ({
       map: { journeys: 'settlement', ...(prev?.plain ? { upTo: prev.upTo, plain: true } : {}) }, ms, keys: ['journeys'],
       frame: (t, v) => { v.journeys = 1 - (1 - STORY.fade.settlement) * phase(t, 0, ms, A.fadeTo.ease); },
     }),
     reveal: () => ({ ms: A.reveal.ms, keys: ['reveal'], frame: (t, v) => { v.reveal = t / A.reveal.ms; } }),
-    // S9: the settlement and the lines fade out as the grey east fades in; then the cessions in treaty order, darkening.
     grey: () => ({
       ms: A.grey.ms, keys: ['grey', 'settlement', 'journeys'],
       frame: (t, v) => {
@@ -327,11 +286,9 @@ export function initStory(state, data, { render, camera, toExplore }) {
       },
     }),
     cede: () => {
-      const [y0, y1] = [1784, 1840 + A.cede.fadeIn]; // past 1840, so the last cessions have faded in at the end
+      const [y0, y1] = [1784, 1840 + A.cede.fadeIn]; // run past 1840 so final cessions finish fading in
       return { ms: A.cede.ms, keys: ['asOf'], frame: (t, v) => { v.asOf = y0 + (y1 - y0) * phase(t, 0, A.cede.ms, A.cede.ease); } };
     },
-    // T-047 rev 3 S11: every line draws back in (rev 5: the S7 beats, played faster) while the circles shrink away, at the
-    // S10 view.
     redraw: (st, ms, prev) => {
       const T = tripTimes(data);
       const { shrink, draw, ease } = A.redraw;
@@ -339,12 +296,11 @@ export function initStory(state, data, { render, camera, toExplore }) {
       return {
         ms: draw, keys: circles ? ['time', 'last'] : ['time'],
         frame: (t, v) => {
-          v.time = (t / draw) * T.end; // the S7 curve, faster
-          if (circles) v.last = 1 - phase(t, 0, shrink, ease); // stays 0 (hidden) until the draw ends
+          v.time = (t / draw) * T.end;
+          if (circles) v.last = 1 - phase(t, 0, shrink, ease);
         },
       };
     },
-    // T-047 S10: the Native land fades out completely as the last-residence circles grow (the lines stay away).
     retire: () => ({
       ms: A.retire.ms, keys: ['native', 'last'],
       frame: (t, v) => {
@@ -377,8 +333,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
     setCard(null);
     playing = true;
     const arrive = (st) => {
-      if (st.anim) start(st.anim, st, 0); // first, so the map's first frame is the animation's start
-      // rev 5: a new place label fades in
+      if (st.anim) start(st.anim, st, 0);
       const was = state.story.map;
       if (st.map?.current && (st.map.current !== was?.current || st.map.upTo !== was?.upTo)) {
         clock.run({ ms: TEXT.label, keys: ['labelIn'], frame: (t, v) => { v.labelIn = phase(t, 0, TEXT.label, 'out'); } });
@@ -387,10 +342,6 @@ export function initStory(state, data, { render, camera, toExplore }) {
       if ('narr' in st) setNarr(st.narr);
       if ('card' in st) setCard(st.card);
     };
-    // T-047 rev 4: his stops from step i on (S4, S5), as one: the camera pans out, slowing (main.js storyCamera, ease 'out'),
-    // to the frame that holds them all, while his line draws one move every fly.hop ms; each stop's point and label (placed
-    // for that frame, its side kept), narration and card come in as the stroke reaches it. Rev 5: the pan takes fly.pan and
-    // the line starts fly.lead into it, so every label comes in inside the window.
     const tour = (i) => {
       let k = i;
       while (k + 1 < s.steps.length && s.steps[k + 1].tour) k += 1;
@@ -465,7 +416,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
       stop(); // during S12's handoff: straight to Explore
       return;
     }
-    if (busy()) settle(cur, JUMP); // rev 7: first to this scene's end state (its keyframe); the next input moves on
+    if (busy()) settle(cur, JUMP);
     else play(cur.id === 'S3a' ? byId.get('S4') : SEQUENCE[idx(cur) + 1]);
   }
   function back() {
@@ -493,8 +444,6 @@ export function initStory(state, data, { render, camera, toExplore }) {
     if (hidden) b.classList.add('story');
     return { longitude: f.longitude, latitude: f.latitude, zoom: Math.max(VIEW.minZoom, f.zoom), pitch: 0, bearing: 0 };
   }
-  // T-047 rev 3 S12 (its own click): the camera eases to the Explore view while the story UI (S11's text) fades out and the
-  // Explore UI fades in; then Explore. Reduced motion: Explore at once.
   function handoff(s) {
     clearTimers();
     cur = s;
@@ -506,19 +455,18 @@ export function initStory(state, data, { render, camera, toExplore }) {
     }
     const H = A.handoff;
     const view = exploreView();
-    setMap({ journeys: 1 }); // S11's end map: every line
+    setMap({ journeys: 1 });
     playing = true;
     camera(view, H.camera);
     const b = document.body;
-    root.style.transition = `opacity ${H.out}ms ease`; // the story UI fades out …
+    root.style.transition = `opacity ${H.out}ms ease`;
     b.style.setProperty('--s-handoff', `${H.out}ms`);
-    b.classList.add('s-out'); // … the Explore UI is laid out at opacity 0 …
+    b.classList.add('s-out');
     b.classList.remove('story');
-    void b.offsetWidth;
-    b.classList.add('s-in'); // … and fades in over the same time
+    void b.offsetWidth; // flush opacity:0 layout before applying s-in transition
+    b.classList.add('s-in');
     later(Math.max(H.camera, H.out), stop);
   }
-  // B-069 findings: no empty style="" left on #story or <body>, and no --s-handoff after ← during the fade.
   function clearHandoffStyle() {
     document.body.style.removeProperty('--s-handoff');
     root.style.transition = '';

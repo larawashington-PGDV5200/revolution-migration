@@ -1,6 +1,3 @@
-// T-024: flat base map: US land (state and territory shapes as of BORDER_YEAR) filled on paper, state
-// borders only. No relief, water or land outside the US (Lara, 2026-12-02).
-// T-042: 1840 county borders, thin and unfilled, once zoomed in (countyLines), so circles read as separate counties.
 import { GeoJsonLayer } from '@deck.gl/layers';
 import { COLORS, COUNTY_LINES } from '../config.js';
 
@@ -30,7 +27,7 @@ export function countyLines(data, zoomedIn) {
       getLineWidth: COUNTY_LINES.width,
       lineWidthUnits: 'pixels',
     }),
-    // State lines again on top, so county lines don't run over them.
+    // State lines on top so county lines do not overdraw them.
     new GeoJsonLayer({
       id: 'county-lines-states',
       data: data.states,

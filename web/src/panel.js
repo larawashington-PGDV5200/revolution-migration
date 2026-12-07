@@ -1,10 +1,3 @@
-// T-024 / T-038 / T-041: the left panel's legend box. Two parts:
-// - the map itself: Journeys, Last known residence (T-048) and Land for sale, each entry toggling its layer, with its key
-//   beneath; Journeys and Last known residence take turns (one on = the other off), the land ads go over either;
-// - "Explore the wider historical context": Native land and Settlement, each its own view (state.view) shown instead of
-//   the journeys and ads; a second click, or a click on Journeys or Land for sale, returns to the journeys.
-// Then Methodology and Sources: an open one fills the box (T-041). The county list (county.js) and the cards
-// (drawer.js) are on the right (T-039).
 import {
   METHOD, SOURCES, COLORS, CESSION, RESERVE, PRE1784, COUNTY_POP, LINE_HEX,
 } from './config.js';
@@ -27,8 +20,7 @@ const cessionGradient = CESSION.ramp.map((_, i) => {
 }).join(', ');
 const cessionTicks = CESSION.ticks.map((y) => `<span style="left:${(100 * (y - Y0)) / (Y1 - Y0)}%">${y}</span>`).join('');
 
-// One legend entry: a toggle (box + name), an optional one-line description, and its key. swatch = the box fill when the
-// entry is on. T-042: a context entry (view) shows its key only while its view is on.
+// One legend entry: toggle button, optional one-line description, and key (hidden for inactive context views).
 const entry = (id, name, swatch, key, desc = '') => `<div class="entry${desc ? ' view' : ''}" data-layer="${id}">
   <button type="button" class="toggle" data-v="${id}" aria-pressed="false"><span class="box" style="--fill:${swatch}"></span>${name}</button>
   ${desc ? `<p class="desc note">${desc}</p>` : ''}<div class="key">${key}</div></div>`;
@@ -60,8 +52,6 @@ const VIEWS = { native: 'native', settlement: 'settlement' };
 // Is this legend entry on?
 const isOn = (state, id) => (id in VIEWS ? state.view === id : state.view === 'journeys' && Boolean(state[id]));
 
-// T-048: turn a map layer on or off. Last known residence on hides the journeys (and closes their county and card); off
-// brings them back. Journeys on turns the residence layer off (and closes its list, and a one-place card).
 function setLayer(state, data, id, on) {
   state[id] = on;
   if (id === 'residence') {
@@ -103,7 +93,7 @@ export function initPanel(state, data, { render, toView }) {
     const id = t.dataset.v;
     if (id in VIEWS) toView(state.view === id ? 'journeys' : id);
     else if (state.view !== 'journeys') {
-      setLayer(state, data, id, true); // back from a context view: that layer on
+      setLayer(state, data, id, true);
       toView('journeys');
     } else {
       setLayer(state, data, id, !state[id]);
@@ -112,8 +102,6 @@ export function initPanel(state, data, { render, toView }) {
     }
   });
 
-  // Methodology and Sources. T-041: opening one fills the box (the legend steps aside) instead of opening below the
-  // fold; its heading closes it again.
   document.querySelector('#method dl').innerHTML = METHOD
     .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(formatTemplate(d, data.stats))}</dd>`).join('');
   document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${esc(t)}</li>`).join('');

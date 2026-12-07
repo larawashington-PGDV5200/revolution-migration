@@ -1,5 +1,3 @@
-// T-027: Native land ceded to the United States 1784–1840 (Royce 1899 areas, via USFS), shaded by cession
-// year; reserves (R4) as points. Shown together with the journeys, not as their cause.
 import { GeoJsonLayer, ScatterplotLayer } from '@deck.gl/layers';
 import { CESSION, COLORS, PRE1784, RESERVE } from '../config.js';
 
@@ -79,7 +77,6 @@ export function nativeLayers(ctx, state, states, { asOf, fadeIn = 1 } = {}) {
   ];
 }
 
-// Nation as the treaty names it (Royce schedule). T-042: same layout as the Settlement tooltip: name, main fact, detail.
 export function nativeTooltip(layerId, object) {
   if (layerId === 'cessions') {
     const p = object.properties;

@@ -1,61 +1,44 @@
-// T-024: flat map of veteran journeys (county grain) and land ads. Top-down, pan and zoom only.
+// Map bounds, palette, line weights, and story/methodology copy.
 
-// Opening view: fitted to these bounds (west, south, east, north), clear of the side panel.
-// T-039: the opening view fits where the journeys are: 99% of stops lie within 89.7–70.1°W, 33.3–44.7°N (plus a margin
-// and Maine). The map can still be panned to LIMIT (the frontier counties in MO, AR, TX).
 export const BOUNDS = [-90.5, 32.3, -67.5, 45.6];
 export const VIEW = { minZoom: 3, maxZoom: 10 };
-export const FIT_PAD = 24; // px around the bounds
-// T-037: the map is frozen to the drawn extent (the 1840 borders are cut at 100°W): it can't be panned past these
-// bounds, and can't zoom out further than ZOOM_OUT below the opening view.
-// T-038: capped close to BOUNDS, so at the opening zoom the map can't slide sideways at all.
+export const FIT_PAD = 24;
 export const LIMIT = [-97.5, 24.5, -66.6, 48.2];
-export const LIMIT_SLACK = 16; // px of paper allowed beyond the limit at the edge of the view
+export const LIMIT_SLACK = 16;
 export const ZOOM_OUT = 0.4;
 
-// Borders: one snapshot (the latest), since the map shows every journey at once.
 export const BORDER_YEAR = 1840;
 
-// Rust lines on warm paper. T-041: one colour for every journey (the number of stops is not the story, and depends on
-// how much a declaration says); the hovered / open veteran and the selected county in the darkest rust, not black.
 export const PAPER = '#f4efe4';
 export const LINE_HEX = '#9a431e';
 export const ACTIVE_HEX = '#5e220c';
-// Stops class (2 … 5+) is kept only for the story filters (state.stops), not drawn.
-export const stopClass = (n) => Math.min(n, 5);
 
 export const LINE = {
-  alpha: 64, // T-042: low opacity, so dense corridors read darker without going opaque
-  bend: 0.2, // share of the chord; every curve bends left of travel
-  samples: 16, // points per move
-  fade: 250, // ms: journeys outside the selected county fade to nothing (T-041)
+  alpha: 64,
+  bend: 0.2,
+  samples: 16,
+  fade: 250,
 };
-// T-040 line weights, three tiers, each heavier tier with a paper keyline (a halo either side) so it lifts off the lines below:
-// base = every journey; county = journeys through the selected county (opaque; T-041: every other journey is hidden);
-// active = the hovered or open veteran (darkest rust, numbered stops).
+
 export const TIERS = {
-  base: { width: 0.75 }, // T-042: thinner tiers
+  base: { width: 0.75 },
   county: { width: 1.5, keyline: 1 },
   active: { width: 2.5, keyline: 1.5 },
 };
 export const KEYLINE = [252, 249, 242, 235];
 
 export const COLORS = {
-  land: [236, 228, 212, 255], // flat US land on the paper background
+  land: [236, 228, 212, 255],
   state: [150, 136, 118, 220],
-  line: [154, 67, 30], // LINE_HEX
-  active: [94, 34, 12, 255], // ACTIVE_HEX: hovered / open veteran
-  end: [52, 36, 26], // endpoint circles (journeys end here)
-  ads: [38, 104, 128], // teal-slate, apart from the rust lines
-  selected: [94, 34, 12, 255], // selected county ring, open ad place ring
+  line: [154, 67, 30],
+  active: [94, 34, 12, 255],
+  end: [52, 36, 26],
+  ads: [38, 104, 128],
+  selected: [94, 34, 12, 255],
 };
 
-// Endpoint circles: radius px = min + per × √veterans ending there.
 export const END_RADIUS = { min: 1.5, per: 1.3 };
-// T-048: Last known residence circles, one style for the story (S10–S11, layers/story.js) and Explore (layers/residence.js):
-// radius px = min + per × √veterans; fill and stroke alpha (of COLORS.end) and stroke width px.
 export const LAST = { min: 1.5, per: 1.0, fill: 30, line: 150, width: 0.6 };
-// Ad circles: radius px = per × √ads (Fairfax Co., VA, 192 in-state → ~15 px).
 export const AD_RADIUS = { per: 1.1, min: 1.5 };
 
 export const KIND_LABELS = {
@@ -63,10 +46,9 @@ export const KIND_LABELS = {
   enlisted: 'lived here when he enlisted',
   removed_to: 'moved to',
   now_resides: 'lived here when he applied',
-  residence: 'last known residence', // T-048: the one stop of a one-place veteran's card
+  residence: 'last known residence',
 };
 
-// Claim type as the file is filed (NARA prefix in brackets).
 export const CLAIMS = {
   S: 'Survivor’s pension, allowed (S)',
   R: 'Pension claim rejected (R)',
@@ -74,18 +56,11 @@ export const CLAIMS = {
   BLWT: 'Bounty-land warrant (BLWT)',
 };
 
-// T-036: right-hand source panel (veteran card, land-ad gallery) and the page viewer.
-export const VIEWER = { zoom: 2.5, maxUpscale: 1.5 }; // zoom = × the fitted size
-export const AD_IMAGE = { card: 800, viewer: 1600 }; // IIIF request width in px, at most the crop's own width
+export const VIEWER = { zoom: 2.5, maxUpscale: 1.5 };
+export const AD_IMAGE = { card: 800, viewer: 1600 };
 
-// T-041 / T-042: a county or journey click flies in to fit the whole of its journeys (no trimming) in the map area left
-// between the title box and the right-hand panel, at most FOCUS.maxZoom; pad = px of paper around them.
-// T-048: a Last known residence click fits a box of ±county degrees around the circle (a county's rough size; the 1840
-// county shapes carry no place_id to fit exactly).
 export const FOCUS = { maxZoom: 8, pad: 48, county: 0.3 };
-// T-042: 1840 county borders, thin and unfilled, once zoomed in past minZoom (so the circles read as separate counties).
 export const COUNTY_LINES = { minZoom: 5.5, color: [150, 136, 118, 110], width: 0.5 };
-// T-042: a county no land ad names shows the nearest ad place only within this distance.
 export const AD_NEAR_MILES = 100;
 
 export const METHOD = [
@@ -115,14 +90,11 @@ export const STATE_NAMES = {
   SC: 'South Carolina', TN: 'Tennessee', TX: 'Texas', VA: 'Virginia', VT: 'Vermont', WI: 'Wisconsin',
 };
 
-// T-027: context layers (Native land, settlement). T-041: each is its own view (state.view), shown instead of the
-// journeys and ads. Cessions: time as colour, a plum ramp; T-041 flipped: dark = 1784 → light = 1840, so an animation
-// over time reads as the ceded land darkening westward. Ramp listed light → dark.
 export const CESSION = {
   years: [1784, 1840],
   ramp: ['#efe6ec', '#d6bccf', '#b58cac', '#8a5e84', '#5a3352'],
   alpha: 150,
-  edge: [252, 249, 242, 140], // thin paper line between polygons
+  edge: [252, 249, 242, 140],
   ticks: [1784, 1800, 1820, 1840],
 };
 export const RESERVE = { fill: [58, 31, 54], radius: 3.5 };
@@ -135,52 +107,30 @@ export const COUNTY_POP = {
   edge: [252, 249, 242, 150],
 };
 
-// T-044 / T-045 story mode (before Explore): the scenes of docs/STORY.md (v5.3 pacing, T-047). Times in ms.
-// step: one click keyframe per wheel or swipe gesture, then a lock of step.lock (extended by step.tail while the gesture's
-// inertia keeps firing), so one flick never skips two. fly: camera times (push = S1 push-in from the title card (rev 7: 1.8 s, ease-in-out), nudge = a short move,
-// hop = time per move of his line in S4/S5, pull = pull-back from Vigo, S7). T-047 rev 3 (smooth, not jumpy): moves are
-// 600–900 ms, ease-in-out (main.js storyCamera). Rev 4: in S4 and S5 the camera doesn't follow his stops: it pans out,
-// slowing, to a frame that holds the scene's whole path while his line draws a move every hop ms; each label comes in as
-// the stroke reaches its stop. Rev 5: the pan-out takes `pan` ms (decelerating) and the line starts `lead` ms into it, so
-// every label comes in inside the final frame (none clipped by the window). hold: grey = S9, after the grey east is in, before the
-// cessions. stagger: label → narration → card after the camera arrives (rev 5: 280 ms, still overlapping the landing).
-// text (rev 5 / 6): the narration, cards and title fade in over `in` and out over `out` ms (set in style.css .s-fade; keep the
-// two in step); a new place label fades in over `label`. zoom: close views. line: his line, a little heavier than the Explore lines
-// (TIERS.base 0.75). fade: the journeys under the settlement (S8; T-047: 0 = gone before the counties fill).
+// Story mode timing and camera configuration (ms). Keep text.in / text.out in sync with .s-fade in style.css.
 export const STORY = {
   step: { lock: 700, tail: 250, minDelta: 4, swipe: 40 },
   fly: { push: 1800, nudge: 650, hop: 750, pull: 800, pan: 1400, lead: 350 },
   hold: { grey: 100 },
   stagger: 280,
   text: { in: 650, out: 400, label: 550 },
-  jump: 600, // ← flies to the scene's end state in this time
+  jump: 600,
   zoom: { home: 7.2, lexington: 6.7, hop: 6, settle: 7 },
-  lexington: [-71.23, 42.45], // S2
+  lexington: [-71.23, 42.45],
   line: { width: 1.75, point: 2.5 },
   fade: { settlement: 0 },
-  ad: { radius: 13 }, // S4: the 1777 ad's ring around Buckingham
-  // T-046 animations (story/clock.js; ms; ease = a name in clock.js EASE). Under prefers-reduced-motion every scene opens at
-  // its end state, and a click mid-animation jumps there.
+  ad: { radius: 13 },
   anim: {
-    fadeLines: { ease: 'inOut' }, // S1: every line fades out over the push-in (fly.push)
-    pulse: { ms: 1100, ease: 'out', grow: 16 }, // S3: Hartford's point pulses once (a ring grows by `grow` px and fades)
-    // T-047 S7: over the pull-back (fly.pull) his line eases to a plain base-tier line, his points and labels fade.
+    fadeLines: { ease: 'inOut' },
+    pulse: { ms: 1100, ease: 'out', grow: 16 },
     plain: { ease: 'inOut' },
-    // S7: every line draws in (rev 6): the rate of starts eases in and out over `span` (slow, ramping up, slowing again at the
-    // end): line r of N starts at span × inOut⁻¹(r / N). Each line draws in `move` ms, its stroke eased in and out, at the
-    // base colour, and stays drawn. The first `lead` lines are journeys of 4+ stops (readable). The headline counts from 1
-    // (Burnham's line) to every journey. Total ≈ span + move. Order seeded (the same every time).
     draw: { span: 6500, move: 900, lead: 12, seed: 1775 },
-    fadeTo: { ease: 'inOut' }, // S8: the lines fade out over the camera's move (fly.nudge), before the fill
-    reveal: { ms: 2000, paper: 0.15, each: 0.3 }, // S8: counties go paper (first 15%), then each class fills, light first
-    grey: { ms: 300, ease: 'inOut' }, // S9: the settlement fades out, the grey east fades in
-    cede: { ms: 3000, ease: 'inOut', fadeIn: 1.5 }, // S9: asOf runs 1784 → 1840; a cession fades in over fadeIn years
-    retire: { ms: 1200, ease: 'inOut' }, // S10: the Native land fades out as the last-residence circles grow
-    // T-047 rev 3 S11: the text shows; the circles shrink (shrink) while every line draws back in (draw) at the S10 view;
-    // then it holds for the reader.
-    redraw: { shrink: 1000, draw: 3600, ease: 'inOut' }, // rev 5: the S7 beats, played faster (draw = their length here)
-    // S12 (its own click): the camera eases to the Explore view (camera) while the story UI fades out and the Explore UI fades
-    // in (out); Explore takes over when both are done.
+    fadeTo: { ease: 'inOut' },
+    reveal: { ms: 2000, paper: 0.15, each: 0.3 },
+    grey: { ms: 300, ease: 'inOut' },
+    cede: { ms: 3000, ease: 'inOut', fadeIn: 1.5 },
+    retire: { ms: 1200, ease: 'inOut' },
+    redraw: { shrink: 1000, draw: 3600, ease: 'inOut' },
     handoff: { camera: 900, out: 900 },
   },
 };

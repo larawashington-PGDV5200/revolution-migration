@@ -1,19 +1,14 @@
-// T-028: county population, 1840 density choropleth: the Settlement view (T-041; largest towns removed).
 import { GeoJsonLayer } from '@deck.gl/layers';
 import { COUNTY_POP, COLORS, STORY } from '../config.js';
 
 const n = (x) => x.toLocaleString();
 
-// 1840 counties shaded by people per sq mi (classed, COUNTY_POP.ramp on the log-spaced COUNTY_POP.breaks); no census
-// match = blank paper. The state lines are redrawn on top, since the fill covers the base map's.
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const POP_RAMP = COUNTY_POP.ramp.map(rgb);
 export const densityClass = (d) => COUNTY_POP.breaks.filter((b) => d >= b).length;
 export const densityColor = (d) => (d == null ? COUNTY_POP.none : [...POP_RAMP[densityClass(d)], 255]);
 
-// T-046 (story S8): the reveal, 0 → 1. The counties go paper first (reveal.paper of the way), then each class fills in, the
-// light classes first, each over reveal.each of the way. One layer per class, so the reveal is an opacity per layer (no
-// colours recomputed per frame); at reveal = 1 they look as the Explore layer. Explore: no reveal (one layer, as before).
+// Story S8 reveal: counties transition to paper, then each density class fades in sequentially.
 const byClass = new WeakMap();
 function classes(cp) {
   if (!byClass.has(cp)) {
@@ -70,7 +65,6 @@ export function countyPopLayers(cp, state, states, { reveal } = {}) {
   ];
 }
 
-// T-042: name; the density as the main figure; people and area; then one row per census year (no dot separators).
 const perSqMi = (d) => (d < 0.1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : n(Math.round(d)));
 export function countyPopTooltip(f) {
   const p = f.properties;

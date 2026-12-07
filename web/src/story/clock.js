@@ -1,8 +1,4 @@
-// T-046: one requestAnimationFrame clock for the story's animations. A tween writes its values (a line's currentTime, a
-// reveal, asOf, an opacity) into one shared object each frame (state.story.anim; layers/story.js reads it, and a missing
-// value means the end state of the scene's map); the clock then calls onFrame once (render). When a tween ends its keys are
-// removed, so the map shows its end state. cancel() drops every tween at once (a click, ←, #k=): the scene's end state.
-//   tween: { ms, keys (the values it writes), frame(t, values) (t = ms since it started, 0 … ms), done? }
+// Single requestAnimationFrame clock for story animations; removing tween keys snaps to the end state.
 export const EASE = {
   linear: (p) => p,
   in: (p) => p * p * p,

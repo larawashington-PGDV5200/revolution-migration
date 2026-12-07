@@ -1,13 +1,3 @@
-// T-044 / T-045 / B-062c: story-only layers. A scene's `map` (story/beats.js) says what shows at its end state: all the
-// journeys (the Explore base tier, at an opacity), the settlement fill, the cessions, the last-residence circles, and
-// Burnham's line up to a stop. Nothing is pickable.
-// T-046: the animation values in state.story.anim (story/clock.js) run them in: his stroke (line), the journeys drawing in
-// (time), the S3 pulse, the settlement reveal, the cessions asOf, and opacities. A missing value = the end state.
-// T-047: his line easing to a plain line (plain, S7), the Native land fading out (native, S10), the circles growing and
-// shrinking (last, S10 / S11). The journeys, the settlement and the Native land stay in the layer list once loaded (hidden when not shown), so
-// their buffers are built once, not at the start of an animation.
-// T-045 documentary style: his line is one plain rust line with small dark points (no keyline, numbered discs or active
-// styling); the current stop's name sits above its point in spaced caps (Jost), earlier stops keep a small muted roman label.
 import { WebMercatorViewport } from '@deck.gl/core';
 import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { TripsLayer } from '@deck.gl/geo-layers';
@@ -33,8 +23,7 @@ export function burnhamPath(b, upTo) {
 }
 const keyOf = (s) => s.county ?? s.label; // North Carolina has no county
 
-// T-046: his whole line as one TripsLayer path; each vertex's timestamp is its place in the stops (stop k at k, the move to
-// stop n from n − 1 to n), so currentTime = upTo draws the line to stop upTo, and a hop's stroke runs upTo − 1 → upTo.
+// Encode each vertex timestamp as its stop index so TripsLayer can draw up to a given stop.
 const lines = new WeakMap();
 function burnhamLine(b) {
   if (!lines.has(b)) {
@@ -49,11 +38,7 @@ function burnhamLine(b) {
   return lines.get(b);
 }
 
-// S7 (T-047 rev 6): when each journey draws. Journeys get a seeded random order (the same every load), the first `lead` of
-// them journeys of 4+ stops; the starts follow an ease-in-out curve over span (slow, ramping up, slowing at the end): line r
-// starts at span × inOut⁻¹(r / N). Each line draws in `move` ms, eased in and out along its stops (data.js timestamps = the
-// stop index along the path), and stays drawn. end = when the last line is complete; started(t) = how many have started by t
-// (the headline's count).
+// Deterministic seeded draw schedule for S7/S11, leading with multi-stop (4+) journeys.
 let drawTimes = null;
 export function tripTimes(data) {
   if (drawTimes) return drawTimes;
@@ -113,8 +98,7 @@ function journeyTrips(data, a, visible, opacity) {
     pickable: false,
   });
 }
-// B-062c labels: a stronger paper halo, so state and county borders don't cut through the text. deck.gl's SDF outline is
-// measured in atlas pixels (fontSize 64): a wider glyph buffer and SDF radius leave room for a halo of about 3 px on screen.
+// Wide glyph buffer/radius in the 64px SDF atlas prevents borders from cutting through map labels.
 const HALO = { fontSettings: { sdf: true, fontSize: 64, buffer: 24, radius: 24 }, outlineColor: [252, 249, 242, 255] };
 const haloWidth = (size, px) => Math.min(24, (px * 64) / size / 0.75); // outlineWidth for a halo of px at a text size
 const CAPS_SIZE = 12;
@@ -130,11 +114,7 @@ function textWidth(text, font) {
   return ctx2d.measureText(text).width;
 }
 
-// Place labels so that none covers a point, the ad ring or another label, in the view the camera is flying to
-// (state.story.view). Each label tries its sides in order; a muted label with no free side is dropped.
-//   items: { at (lonlat), w, h (box size), dy (box top from the point), gap, sides, keep? }
-// T-047 rev 5: avoid = a screen box to keep labels out of (the narration-and-card block); each place keeps the side it first
-// got for a view (sides), so a label never flips when it turns from the current place into an earlier one.
+// Place labels without overlapping points, the ad ring, the avoid box, or prior labels.
 const sides = new WeakMap(); // view → Map(place → side)
 function placeLabels(view, items, obstacles, avoid) {
   if (!view) return items.map((it) => ({ ...it, side: it.sides[0] }));
@@ -146,11 +126,9 @@ function placeLabels(view, items, obstacles, avoid) {
     return [x - r, y - r, x + r, y + r];
   });
   if (avoid) boxes.push(avoid);
-  const offWin = (q) => q[0] < 4 || q[2] > view.width - 4; // a side that would run off the window is the last resort
+  const offWin = (q) => q[0] < 4 || q[2] > view.width - 4;
   const hits = (q) => boxes.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]);
   const out = [];
-  // rev 6: the current place labels first (always shown), then the labels that already have their side, then new ones
-  // placed around them. An earlier label whose kept side is taken is left out (it keeps its side for later), never stacked.
   const has = (it) => memo.has(it.at.join());
   const fixedFirst = [...items.filter((it) => it.keep), ...items.filter((it) => !it.keep && has(it)), ...items.filter((it) => !it.keep && !has(it))];
   for (const it of fixedFirst) {
@@ -178,21 +156,16 @@ function placeLabels(view, items, obstacles, avoid) {
   return out;
 }
 
-// T-047 S7: plain (0 → 1, a.plain over the pull-back; m.plain = 1) eases his line to the base tier (width, alpha) and fades
-// his points and labels; lines = the journeys' opacity, which a plain line follows (S8: it fades out with them).
 function burnhamLayers(b, m, view, a, lines, avoid) {
   const upTo = m.upTo;
   const plain = a.plain ?? (m.plain ? 1 : 0);
-  const marks = 1 - plain; // the points' and labels' opacity
+  const marks = 1 - plain;
   const lineFade = m.plain ? lines : 1;
   const stops = b.stops.filter((s) => s.n <= upTo);
   const current = stops.at(-1);
-  // One point per place; earlier places (not the current one) get a muted label once (labels: false = none, as in S6).
   const places = [...new Map(stops.map((s) => [keyOf(s), s])).values()];
   const earlier = m.labels ? places.filter((s) => keyOf(s) !== keyOf(current)) : [];
   const layers = [];
-  // T-046: the line to stop upTo; during a hop's fly (S4, S5) it runs on to a.line as the camera moves (m.lineTo = where the
-  // stroke ends, the new stop, whose point and label come on arrival).
   const line = burnhamLine(b);
   layers.push(new TripsLayer({
     id: 'story-burnham-path',
@@ -209,7 +182,7 @@ function burnhamLayers(b, m, view, a, lines, avoid) {
     fadeTrail: false,
     currentTime: a.line ?? m.lineTo ?? upTo,
   }));
-  if (marks <= 0) return layers; // a plain line: no points, no labels
+  if (marks <= 0) return layers;
   const extra = m.lexington ? [{ position: STORY.lexington, label: 'Lexington' }] : [];
   const points = [...places, ...extra];
   layers.push(new ScatterplotLayer({
@@ -225,15 +198,11 @@ function burnhamLayers(b, m, view, a, lines, avoid) {
     lineWidthUnits: 'pixels',
     opacity: marks,
   }));
-  // B-062a: the current place is read at its point: its name in spaced caps beside the point, its year under it in EB Garamond
-  // numerals (only where the file gives one). S2: Lexington is the current place; East Hartford drops to a muted label. S4
-  // (mute): his point keeps only a small roman label. B-062c: no label over a point or the ad ring (placeLabels).
-  // S3: Lexington keeps its full label (m.lexington = { place, date }) while Hartford is the current place.
   const lexCurrent = m.lexington === true;
   const muted = lexCurrent || m.mute ? [current, ...earlier] : earlier;
   const at = lexCurrent ? STORY.lexington : current.position;
-  const side = m.side ?? labelSide(b, current, m); // rev 6: a stop can fix its side (Vigo, right)
-  const fadeIn = marks * (a.labelIn ?? 1); // rev 5: a new place label fades in
+  const side = m.side ?? labelSide(b, current, m);
+  const fadeIn = marks * (a.labelIn ?? 1);
   const ring = m.ad && current.county === 'Buckingham Co., VA';
   const obstacles = [
     ...points.map((s) => ({ at: s.position, r: STORY.line.point + 2 })),
@@ -253,11 +222,9 @@ function burnhamLayers(b, m, view, a, lines, avoid) {
   for (const s of muted) {
     items.push({
       at: s.position, text: s.label, w: textWidth(s.label, `${MUTED_SIZE}px "EB Garamond"`), h: MUTED_SIZE, dy: -MUTED_SIZE / 2,
-      // rev 6: an earlier place prefers the side it had as the current place (Edgar: left)
       gap: m.ad && s.county === 'Buckingham Co., VA' ? RING_GAP : 7, sides: [labelSide(b, s, {}), -labelSide(b, s, {})],
     });
   }
-  // T-046 S3: the current point pulses once (a ring grows and fades).
   if (a.pulse != null && m.current) {
     layers.push(new ScatterplotLayer({
       id: 'story-pulse',
@@ -366,24 +333,19 @@ function adPin(b) {
   });
 }
 
-// S10: one circle per county of last known residence (last_residence.json), radius ∝ √veterans, in the style Explore's
-// Last known residence layer shares (LAST_STYLE, B-071a).
-const bigFirst = new WeakMap(); // sorted once (a new array per render would rebuild the layer every animation frame)
+const bigFirst = new WeakMap(); // sort once so animation frames don't rebuild buffers
 const sortedLast = (last) => {
   if (!bigFirst.has(last)) bigFirst.set(last, [...last].sort((a, b) => b.n_veterans - a.n_veterans));
   return bigFirst.get(last);
 };
 const lastLayer = (last, grow = 1) => new ScatterplotLayer({
   id: 'story-last',
-  data: sortedLast(last), // big first, small on top
+  data: sortedLast(last),
   ...LAST_STYLE,
-  radiusScale: grow, // S10: the circles grow; T-047 S11: they shrink away
+  radiusScale: grow,
 });
 
-// T-047: his line, points and label layers, hidden while no scene shows them (S0, S8–S11), with every letter and figure the
-// labels use, so their shaders and glyph atlases (built once per font) exist before S1 (before: a 150–180 ms frame as S1's
-// first label came in). The same layer instances every render (nothing to update), and only until a scene with his line has
-// drawn: by then the atlases and shaders are cached, and a layer instance can't be reused once its state has moved on.
+// Pre-warm Burnham glyph atlases and shaders hidden under S0 before S1 animates.
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 (),.’';
 const WARM = { upTo: 15, labels: true, current: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ (),.', year: ALPHABET };
 const warmed = new WeakMap();
@@ -391,32 +353,26 @@ function warmBurnham(b) {
   if (!warmed.has(b)) warmed.set(b, burnhamLayers(b, WARM, null, {}, 1).map((l) => l.clone({ visible: false })));
   return warmed.get(b);
 }
-let warm = true; // until his line has drawn once
+let warm = true;
 
 const unpicked = (layers) => layers.map((l) => l.clone({ pickable: false }));
 
-// T-047: Explore's own layers, as main.js buildLayers draws them on a fresh #explore (same ids, data and props), hidden
-// under the story from its first frame. Their buffers are built while the page loads, so at the end of the handoff (S12)
-// toExplore only shows them (before: a 300 ms frame rebuilding 12k lines, their stops and the county borders).
+// Pre-build Explore layers hidden under the story so the S12 handoff doesn't stall rebuilding WebGL buffers.
 function explorePrebuilt(data, state) {
   const { under, over } = journeyLayers(data, state);
   return [...countyLines(data, state.zoomedIn), ...under, ...adsLayers(data, state), ...over].map((l) => l.clone({ visible: false }));
 }
 
-// All the layers for the scene's map state m (and the animation values in state.story.anim), on top of the base map.
 export function storyLayers(data, state, m) {
   const s = state.story;
   const a = s.anim ?? {};
   const out = explorePrebuilt(data, state);
   if (!m) return out;
-  // S8: the settlement fill (a.reveal: filling in); S9: fading out (a.settlement).
   if (s.pop) {
     const shown = Boolean(m.settlement) || a.settlement != null;
     out.push(...unpicked(countyPopLayers(s.pop, { view: shown ? 'settlement' : null }, data.states, { reveal: a.reveal ?? 1 }))
       .map((l) => (a.settlement != null ? l.clone({ opacity: l.props.opacity * a.settlement }) : l)));
   }
-  // S9: the grey east taken before 1784 (and the areas left open there, as Explore draws them), fading in (a.grey), then the
-  // cessions in treaty order (a.asOf; none = their 1840 colours). T-047 S10: both fade out (a.native) as the circles grow.
   if (s.ctx) {
     const fading = a.native != null;
     const grey = Boolean(m.before1784) || a.grey != null || fading;
@@ -430,11 +386,9 @@ export function storyLayers(data, state, m) {
     const st = all.find((l) => l.id === 'native-states');
     out.push(st.clone({ visible: grey || cesVis, opacity: a.native ?? a.grey ?? 1 }));
   }
-  // The journeys: shown at an opacity (m.journeys, or a.journeys while fading), drawing in (a.time).
   const shown = m.journeys != null || a.journeys != null;
   const opacity = a.journeys ?? (typeof m.journeys === 'string' ? STORY.fade[m.journeys] : m.journeys ?? 0);
   out.push(journeyTrips(data, a, shown && opacity > 0, opacity));
-  // The circles: S10 (growing, a.last 0 → 1), and while they shrink away in the handoff (S11, a.last 1 → 0).
   if (s.last) out.push(lastLayer(s.last, a.last ?? 1).clone({ visible: Boolean(m.last) || a.last != null }));
   if (s.burnham && m.upTo) {
     if (m.ad) out.push(adPin(s.burnham));
