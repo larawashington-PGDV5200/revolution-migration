@@ -87,7 +87,9 @@ Exploded isometric stack prototype (commit tag `v2-exploded`, commit `826d1dd`):
 ## AI use
 
 Orchestration workflow, agent roles, and model approvals are documented in [`AI-USE.md`](AI-USE.md).  
-Decisions: [`ai-log/DECISIONS.md`](ai-log/DECISIONS.md) · Prompts and agent briefs: [`ai-log/PROMPTS.md`](ai-log/PROMPTS.md) · Task specs: [`ai-log/agent-tasks/`](ai-log/agent-tasks/) · Decision map: [`diagram/decisions.mmd`](diagram/decisions.mmd)
+- Decisions: [`ai-log/DECISIONS.md`](ai-log/DECISIONS.md)
+- Prompts and agent briefs: [`ai-log/PROMPTS.md`](ai-log/PROMPTS.md)
+- Task specs: [`ai-log/agent-tasks/`](ai-log/agent-tasks/)
 
 ## Structure
 
