@@ -16,9 +16,3 @@ def coalesce_text(df: pd.DataFrame, cols=None):
 
 def normalise_whitespace(s: pd.Series) -> pd.Series:
     return s.astype("string").str.replace(r"\s+", " ", regex=True).str.strip()
-
-def strip_boilerplate(s: pd.Series) -> pd.Series:
-    raise NotImplementedError
-
-
-        
