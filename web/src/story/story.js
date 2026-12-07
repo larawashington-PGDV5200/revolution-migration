@@ -1,17 +1,17 @@
 // T-044 / T-045 / B-062c: story mode controller. Runs on page load (unless the URL has #explore), before the Explore map,
-// through the scenes S0–S11 of docs/STORY.md v5.2 / v5.3 (story/beats.js). T-046: the scenes animate (his stroke, the lines
+// through the scenes S0–S12 of docs/STORY.md v5.2 / v5.3 (story/beats.js). T-046: the scenes animate (his stroke, the lines
 // drawing in, the counter, the fills, the cessions) on one clock (story/clock.js); see ANIMS below. T-047: quicker timings
 // (config.js STORY), S6 + S7 and S11 + S12 merged.
 // Reading order in the Burnham scenes (v5.2): the point and its label upper left of centre → the narration under it, in the
 // bottom-right half → the card under the narration; the camera puts the point there and keeps his line out of the narration.
 // One click per scene: a click on the map or the title card, a wheel or swipe gesture (one per STORY.step.lock), →, ↓, space,
 // Enter or PgDn starts the next scene, whose steps (camera, then label → narration → card, the flyover stops) play on their own.
-// T-047 rev 2 (cutscene skip): the same input during a scene (or while its animation runs) cuts to the next scene. Reduced
-// motion: each scene opens at its end state. ←, ↑, PgUp or a wheel or swipe back go back one scene (its end state).
-// S3's button opens S3a; "Back to the story" returns to S3; next from S3a goes on to S4. T-047: S11 shows its text while the
-// camera eases to the Explore view and the lines draw back in, then Explore fades in (one click; a click meanwhile goes
-// straight to Explore). Skip, #explore, and #k=S4 (opens a scene at its end state; #k=S11 opens Explore; the old ids S6 and
-// S12 open S7 and S11).
+// T-047 rev 7: the same input during a scene (or while its animation runs) jumps to that scene's end state; the next one
+// goes on to the next scene. Reduced motion: each scene opens at its end state. ←, ↑, PgUp or a wheel or swipe back go back one scene (its end state).
+// S3's button opens S3a; "Back to the story" returns to S3; next from S3a goes on to S4. S11 shows its text as the lines draw
+// back in; S12 (T-047 rev 3: its own click again) eases the camera to the Explore view as Explore fades in (a click meanwhile
+// goes straight to Explore). Skip, #explore, and #k=S4 (opens a scene at its end state; #k=S12 opens Explore; the old id S6
+// opens S7).
 import '@fontsource/im-fell-english/latin-400.css'; // the narration face (style.css --narration-font), roman and italic;
 import '@fontsource/im-fell-english/latin-400-italic.css'; // the narration is set in the italic
 import '@fontsource/eb-garamond/latin-600.css'; // the ad's selling phrases (v5.2: heavier instead of highlighted)
@@ -21,11 +21,12 @@ import { BOUNDS, FIT_PAD, LIMIT, STORY, VIEW } from '../config.js';
 import { loadStoryShell, loadContext, loadCountyPop } from '../data.js';
 import { SEQUENCE, byId, endState } from './beats.js';
 import { createClock, phase } from './clock.js';
-import { burnhamPath, tripTimes, flood } from '../layers/story.js';
+import { burnhamPath, tripTimes } from '../layers/story.js';
 
 const n = (x) => x.toLocaleString();
 const fill = (html, counts) => html.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? counts[k] : m));
-const FADE = 250; // ms, text fades out before new text comes in (style.css .s-fade)
+const TEXT = STORY.text; // text fade times (rev 6: style.css .s-fade holds the same values)
+const FADE = TEXT.out; // ms, text fades out before new text comes in
 const JUMP = STORY.jump; // ms, the camera's fly to a scene's end state (mid-scene click) or back to the scene before
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 700px)');
@@ -42,6 +43,7 @@ const counts = ({ stats, last }) => ({
 // (top: 27vh + 64px). Narrow windows: top centre, over the bottom sheet.
 const PT = { x: 0.32, y: 0.27 };
 const PT_NARROW = { x: 0.5, y: 0.22 };
+const LABEL_ROOM = 150; // px, T-047 rev 5: room left of the S4/S5 frames for a westmost stop's label
 // The extent of every county with settlement data (counties_1840 `matched`), for S8–S11.
 let settled = null; // { box, centres }
 function bboxOf(coords) {
@@ -80,7 +82,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
   const card = $('story-card');
   const narrWide = $('story-narr-wide'); // S7–S11: narration bottom right
   const marks = $('story-marks');
-  const MARKED = SEQUENCE; // one mark per scene (T-047: S11 has its text, so it has a mark)
+  const MARKED = SEQUENCE.filter((s) => !s.handoff); // one mark per scene (S12 is Explore)
   marks.innerHTML = MARKED.map((s) => `<li data-k="${s.id}"></li>`).join('');
   let nums = {};
   let total = 0; // the journeys, as a number (the S7 counter's end)
@@ -177,8 +179,16 @@ export function initStory(state, data, { render, camera, toExplore }) {
     // S2, S3 (one view): Hartford, the lower of the two, at the point's place; Lexington up and to the right of it, so both labels
     // sit above the narration.
     if (c.kind === 'lexington') return stopView(stopAt(1), STORY.zoom.lexington, [STORY.lexington]);
-    // S4: the seaboard, left of the block.
+    // A box, left of the narration-and-card block.
     if (c.kind === 'box') return fit(c.box, 24, undefined, narrow.matches ? {} : { right: W() - rect(side)[0] });
+    // T-047 rev 4 (S4, S5): his line from stop `from` to stop `to`, whole, left of the block, never closer than the old
+    // flyover zoom. Rev 5: room on the left for the labels of the westmost stops (Edgar's), so none runs off the window.
+    if (c.kind === 'path') {
+      const b = state.story.burnham;
+      const pts = [stopAt(c.from), ...b.segments.filter((g) => g.from >= c.from && g.to <= c.to).flatMap((g) => g.path)];
+      const box = [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+      return fit(box, 72, STORY.zoom.hop, narrow.matches ? {} : { left: LABEL_ROOM, right: W() - rect(side)[0] });
+    }
     if (c.kind === 'settled') {
       const d = settledData(state.story.pop); // LIMIT until the counties have loaded
       return wideView(d?.box ?? LIMIT, d?.centres ?? [], 260);
@@ -192,12 +202,15 @@ export function initStory(state, data, { render, camera, toExplore }) {
   };
 
   // ── Copy ──
+  // Rev 6: the fade times are style.css .s-fade's (STORY.text in step); the classes only.
+  const fadeOut = (el) => el.classList.remove('on');
+  const fadeIn = (el) => el.classList.add('on');
   // Swap an element's content with a fade (the old text fades out first).
   function swap(el, content) {
     const html = content || '';
     if (el.dataset.want === html && el.dataset.shown === html) return; // unchanged: no flicker
     el.dataset.want = html;
-    el.classList.remove('on');
+    fadeOut(el);
     const put = () => {
       if (el.dataset.want !== html) return; // a later step asked for something else
       el.dataset.shown = html;
@@ -205,7 +218,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
       updateCount();
       if (!html) return;
       void el.offsetWidth; // apply the hidden state first, so the fade-in runs (no frame wait: frames can lag behind)
-      el.classList.add('on');
+      fadeIn(el);
     };
     if (el.dataset.shown) setTimeout(put, FADE);
     else put();
@@ -224,7 +237,8 @@ export function initStory(state, data, { render, camera, toExplore }) {
     const el = narrWide.querySelector('.s-count');
     if (!el) return;
     const t = state.story.anim.time;
-    const k = t == null ? total : Math.round((tripTimes(data).started(t) / tripTimes(data).len) * total);
+    // rev 6: from 1 (Burnham's line, already drawn) to every journey
+    const k = t == null ? total : 1 + Math.round((tripTimes(data).started(t) / tripTimes(data).len) * (total - 1));
     const text = n(k);
     if (el.textContent !== text) el.textContent = text;
   }
@@ -232,20 +246,31 @@ export function initStory(state, data, { render, camera, toExplore }) {
     swap(narrSide, r?.at === 'side' ? narrHtml(r) : '');
     swap(narrWide, r?.at === 'wide' ? narrHtml(r) : '');
   }
-  const setCard = (html) => swap(card, html);
+  // Rev 5: a card never comes in before its narration: while the side narration is still swapping (the old text fading
+  // out), the card waits that fade and a stagger, so it follows the narration as on a fresh scene.
+  const setCard = (html) => {
+    if (html && narrSide.dataset.want !== narrSide.dataset.shown) later(FADE + STORY.stagger, () => swap(card, html));
+    else swap(card, html);
+  };
   const setMap = (m) => {
     state.story.map = m;
     render();
   };
   function frame(s) {
     cur = s;
-    if (!document.body.classList.contains('story') || root.style.transition) { // back from S11's handoff: the story UI returns
+    if (!document.body.classList.contains('story') || root.style.transition) { // back from S12's handoff: the story UI returns
       document.body.classList.add('story');
       document.body.classList.remove('s-out', 's-in');
-      root.style.transition = '';
+      clearHandoffStyle();
     }
     state.story.beat = s.id;
-    title.classList.toggle('on', Boolean(s.title));
+    if (s.title && !title.classList.contains('on')) {
+      void title.offsetWidth; // rev 6: lay it out hidden first (the story was just shown), so the title fades in on load too
+      fadeIn(title);
+    } else if (!s.title) fadeOut(title);
+    // Rev 5: the narration-and-card block (to the bottom of the window), for layers/story.js to keep labels out of.
+    const r = rect(side);
+    state.story.avoid = narrow.matches ? null : [r[0], r[1], W(), H()];
     if (s.title) {
       title.querySelector('h1').textContent = s.copy.title;
       title.querySelector('.sub').textContent = s.copy.sub;
@@ -269,15 +294,6 @@ export function initStory(state, data, { render, camera, toExplore }) {
       map: { journeys: 0 }, ms, keys: ['journeys'],
       frame: (t, v) => { v.journeys = 1 - phase(t, 0, ms, A.fadeLines.ease); },
     }),
-    // S4, S5: his stroke draws from the stop before to the new stop over the fly; its point and label come on arrival.
-    hop: (st, ms, prev) => {
-      const to = st.map.upTo;
-      const from = Math.min(prev?.upTo ?? to - 1, to);
-      return {
-        map: { ...inFlight(prev), lineTo: to }, ms, keys: ['line'],
-        frame: (t, v) => { v.line = from + (to - from) * phase(t, 0, ms, A.hop.ease); },
-      };
-    },
     // S3: Hartford's point pulses once.
     pulse: () => ({ ms: A.pulse.ms, keys: ['pulse'], frame: (t, v) => { v.pulse = phase(t, 0, A.pulse.ms, A.pulse.ease); } }),
     // T-047 S7: over the pull-back his line eases to a plain base-tier line and his points and labels fade (they keep their
@@ -309,6 +325,20 @@ export function initStory(state, data, { render, camera, toExplore }) {
     cede: () => {
       const [y0, y1] = [1784, 1840 + A.cede.fadeIn]; // past 1840, so the last cessions have faded in at the end
       return { ms: A.cede.ms, keys: ['asOf'], frame: (t, v) => { v.asOf = y0 + (y1 - y0) * phase(t, 0, A.cede.ms, A.cede.ease); } };
+    },
+    // T-047 rev 3 S11: every line draws back in (rev 5: the S7 beats, played faster) while the circles shrink away, at the
+    // S10 view.
+    redraw: (st, ms, prev) => {
+      const T = tripTimes(data);
+      const { shrink, draw, ease } = A.redraw;
+      const circles = Boolean(prev?.last);
+      return {
+        ms: draw, keys: circles ? ['time', 'last'] : ['time'],
+        frame: (t, v) => {
+          v.time = (t / draw) * T.end; // the S7 curve, faster
+          if (circles) v.last = 1 - phase(t, 0, shrink, ease); // stays 0 (hidden) until the draw ends
+        },
+      };
     },
     // T-047 S10: the Native land fades out completely as the last-residence circles grow (the lines stay away).
     retire: () => ({
@@ -344,9 +374,44 @@ export function initStory(state, data, { render, camera, toExplore }) {
     playing = true;
     const arrive = (st) => {
       if (st.anim) start(st.anim, st, 0); // first, so the map's first frame is the animation's start
+      // rev 5: a new place label fades in
+      const was = state.story.map;
+      if (st.map?.current && (st.map.current !== was?.current || st.map.upTo !== was?.upTo)) {
+        clock.run({ ms: TEXT.label, keys: ['labelIn'], frame: (t, v) => { v.labelIn = phase(t, 0, TEXT.label, 'out'); } });
+      }
       if (st.map) setMap(st.map);
       if ('narr' in st) setNarr(st.narr);
       if ('card' in st) setCard(st.card);
+    };
+    // T-047 rev 4: his stops from step i on (S4, S5), as one: the camera pans out, slowing (main.js storyCamera, ease 'out'),
+    // to the frame that holds them all, while his line draws one move every fly.hop ms; each stop's point and label (placed
+    // for that frame, its side kept), narration and card come in as the stroke reaches it. Rev 5: the pan takes fly.pan and
+    // the line starts fly.lead into it, so every label comes in inside the window.
+    const tour = (i) => {
+      let k = i;
+      while (k + 1 < s.steps.length && s.steps[k + 1].tour) k += 1;
+      const group = s.steps.slice(i, k + 1);
+      const hopMs = STORY.fly.hop;
+      const lead = STORY.fly.lead;
+      const ms = lead + group.length * hopMs;
+      const frameView = target(group[0].fly);
+      state.story.view = { ...frameView, width: W(), height: H() };
+      camera(frameView, STORY.fly.pan, { ease: 'out' });
+      const prev = state.story.map;
+      const nodes = [Math.min(prev?.upTo ?? group[0].map.upTo - 1, group[0].map.upTo), ...group.map((g) => g.map.upTo)];
+      clock.run({
+        ms, keys: ['line'],
+        frame: (t, v) => { // a steady pace: each move in hopMs, whatever its length, from lead on
+          const u = Math.min(group.length, Math.max(0, t - lead) / hopMs);
+          const j = Math.min(group.length - 1, Math.floor(u));
+          v.line = nodes[j] + (nodes[j + 1] - nodes[j]) * (u - j);
+        },
+      });
+      setMap({ ...inFlight(prev), lineTo: group.at(-1).map.upTo });
+      group.forEach((g, x) => later(lead + (x + 1) * hopMs, () => {
+        arrive(g);
+        if (x === group.length - 1) run(k + 1);
+      }));
     };
     const run = (i) => {
       if (i >= s.steps.length) {
@@ -354,6 +419,10 @@ export function initStory(state, data, { render, camera, toExplore }) {
         return;
       }
       const st = s.steps[i];
+      if (st.tour) {
+        later(st.wait, () => tour(i));
+        return;
+      }
       later(st.wait, () => {
         const ms = st.fly && !reduceMotion.matches ? st.fly.ms : 0;
         if (st.fly) fly(st.fly, ms);
@@ -375,7 +444,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
   function settle(s, ms) {
     if (!on) return;
     clearTimers();
-    if (s.handoff) { // S11's end state is Explore (#k=S11, #k=S12, a resize during the handoff)
+    if (s.handoff) { // S12's end state is Explore (#k=S12, a resize during the handoff)
       stop();
       return;
     }
@@ -389,14 +458,11 @@ export function initStory(state, data, { render, camera, toExplore }) {
   }
   function next() {
     if (cur.handoff) {
-      stop(); // during S11's handoff: straight to Explore
+      stop(); // during S12's handoff: straight to Explore
       return;
     }
-    if (busy()) { // T-047 rev 2: cut to the next scene; it starts from this scene's end map (its camera moves on from here)
-      clearTimers();
-      state.story.map = endState(cur).map;
-    }
-    play(cur.id === 'S3a' ? byId.get('S4') : SEQUENCE[idx(cur) + 1]);
+    if (busy()) settle(cur, JUMP); // rev 7: first to this scene's end state (its keyframe); the next input moves on
+    else play(cur.id === 'S3a' ? byId.get('S4') : SEQUENCE[idx(cur) + 1]);
   }
   function back() {
     const prev = cur.id === 'S3a' ? byId.get('S3') : SEQUENCE[idx(cur) - 1];
@@ -405,9 +471,8 @@ export function initStory(state, data, { render, camera, toExplore }) {
   }
   const go = (id, ms = 0) => byId.has(id) && settle(byId.get(id), ms);
 
-  // S11: the camera eases to the Explore view (main.js fitted(): BOUNDS, clear of the sidebar) while the lines draw back in;
-  // then the story UI fades out and the Explore UI fades in (style.css body.s-out / .s-in); then Explore takes over (stop →
-  // toExplore, the same view: no jump).
+  // S12: the camera eases to the Explore view (main.js fitted(): BOUNDS, clear of the sidebar) while the story UI fades out and
+  // the Explore UI fades in (style.css body.s-out / .s-in); then Explore takes over (stop → toExplore, the same view: no jump).
   function exploreView() {
     const [w, h] = [W(), H()];
     const b = document.body;
@@ -424,38 +489,36 @@ export function initStory(state, data, { render, camera, toExplore }) {
     if (hidden) b.classList.add('story');
     return { longitude: f.longitude, latitude: f.latitude, zoom: Math.max(VIEW.minZoom, f.zoom), pitch: 0, bearing: 0 };
   }
-  // T-047 (S11 + S12, one click): S11's text shows; the circles shrink away while every line draws back in (the S7 order) and
-  // the camera eases to the Explore view; the text holds (read), then the story UI fades out slowly as the Explore UI fades in
-  // (out); then Explore. Reduced motion: S11's text over its end map at the Explore view, and the next input opens Explore.
+  // T-047 rev 3 S12 (its own click): the camera eases to the Explore view while the story UI (S11's text) fades out and the
+  // Explore UI fades in; then Explore. Reduced motion: Explore at once.
   function handoff(s) {
     clearTimers();
-    frame(s);
-    const end = endState(s);
-    const H = A.handoff;
-    const view = exploreView();
-    setCard(null);
-    setNarr(end.narr);
+    cur = s;
+    state.story.beat = s.id;
+    title.classList.remove('on');
     if (reduceMotion.matches) {
-      camera(view, 0);
-      setMap(end.map);
+      stop();
       return;
     }
-    const T = tripTimes(data);
-    clock.run({ ms: H.draw, keys: ['time'], frame: (t, v) => { v.time = flood(T, phase(t, 0, H.draw, H.drawEase)); } });
-    if (state.story.map?.last) clock.run({ ms: H.shrink, keys: ['last'], frame: (t, v) => { v.last = 1 - phase(t, 0, H.shrink, H.ease); } });
-    setMap(end.map);
+    const H = A.handoff;
+    const view = exploreView();
+    setMap({ journeys: 1 }); // S11's end map: every line
     playing = true;
     camera(view, H.camera);
-    later(H.read, () => {
-      const b = document.body;
-      root.style.transition = `opacity ${H.out}ms ease`; // the story UI (S11's text) fades out slowly …
-      b.style.setProperty('--s-handoff', `${H.out}ms`);
-      b.classList.add('s-out'); // … the Explore UI is laid out at opacity 0 …
-      b.classList.remove('story');
-      void b.offsetWidth;
-      b.classList.add('s-in'); // … and fades in over the same time
-    });
-    later(H.read + H.out, stop);
+    const b = document.body;
+    root.style.transition = `opacity ${H.out}ms ease`; // the story UI fades out …
+    b.style.setProperty('--s-handoff', `${H.out}ms`);
+    b.classList.add('s-out'); // … the Explore UI is laid out at opacity 0 …
+    b.classList.remove('story');
+    void b.offsetWidth;
+    b.classList.add('s-in'); // … and fades in over the same time
+    later(Math.max(H.camera, H.out), stop);
+  }
+  // B-069 findings: no empty style="" left on #story or <body>, and no --s-handoff after ← during the fade.
+  function clearHandoffStyle() {
+    document.body.style.removeProperty('--s-handoff');
+    root.style.transition = '';
+    for (const el of [document.body, root]) if (!el.getAttribute('style')) el.removeAttribute('style');
   }
 
   // Handoff: the story UI goes, Explore comes back as on a #explore load.
@@ -473,8 +536,7 @@ export function initStory(state, data, { render, camera, toExplore }) {
     mapEl.removeEventListener('click', next);
     title.removeEventListener('click', next);
     document.body.classList.remove('s-out', 's-in');
-    document.body.style.removeProperty('--s-handoff');
-    root.style.transition = '';
+    clearHandoffStyle();
     toExplore();
   }
 

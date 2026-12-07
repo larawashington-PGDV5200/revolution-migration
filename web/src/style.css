@@ -312,8 +312,9 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer, body.s
   opacity: 1; transition: opacity var(--s-handoff, 1s) ease;
 }
 /* Copy fades in as a scene plays (story.js staggers label → narration → card). */
-.s-fade { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
-.s-fade.on { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
+/* T-047 rev 6: the story text fades (config.js STORY.text: out 400, in 650 ms; keep the two in step). */
+.s-fade { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+.s-fade.on { opacity: 1; visibility: visible; transition: opacity 0.65s ease, visibility 0s; }
 /* Paper halo for text set straight on the map. */
 .s-halo {
   color: var(--ink); text-shadow: 0 0 2px var(--paper), 0 0 4px var(--paper), 0 0 6px var(--paper), 0 0 10px rgba(252, 249, 242, 0.9);

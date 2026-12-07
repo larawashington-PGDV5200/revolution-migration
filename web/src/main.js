@@ -15,7 +15,7 @@ import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-400-italic.css';
 import '@fontsource/jost/latin-500.css';
-import { Deck, WebMercatorViewport, FlyToInterpolator, LinearInterpolator } from '@deck.gl/core';
+import { Deck, WebMercatorViewport, FlyToInterpolator } from '@deck.gl/core';
 import { BOUNDS, VIEW, FIT_PAD, LIMIT, LIMIT_SLACK, ZOOM_OUT, FOCUS, COUNTY_LINES } from './config.js';
 import { loadAll, loadContext, loadCountyPop, loadResidents, placeLabel } from './data.js';
 import { baseLayers, countyLines } from './layers/base.js';
@@ -423,19 +423,78 @@ function toExplore() {
   render();
 }
 // The story camera: a move of ms between scenes, or a jump (ms 0: #k=, resize, a held camera). Zoom limits are the map's,
-// not the Explore fit's. T-047 rev 2: a cut, not a flight: a straight line (no zoom-out / zoom-in arc), eased out (fast
-// start, soft landing).
-const STORY_EASE = (p) => 1 - (1 - p) ** 3;
-function storyCamera(target, ms) {
+// not the Explore fit's. T-047 rev 3 / rev 4: smooth, not jumpy. The camera runs its own frame loop (no deck transition),
+// in Web Mercator world units and zoom, from where the camera is, at the speed it is moving, to the target at rest.
+// - ease 'inOut' (a move): a cubic Hermite curve; from rest, an ease-in-out (no velocity jump at the start).
+// - ease 'out' (rev 4, the S4/S5 pan-out while his line draws): speeds up over the first PAN_UP of the time, then slows
+//   steadily to rest (a decelerating pan); position and zoom follow the same curve.
+// A move that interrupts another carries the speed on (a term that fades out over the move), so nothing snaps.
+// Rev 7: while the zoom changes, the centre moves as an anchored zoom does (its share of the way = (1 − 2^−(z − z0)) /
+// (1 − 2^−(z1 − z0))), so the screen moves evenly (a plain linear centre swings the target in late on a push-in).
+const PAN_UP = 0.08;
+const TILE = 512;
+const toWorld = (lon, lat) => [((lon + 180) / 360) * TILE, TILE / 2 - (TILE / (2 * Math.PI)) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
+const fromWorld = (x, y) => [(x / TILE) * 360 - 180, (360 / Math.PI) * Math.atan(Math.exp(((TILE / 2 - y) * 2 * Math.PI) / TILE)) - 90];
+const camPoint = (v) => [...toWorld(v.longitude, v.latitude), v.zoom];
+const CAM_EASE = {
+  inOut: (p) => 3 * p * p - 2 * p ** 3,
+  out: (p, a = PAN_UP) => (p < a ? (p * p) / a : a + 2 * (p - a) - (p - a) ** 2 / (1 - a)), // speed: 0 → peak at a → 0
+};
+function camCurve(p0, v0, p1, ms, ease) { // p(t), v0 in units per ms
+  return (t) => {
+    const s = Math.min(1, Math.max(0, t / ms));
+    const e = CAM_EASE[ease](s);
+    const carry = s * (1 - s) ** 2 * ms; // starts at the old speed, gone by the end
+    const dz = p1[2] - p0[2];
+    const z = p0[2] + dz * e;
+    const w = Math.abs(dz) < 1e-3 ? e : (1 - 2 ** -(z - p0[2])) / (1 - 2 ** -dz); // the centre's share, anchored
+    return [p0[0] + (p1[0] - p0[0]) * w + v0[0] * carry, p0[1] + (p1[1] - p0[1]) * w + v0[1] * carry, z + v0[2] * carry];
+  };
+}
+let cam = null; // the move in progress: { at(t), t0, ms }
+let camLast = null; // the frame time last drawn by the loop (null: the loop is idle)
+// One loop, never cancelled while a move runs: a new move replaces the old one in place, so the camera keeps its slot in the
+// frame (re-requesting the frame would put it behind deck's draw for a frame: a one-frame hold).
+const camNow = (now) => {
+  if (!cam) return { p: camPoint(view), v: [0, 0, 0] };
+  const t = Math.min(cam.ms, now - cam.t0);
+  const p = cam.at(t);
+  const q = cam.at(Math.max(0, t - 8)); // its speed over the last 8 ms
+  return { p, v: t >= cam.ms ? [0, 0, 0] : p.map((x, k) => (x - q[k]) / Math.max(1, Math.min(8, t))) };
+};
+function camFrame(now) {
+  if (!cam || state.mode !== 'story') { // done, a jump, or Explore has taken over (toExplore sets its own view)
+    cam = null;
+    camLast = null;
+    return;
+  }
+  camLast = now;
+  const t = Math.min(cam.ms, Math.max(0, now - cam.t0));
+  const [x, y, zoom] = cam.at(t);
+  const [longitude, latitude] = fromWorld(x, y);
+  view = { ...view, longitude, latitude, zoom, width: window.innerWidth, height: window.innerHeight };
+  deck.setProps({ initialViewState: { ...view } });
+  if (t >= cam.ms) cam = null;
+  requestAnimationFrame(camFrame); // one more frame: the loop ends on the frame after the move (or keeps a new one going)
+}
+function storyCamera(target, ms, { ease = 'inOut' } = {}) {
+  // An interrupting move starts at the last frame drawn (rAF times can run behind performance.now()), so its first frame
+  // follows on from what is on screen, at the same speed.
+  const now = cam && camLast != null ? camLast : performance.now();
+  const from = camNow(now);
+  cam = null;
   const t = { ...target, minZoom: VIEW.minZoom, maxZoom: VIEW.maxZoom };
-  if (ms > 0 && !reduceMotion.matches) {
-    view = { ...view, ...t, width: window.innerWidth, height: window.innerHeight };
-    deck.setProps({
-      initialViewState: { ...view, transitionDuration: ms, transitionInterpolator: new LinearInterpolator(), transitionEasing: STORY_EASE },
-    });
-  } else {
+  if (!(ms > 0) || reduceMotion.matches) {
     view = { ...view, ...t, width: window.innerWidth, height: window.innerHeight };
     deck.setProps({ initialViewState: { ...view } });
+    return;
+  }
+  const { longitude, latitude, zoom, ...rest } = t; // pitch, bearing, zoom limits: at once (the story keeps them flat)
+  view = { ...view, ...rest };
+  cam = { at: camCurve(from.p, from.v, camPoint(t), ms, ease), t0: now, ms };
+  if (camLast == null) {
+    camLast = now;
+    requestAnimationFrame(camFrame);
   }
 }
 const story = state.mode === 'story' ? initStory(state, data, { render, camera: storyCamera, toExplore }) : null;

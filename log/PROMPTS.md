@@ -1226,3 +1226,69 @@ Don't: change data files or story scenes beyond the shared style; add packages; 
 Output: edited web/src; Result B-071a appended in tasks/T-048.
 Report back: build status, headless check of all five, and what Lara should click.
 ```
+
+### B-070 Story pacing rev 3: smooth camera, S12 click back · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-068 (2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Make the camera smooth without losing the snap, and restore a separate last click before Explore (T-047 "Rev 3").
+Context: tasks/T-047-story-pacing.md "Rev 3"; your B-068 build (now merged to main by Lara); tester's B-069 Verification (two cosmetic fixes).
+Do: 1) storyCamera: ease-in-out, S4/S5 flyovers as one continuous path at constant zoom with labels timed to the path, other moves 600–900 ms; no snap when a move is interrupted; 2) split S11 / S12 as in Rev 3 (#k=, reduced motion, → cut and ← still work); 3) the two cosmetic fixes; 4) npm run build and a headless pass (console, #k=, → spam, handoff frames, camera velocity continuity: no frame-to-frame jump in view position over the flyovers).
+Don't: change copy or Explore (main.js: storyCamera only); add packages; take screenshots; commit; stop Lara's dev servers.
+Output: edited files; T-047 "Result, rev 3" with timing table and review list.
+Report back: build status, headless results, timing table, review list.
+```
+
+### B-071 Verify story pacing rev 3 · tester · 2026-12-06 · T-047-story-pacing.md
+**Status:** under master plan T-043 (D-032); T-047 "Done when" · output reviewed by Lara: ☐
+```text
+Goal: Independently verify the B-070 build against T-047 "Done when" and Rev 3.
+Context: tasks/T-047-story-pacing.md (Rev 3, "Result, rev 3"); git diff on web/src (story/*, config.js, main.js storyCamera).
+Do: build; your own headless pass on the real GPU: console S0 → Explore, #k= every scene (S11 end, S12 → Explore), → and ← mid-animation incl. mid-flyover, → spam, reduced motion; camera continuity over S4/S5 (no position/velocity jumps); handoff frames; handoff routes vs fresh #explore; diff: copy and Explore unchanged, main.js storyCamera only, no leaks.
+Don't: edit production code; take screenshots; commit; stop Lara's dev servers; leave your own vite or Chrome running.
+Output: Verification (rev 3) section in tasks/T-047-story-pacing.md.
+Report back: pass/fail per item, defects with file:line and root cause.
+```
+
+### B-072 Story pacing rev 4: slow pan-out for his journeys · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-070 (2026-12-06; B-071 tester stopped, build superseded) · output reviewed by Lara: ☐
+```text
+Goal: In S4 and S5, draw his line under one slow, decelerating pan-out instead of the camera following each stop (T-047 "Rev 4").
+Context: tasks/T-047-story-pacing.md "Rev 4"; your B-070 build (storyCamera in main.js, flyover code in story.js).
+Do: 1) per scene, compute the frame for its whole path (with narration room) and pan out to it with ease-out from the first stop, near-constant zoom; 2) draw the line hop by hop at a steady pace timed to finish with the pan; labels as the stroke reaches each stop; 3) keep Rev 3 behaviour elsewhere; 4) build + headless pass (console, #k=S4/S5, → and ← mid-draw, camera continuity, fps); update the timing table.
+Don't: change copy or Explore (main.js: storyCamera only); add packages; take screenshots; commit; stop Lara's dev servers.
+Output: edited files; T-047 "Result, rev 4".
+Report back: build status, headless results, S4/S5 timings, review list.
+```
+
+### B-073 Story pacing rev 5: text pace, Vigo frame, Periscopic beats · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-072 (2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Slower text fades, a wider Vigo frame, no clipped labels in S5, and Periscopic-style beats for the all-journeys draws (T-047 "Rev 5").
+Context: tasks/T-047-story-pacing.md "Rev 5"; your B-072 build; reference guns.periscopic.com (one arc at a time, then a few, then thousands; each arc eases in with a bright head that settles; the count climbs with each).
+Do: 1) text fade/stagger times in config.js; 2) S5 end frame wider: narration clear of lines, card clear of labelled places (check at 1440×900 and 1280×800 by projecting label/line bounds vs the narration and card rects); 3) S5 labels: fixed side, never clipped by the window edge during the pan; 4) S7 and S11 draws with Periscopic beats (single → few → flood; per-line ease and bright head settling to the base colour; counter in step), S7 ~7–8 s, S11 shorter; 5) build + headless pass (console, #k=, → / ← mid-draw, S7 fps, label-in-window and overlap checks).
+Don't: change copy or Explore (main.js: storyCamera only); add packages; take screenshots; commit; stop Lara's dev servers.
+Output: edited files; T-047 "Result, rev 5" with timings.
+Report back: build status, headless results incl. overlap/clip checks, timings, review list.
+```
+
+### B-074 Story pacing rev 6 · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-073 (2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Apply T-047 "Rev 6": slower fades on the title card and every card, S7 counting from 1, lines that stay drawn, an ease-in-out draw rate, Vigo's label on the right.
+Context: tasks/T-047-story-pacing.md "Rev 6"; your B-073 build.
+Do: 1) find why the title card and card fades didn't slow (likely style.css transitions) and fix there; 2) S7: Burnham = 1, counter 1 → 11,905; 3) remove the bright head and any trail fade; drawn lines stay at the base colour; 4) start times on an ease-in-out curve (slow, ramp, slow), no solo stage, same for S11; 5) Vigo label + date on the right, Edgar left, no overlap; 6) build + quick headless pass (console, #k=, → / ←, S7 fps, label overlap).
+Don't: change copy or Explore; style.css transition times only; add packages; take screenshots; commit; stop Lara's dev servers.
+Output: edited files; T-047 "Result, rev 6".
+Report back: build status, headless results, what changed, review list.
+```
+
+### B-075 Story pacing rev 7: smooth first push-in, → completes the scene · coder (resumed B-066 run) · 2026-12-06 · T-047
+**Status:** Lara's review of B-074 (2026-12-06) · output reviewed by Lara: ☐
+```text
+Goal: Smooth the S0 → S1 push-in and make → mid-animation finish the current scene, the next → advance (T-047 "Rev 7").
+Context: tasks/T-047-story-pacing.md "Rev 7"; your B-074 build.
+Do: 1) S1 push ease-in-out ~1.6–2 s via storyCamera, title card fading as it starts; S1 label/narration/card times follow; 2) next(): if the scene is playing, jump to its end state; else go to the next scene (wheel/swipe and click the same); 3) build + quick headless pass (console, → mid-scene in every scene lands on its end state then the next → advances, ← mid-scene, → spam reaches Explore, reduced motion, #k=).
+Don't: change copy or Explore; add packages; take screenshots; commit; stop Lara's dev servers. Keep it quick.
+Output: edited files; T-047 "Result, rev 7".
+Report back: build status, headless results, review list.
+```
