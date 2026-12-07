@@ -1,21 +1,33 @@
 # Revolution Migration
 
-Where did Revolutionary War veterans go after the war, and on whose land did they settle?  
-An interactive cartographic narrative and exploratory map tracing post-war veteran journeys onto ceded Native land, 1763–1840, alongside the newspaper land-sale market and the treaties that opened the frontier.
+> [!IMPORTANT]
+> ### [↗ Launch Live Interactive Visualization](https://larawashington-pgdv5200.github.io/revolution-migration/)
+> **Live site:** https://larawashington-pgdv5200.github.io/revolution-migration/
 
-Parsons School of Design, MS Data Visualization: Major Studio 1.
+Where did Revolutionary War veterans go after the war, and on whose land did they settle?  
+An interactive cartographic narrative and exploratory map showing post-war veteran journeys onto ceded Native land, 1763–1840, alongside the newspaper land ads and the treaties that opened the frontier.
+
+Created by Lara Washington for Major Studio 1, MS Data Visualization at Parsons School of Design. 
 
 ## Abstract
 
-**Goals.** *Revolution Migration* examines how Revolutionary War veterans resettled the early American republic—where they left, which routes and regions they favored, what personal or economic reasons they gave, and how their migration intersected with frontier newspaper land sales, county settlement, and federal and state treaties with Native nations.
+*Revolution Migration* maps Revolutionary War veterans’ journeys as told from their pension declarations, revealing the westward expansion of the 19th century.
 
-**Methodology.** Primary records were queried remotely with DuckDB from two CC0 corpora published by [Revolution Crossroads](https://huggingface.co/RevolutionCrossroads) on Hugging Face: 78,745 National Archives Revolutionary War pension and bounty-land warrant files (76,076 claim files across S, W, R, and BLWT series) and 1770–1810 issues of Library of Congress *Chronicling America* newspapers with block-level OCR. A rule-based pipeline in [`rx-pipeline/`](rx-pipeline/) matched declaration places and newspaper land ads against Newberry Library *Atlas of Historical County Boundaries* shapes and pre-1850 US post offices (Blevins and Helbock 2021), pairing them with 1840 census county densities (Forstall 1996) and Native treaty cessions and reserves (Royce 1899 via USDA Forest Service; Kappler 1904). Comparing every recorded interstate move in declarations with state-only stops (`18,990` moves) against the mapped county- and town-level dataset (`12,558` moves) confirms that omitting state-only records lowers headcount without distorting migration structure: `11,691` (`61.6%`) moves match the exact veteran and corridor, all `10` of the top `10` corridors match (`8` in the same rank), and overall corridor shares align at `90.3%` overlap (*r* = `0.992`).
+**Methodology** 
+Primary records were queried remotely with DuckDB from two CC0 corpora published by [Revolution Crossroads](https://huggingface.co/RevolutionCrossroads) on Hugging Face: 78,745 National Archives Revolutionary War pension and bounty-land warrant files (76,076 claim files across S, W, R, and BLWT series) and 1770–1810 issues of Library of Congress *Chronicling America* newspapers with block-level OCR. 
 
-**Results.** The final deck.gl web application pairs a 12-beat guided narrative following veteran John Burnham from Connecticut through New York, Ohio, Kentucky, Indiana, and Illinois with an Explore mode containing `13,469` multi-stop veteran journeys (`32,828` stops across `1,103` counties), `42,797` last known veteran residences (`1,165` counties), `6,336` county-level land-sale ads (`255` counties), `1,276` matched 1840 county population densities, and `257` Native treaty cessions (`1784–1840`) with `59` mapped reserves—backed by inline declaration transcripts, National Archives page scans, and Library of Congress newspaper crops.
+[`rx-pipeline/`](rx-pipeline/) uses text-matching to pull locations from pension file declarations and newspaper land ads against Newberry Library *Atlas of Historical County Boundaries* shapes and pre-1850 US post offices (Blevins and Helbock 2021). 
+
+To provide wider historical context for this project, data is used from 1840 census county densities (Forstall 1996) and Native treaty cessions and reserves (Royce 1899 via USDA Forest Service; Kappler 1904). 
+
+Comparing every recorded interstate move in declarations with state-only stops (`18,990` moves) against the mapped county- and town-level dataset (`12,558` moves) confirms that omitting state-only records lowers headcount without distorting migration structure: `11,691` (`61.6%`) moves match the exact veteran and corridor, all `10` of the top `10` corridors match (`8` in the same rank), and overall corridor shares align at `90.3%` overlap (*r* = `0.992`).
+
+**Results** 
+The final deck.gl web application starts with a guided narrative following veteran Gurdin Burnham's journey, then ties to the wider project and historical context. It ends on an Explore mode with `13,469` multi-stop veteran journeys (`32,828` stops across `1,103` counties), `42,797` last known veteran residences (`1,165` counties), `6,336` county-level land-sale ads (`255` counties), `1,276` matched 1840 county population densities, and `257` Native treaty cessions (`1784–1840`) with `59` mapped reserves—backed by inline declaration transcripts, National Archives page scans, and Library of Congress newspaper crops.
 
 ## Final visualization
 
-Live interface source lives in [`web/`](web/) (deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)).  
+[Live interface](https://larawashington-pgdv5200.github.io/revolution-migration/) (source in [`web/`](web/), deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)).  
 **Animation:** [All veteran journeys video (`prototypes/final/all-journeys.mov`)](prototypes/final/all-journeys.mov)
 
 | Guided story: opening | Land for sale context | Stated reasons for moving |
@@ -27,15 +39,6 @@ Live interface source lives in [`web/`](web/) (deployed via [`.github/workflows/
 | ![Settlements frame](prototypes/final/settlements.png) | ![Native land frame](prototypes/final/native-land.png) | ![Explore mode](prototypes/final/explore.png) |
 
 ![Explore veteran declaration drawer](prototypes/final/explore-veteran.png)
-
-### Running locally
-
-```sh
-cd web
-npm install
-npm run dev     # local dev server
-npm run build   # production bundle in web/dist/
-```
 
 ## Data sources & processing
 
