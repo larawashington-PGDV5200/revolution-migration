@@ -40,20 +40,54 @@ export function miles([lon1, lat1], [lon2, lat2]) {
   return 3958.8 * 2 * Math.asin(Math.sqrt(a));
 }
 
+let statsPromise = null;
+const getStats = () => (statsPromise ??= getJSON('story_stats.json'));
+
+export function buildStats(raw) {
+  const j = raw.journeys;
+  const lr = raw.last_residence;
+  const a = raw.ads;
+  const c = raw.context;
+  return {
+    files: raw.files.total,
+    claimFiles: raw.files.claim_files,
+    journeys: j.veterans,
+    stops: j.stops,
+    journeyCounties: j.counties,
+    datedRemovals: raw.dated_removals.dated,
+    resVeterans: lr.veterans,
+    resCounties: lr.veterans_counties,
+    resOne: lr.veterans_single_place,
+    resStateOnly: lr.not_placed_state_only.veteran,
+    resWidows: lr.widow_files,
+    totalWidowFiles: lr.total_widow_claim_files,
+    countyAds: a.county_ads,
+    adCounties: a.county_count,
+    stateOnlyAds: a.state_only,
+    inStatePct: Math.round((a.county_in_state / a.county_ads) * 100),
+    cessions: c.cessions,
+    reserves: c.reserves,
+    settledCounties: c.settled_counties,
+    unmatchedCounties: c.unmatched_counties,
+    maxDensity: c.max_density,
+  };
+}
+
+export const formatTemplate = (text, stats) =>
+  text.replace(/\{(\w+)\}/g, (m, k) => (k in stats ? stats[k].toLocaleString() : m));
+
 export async function loadAll() {
-  const [borders, J, ads, last, stats] = await Promise.all([
+  const [borders, J, ads, last, rawStats] = await Promise.all([
     getJSON('borders.topojson'),
     getJSON('journeys_county.json'),
     getJSON('ads_counties.json'),
-    getJSON('last_residence.json'), // T-048: Last known residence circles (small; the legend key needs its total)
-    getJSON('story_stats.json'), // B-071a: the last-residence counts in Methodology (2 KB)
+    getJSON('last_residence.json'),
+    getStats(),
   ]);
   const inYear = (f) => f.properties.years?.includes(BORDER_YEAR);
-  // T-048: a place_id with no county part (vts, labelled "Vermont Co., VT") is a state-wide row, not a county.
   const lastPlaces = last.filter((d) => d.n_veterans > 0).map((d) => ({
     ...d,
     position: [d.lon, d.lat],
-    label: d.place_id.includes('_') ? d.label : `${STATE_NAMES[d.state] ?? d.state} (county not named)`,
   }));
 
   const counties = J.counties.map(([id, lon, lat, label], i) => ({ id, i, position: [lon, lat], label }));
@@ -119,8 +153,8 @@ export async function loadAll() {
     // (234 of 1,252), so a circle carries its own label and position.
     last: lastPlaces.sort((a, b) => b.n_veterans - a.n_veterans),
     lastById: new Map(lastPlaces.map((d) => [d.place_id, d])),
-    lastStats: stats.last_residence,
-    residents: null, // T-048: loadResidents(), once the layer is first turned on
+    stats: buildStats(rawStats),
+    residents: null,
     kinds: J.kinds,
     outcomes: J.outcomes, // ['successful', 'rejected', 'bounty']
     themes: J.themes, // ['family', 'age_health', 'poverty', 'land_work']
@@ -201,15 +235,15 @@ export function loadStory() {
 // segments[k] = { to: stop n, path }; a beat draws the segments up to its last stop.
 let storyShell = null;
 export function loadStoryShell() {
-  storyShell ??= Promise.all(['story/burnham.json', 'last_residence.json', 'story_stats.json'].map(getJSON))
-    .then(([burnham, last, stats]) => {
+  storyShell ??= Promise.all(['story/burnham.json', 'last_residence.json', getStats()].map((x) => (typeof x === 'string' ? getJSON(x) : x)))
+    .then(([burnham, last, rawStats]) => {
       const placed = burnham.stops.filter((s) => s.position);
       const segments = placed.slice(1).map((s, i) => ({ from: placed[i].n, to: s.n, path: curve(placed[i].position, s.position) }));
       const onLine = burnham.stops.filter((s) => !s.position).map((s) => {
         const seg = segments.find((g) => g.from < s.n && g.to > s.n);
         return { ...s, position: seg.path[Math.floor(seg.path.length / 2) - 1] };
       });
-      return { burnham: { ...burnham, segments, onLine }, last, stats };
+      return { burnham: { ...burnham, segments, onLine }, last, stats: buildStats(rawStats) };
     });
   return storyShell;
 }

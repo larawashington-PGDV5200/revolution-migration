@@ -8,7 +8,7 @@
 import {
   METHOD, SOURCES, COLORS, CESSION, RESERVE, PRE1784, COUNTY_POP, LINE_HEX,
 } from './config.js';
-import { stateOf } from './data.js';
+import { formatTemplate, stateOf } from './data.js';
 import { cessionColor } from './layers/native.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -35,6 +35,27 @@ const entry = (id, name, swatch, key, desc = '') => `<div class="entry${desc ? '
 const swatches = (items) => `<span class="swatches">${items.map(([fill, label, cls = '']) =>
   `<span class="sw ${cls}"><i style="background:${fill}"></i>${label}</span>`).join('')}</span>`;
 
+const b = COUNTY_POP.breaks;
+const popLabels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
+
+export function settlementKeyHtml() {
+  return swatches([
+    ...COUNTY_POP.ramp.map((hex, i) => [hex, popLabels[i], 'block']),
+    [css(COUNTY_POP.none), 'no data', 'block none'],
+  ]);
+}
+
+export function nativeKeyHtml({ showReserves = true } = {}) {
+  const items = [
+    ...(showReserves ? [[css(RESERVE.fill), 'reserves', 'dot']] : []),
+    [css(PRE1784.fill.slice(0, 3), PRE1784.fill[3] / 255), 'taken before 1784, or not mapped', 'block'],
+  ];
+  return `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
+    <span class="ticks">${cessionTicks}</span>
+    ${swatches(items)}
+    <p class="note">Unshaded: not yet ceded by 1840, or outside the United States.</p>`;
+}
+
 const VIEWS = { native: 'native', settlement: 'settlement' };
 // Is this legend entry on?
 const isOn = (state, id) => (id in VIEWS ? state.view === id : state.view === 'journeys' && Boolean(state[id]));
@@ -60,31 +81,20 @@ export function initPanel(state, data, { render, toView }) {
   const legend = document.getElementById('legend');
   const body = document.getElementById('panel-body');
 
-  const b = COUNTY_POP.breaks;
-  const popLabels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`), `${b.at(-1)}+`];
-  const residents = data.last.reduce((k, d) => k + d.n_veterans, 0);
   legend.innerHTML = `
     <div class="group">
-      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, `one line per veteran journey (total: ${n(data.journeys.length)})`, 'line']])}
+      ${entry('journeys', 'Journeys', LINE_HEX, `${swatches([[LINE_HEX, `one line per veteran journey (total: ${n(data.stats.journeys)})`, 'line']])}
         <p class="note">Circles: where journeys end, sized by number of veterans per county.</p>`)}
       ${entry('residence', 'Last known residence', css(COLORS.end, 0.5),
-        `<p class="note">Circles: last known residence of ${n(residents)} veterans, sized by number of veterans per county.</p>`)}
+        `<p class="note">Circles: last known residence of ${n(data.stats.resVeterans)} veterans, sized by number of veterans per county.</p>`)}
       ${entry('ads', 'Land for sale', css(COLORS.ads, 0.6), '<p class="note">Circles: counties named in newspaper land ads, 1770–1810, sized by number of ads.</p>')}
     </div>
     <div class="group context">
       <p class="lead">Explore the wider historical context</p>
-      ${entry('settlement', 'Settlement', COUNTY_POP.ramp[3], swatches([
-        ...COUNTY_POP.ramp.map((hex, i) => [hex, popLabels[i], 'block']),
-        [css(COUNTY_POP.none), 'no data', 'block none'],
-      ]), 'County populations by 1840, showing people per square mile.')}
-      ${entry('native', 'Native land', css(cessionColor(1800)), `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
-        <span class="ticks">${cessionTicks}</span>
-        ${swatches([
-          [css(RESERVE.fill), 'reserves', 'dot'],
-          [css(PRE1784.fill.slice(0, 3), PRE1784.fill[3] / 255), 'taken before 1784, or not mapped', 'block'],
-        ])}
-        <p class="note">Unshaded: not yet ceded by 1840, or outside the United States.</p>`,
-      'Land ceded by Native nations to the United States, 1784–1840, showing the year of each treaty.')}
+      ${entry('settlement', 'Settlement', COUNTY_POP.ramp[3], settlementKeyHtml(),
+        'County populations by 1840, showing people per square mile.')}
+      ${entry('native', 'Native land', css(cessionColor(1800)), nativeKeyHtml(),
+        'Land ceded by Native nations to the United States, 1784–1840, showing the year of each treaty.')}
     </div>`;
 
   legend.addEventListener('click', (e) => {
@@ -104,13 +114,8 @@ export function initPanel(state, data, { render, toView }) {
 
   // Methodology and Sources. T-041: opening one fills the box (the legend steps aside) instead of opening below the
   // fold; its heading closes it again.
-  const L = data.lastStats;
-  const counts = {
-    n: data.journeys.length,
-    resVeterans: residents, resOne: L.veterans_single_place, resWidows: L.widow_files, resStateOnly: L.not_placed_state_only.veteran,
-  };
   document.querySelector('#method dl').innerHTML = METHOD
-    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? n(counts[k]) : m)))}</dd>`).join('');
+    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(formatTemplate(d, data.stats))}</dd>`).join('');
   document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${esc(t)}</li>`).join('');
   const abouts = [...body.querySelectorAll('details.about')];
   for (const d of abouts) {

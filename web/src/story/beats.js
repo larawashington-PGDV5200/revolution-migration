@@ -187,30 +187,30 @@ const RAW = [
     ],
   },
   {
-    id: 'S8', // the camera zooms out to every county with settlement data as the lines fade out; then the counties fill, light first
+    id: 'S8',
     copy: { head: 'The Westward Expansion', narr: 'During this time, populations were growing and settlements were expanding westward.' },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: fly.nudge }, map: { settlement: true, journeys: 'settlement' }, during: 'fadeTo', anim: 'reveal' },
-      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
+      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr, legend: 'settlement' } },
     ],
   },
   {
-    id: 'S9', // the settlement fades and the grey east taken before 1784 comes in (quickly), then the cessions in treaty order (no year)
+    id: 'S9',
     copy: {
       head: 'Native land cessions',
       narr: 'Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes.',
     },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { before1784: true }, anim: 'grey' },
-      { wait: STORY.anim.grey.ms + hold.grey, map: { before1784: true, cessions: true }, anim: 'cede' }, // after the grey is in
-      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr } },
+      { wait: STORY.anim.grey.ms + hold.grey, map: { before1784: true, cessions: true }, anim: 'cede' },
+      { wait: STAGGER, narr: { at: 'wide', head: c.head, body: c.narr, legend: 'native' } },
     ],
   },
   {
-    id: 'S10', // T-047: the Native land fades out completely as the last-residence circles grow (the lines don't come back)
+    id: 'S10',
     copy: {
-      narr: 'Through the pension files, we have records of where {veterans} veterans lived.¹',
-      note: '¹ Of {files} files in the collection, the circles show the {veterans} veterans whose last home can be placed in a town or county. Another {stateOnly} veterans placed only to a state, and {widowFiles} widow files, are not mapped.',
+      narr: 'Through the pension files, we have records of where {resVeterans} veterans lived.¹',
+      note: '¹ Of {files} files in the collection, the circles show the {resVeterans} veterans whose last home can be placed in a town or county. Another {resStateOnly} veterans placed only to a state, and {resWidows} widow residences (out of {totalWidowFiles} widow claim files), are not mapped.',
     },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { last: true }, anim: 'retire' },

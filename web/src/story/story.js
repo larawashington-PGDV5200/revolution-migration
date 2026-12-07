@@ -18,27 +18,18 @@ import '@fontsource/eb-garamond/latin-600.css'; // the ad's selling phrases (v5.
 import '@fontsource/eb-garamond/latin-600-italic.css';
 import { WebMercatorViewport } from '@deck.gl/core';
 import { BOUNDS, FIT_PAD, LIMIT, STORY, VIEW } from '../config.js';
-import { loadStoryShell, loadContext, loadCountyPop } from '../data.js';
+import { formatTemplate, loadStoryShell, loadContext, loadCountyPop } from '../data.js';
+import { settlementKeyHtml, nativeKeyHtml } from '../panel.js';
 import { SEQUENCE, byId, endState } from './beats.js';
 import { createClock, phase } from './clock.js';
 import { burnhamPath, tripTimes } from '../layers/story.js';
 
 const n = (x) => x.toLocaleString();
-const fill = (html, counts) => html.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? counts[k] : m));
-const TEXT = STORY.text; // text fade times (rev 6: style.css .s-fade holds the same values)
-const FADE = TEXT.out; // ms, text fades out before new text comes in
-const JUMP = STORY.jump; // ms, the camera's fly to a scene's end state (mid-scene click) or back to the scene before
+const TEXT = STORY.text;
+const FADE = TEXT.out;
+const JUMP = STORY.jump;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = window.matchMedia('(max-width: 700px)');
-
-// Counts for the copy, from the data (not typed in).
-const counts = ({ stats, last }) => ({
-  journeys: n(stats.journeys.veterans),
-  veterans: n(last.reduce((s, d) => s + d.n_veterans, 0)),
-  files: n(stats.files.total),
-  stateOnly: n(stats.last_residence.not_placed_state_only.veteran),
-  widowFiles: n(stats.last_residence.widow_files),
-});
 // Where the camera puts his current point (share of the window): upper left of centre. style.css #story-side starts under it
 // (top: 27vh + 64px). Narrow windows: top centre, over the bottom sheet.
 const PT = { x: 0.32, y: 0.27 };
@@ -190,8 +181,8 @@ export function initStory(state, data, { render, camera, toExplore }) {
       return fit(box, 72, STORY.zoom.hop, narrow.matches ? {} : { left: LABEL_ROOM, right: W() - rect(side)[0] });
     }
     if (c.kind === 'settled') {
-      const d = settledData(state.story.pop); // LIMIT until the counties have loaded
-      return wideView(d?.box ?? LIMIT, d?.centres ?? [], 260);
+      const d = settledData(state.story.pop);
+      return wideView(d?.box ?? LIMIT, d?.centres ?? [], 340);
     }
     return wideView(BOUNDS, burnhamPath(state.story.burnham, 15), 200);
   }
@@ -226,11 +217,24 @@ export function initStory(state, data, { render, camera, toExplore }) {
   // Narration, our voice in the script face; a counter or year in EB Garamond numerals.
   // T-046: the head's {count} (S7) sits in a span that counts up with the lines (updateCount); the html keeps its end value, so
   // a jump to the end state doesn't swap the text.
+  const legendHtml = (kind) => {
+    if (kind === 'settlement') {
+      return `<div class="s-legend"><p class="s-leg-title">People per square mile, 1840</p>${settlementKeyHtml()}</div>`;
+    }
+    if (kind === 'native') {
+      return `<div class="s-legend key"><p class="s-leg-title">Land ceded to the United States, 1784–1840</p>${nativeKeyHtml({ showReserves: false })}</div>`;
+    }
+    return '';
+  };
+
   const narrHtml = (r) => (r ? [
-    r.num && `<span class="num">${fill(r.num, nums)}</span>`,
-    r.head && `<p class="head">${fill(r.head, r.count ? { ...nums, [r.count]: `<span class="s-count">${nums[r.count]}</span>` } : nums)}</p>`,
-    r.body && `<p class="body">${fill(r.body, nums)}</p>`,
-    r.small && `<p class="small note">${fill(r.small, nums)}</p>`,
+    r.num && `<span class="num">${formatTemplate(r.num, nums)}</span>`,
+    r.head && `<p class="head">${r.count
+      ? r.head.replace(`{${r.count}}`, `<span class="s-count">${n(nums[r.count])}</span>`)
+      : formatTemplate(r.head, nums)}</p>`,
+    r.body && `<p class="body">${formatTemplate(r.body, nums)}</p>`,
+    r.legend && legendHtml(r.legend),
+    r.small && `<p class="small note">${formatTemplate(r.small, nums)}</p>`,
   ].filter(Boolean).join('') : '');
   // The journeys started so far while the lines draw in (state.story.anim.time), else the total.
   function updateCount() {
@@ -617,8 +621,8 @@ export function initStory(state, data, { render, camera, toExplore }) {
     document.fonts.load('italic 24px "IM Fell English"'),
   ]).then(([shell]) => {
     Object.assign(state.story, shell);
-    nums = counts(shell);
-    total = shell.stats.journeys.veterans;
+    nums = shell.stats;
+    total = shell.stats.journeys;
     root.hidden = false;
     go(fromHash() ?? 'S0');
   }).catch(stop);

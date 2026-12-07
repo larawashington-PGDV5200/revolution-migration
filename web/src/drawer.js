@@ -150,7 +150,7 @@ export function initDrawer(state, data, { refresh, onJourney }) {
           notices with a selling word first, court and legal sales to fill; reprints removed; land advertised again in new words
           keeps only the latest ad.</p>
         <p class="note">${n(p.n_in_state)} ran in a ${esc(stateName)} paper and ${n(p.n_out_state)} in a paper from another state.
-          Across the map about four in five ads ran in a paper of the land’s own state; much of the rest is Maryland land in
+          Across the map ${data.stats.inStatePct}% of county-level ads ran in a paper of the land’s own state; much of the rest is Maryland land in
           Washington, DC and Alexandria papers across the Potomac. The split says more about where papers survive than about
           migration, so the map doesn’t draw it.</p>
         <table class="papers"><thead><tr><th>Paper</th><th class="num">Ads</th></tr></thead><tbody>${papers}</tbody></table>

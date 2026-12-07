@@ -6,7 +6,7 @@ v5 (Lara, 2026-12-04) replaces the v4 beats: far less text, many more frames, a 
 Counts from `web/data/story_stats.json` and `data/processed/households.parquet` (2026-12-04). **Verify** = check before it goes on the page.
 
 ## The arc
-The whole map of lines → one man, born 1756 → the war → his moves after it, south then west → back to his children → one of 11,905 journeys → settlement growing west → Native land taken → where 39,134 veterans last lived → Explore.
+The whole map of lines → one man, born 1756 → the war → his moves after it, south then west → back to his children → one of 13,469 journeys → settlement growing west → Native land taken → where 42,797 veterans last lived → Explore.
 
 ## Opening veteran: Gurdin Burnham (S file, NAID 54114332)
 Chosen by Lara 2026-12-03. Source: his 1833 declaration (Edgar Co., IL, pp. 6–8) and 1835 transfer (Vigo Co., IN, p. 4).
@@ -76,10 +76,10 @@ One click per scene; *then* = plays on its own. Copy in quotation marks is what 
 | S4 | seaboard, *then* the flyover to Buckingham | line grows hop by hop; labels, no dates | narration: "After the war, 1783" / "Burnham went to sea, then south to Charleston, and kept on moving." (**placeholder**). At Buckingham: "Here he married. Years before, a Virginia newspaper had advertised land in the same county:" (**placeholder**) *then* the ad card |
 | S5 | flyover west to Edgar ("May 1832"), back to Vigo ("By 1835") | line grows hop by hop | narration: "He continued moving west." (**placeholder**). At Vigo: "His final move brought him and his wife back to Indiana, to be near their children in their elderly years." *then* the reason card |
 | S6 | long pull-back | only his line | (no text) |
-| S7 | holds | every other line appears around his | bottom right: headline "11,905 journeys" / "Burnham is one of 11,905 veterans whose journeys are mapped from their pension files." |
-| S8 | **zooms out to fit every county with settlement data** | lines fade; counties fill to 1840 | heading "The Westward Expansion" / "During this time, populations were growing and settlements were expanding westward." |
-| S9 | holds (same view) | settlement fades; **the grey "taken before 1784" east shows first**, then the cessions come in from it (year by year in T-046); **no year shown** | heading "Native American land cessions" / "Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes." |
-| S10 | holds | the cession colours fade; the last-residence circles are drawn | "Through the pension files, we have records of where 39,134 veterans lived.¹" Footnote, small: "¹ Of 78,745 files in the collection, the circles show the 39,134 veterans whose last home can be placed in a town or county. Another 6,809 veterans placed only to a state, and 18,894 widow files, are not mapped." |
+| S7 | holds | every other line appears around his | bottom right: headline "13,469 journeys" / "Burnham is one of 13,469 veterans whose journeys are mapped from their pension files." |
+| S8 | **zooms out to fit every county with settlement data** | lines fade; counties fill to 1840 | heading "The Westward Expansion" / "During this time, populations were growing and settlements were expanding westward." + settlement legend |
+| S9 | holds (same view) | settlement fades; **the grey "taken before 1784" east shows first**, then the cessions come in from it (year by year in T-046); **no year shown** | heading "Native land cessions" / "Meanwhile, the United States took more and more land through treaties, broke them, and forced Native Americans out of their ancestral homes." + cessions legend |
+| S10 | holds | the cession colours fade; the last-residence circles are drawn | "Through the pension files, we have records of where 42,797 veterans lived.¹" Footnote, small: "¹ Of 78,745 files in the collection, the circles show the 42,797 veterans whose last home can be placed in a town or county. Another 3,313 veterans placed only to a state, and 20,438 widow residences (out of 25,599 widow claim files), are not mapped." |
 | S11 | holds | the circles stay, softened | "As we explore their journeys, we must also consider the unmapped journeys of the settlers who came before them, where their children continued on to, and the Native Americans displaced as a consequence of the Westward Expansion." |
 | S12 | eases to the Explore view | **Explore fades in** | (Explore) |
 
@@ -114,8 +114,8 @@ The scans are clerks' hands and hard to read. Decided (Lara, 2026-12-03): the **
 6. **Not the population.** Pension applicants were veterans alive and willing to apply, mostly 1818–1850s. Say "veterans in these files".
 7. **Co-location, not cause.** Cessions, ads and moves share the map; no wording that one caused another.
 8. **Urban vs rural.** The town circles are not "all places ≥ 2,500": 1840 = Gibson's top 100 (≥ 4,226) + 11 from an earlier census. Don't claim veterans moved mostly to rural places (not measured).
-9. **County density** uses 1840 borders; 640 counties changed borders 1790–1840. Beat 6 shows 1840 only; the fill animation is a reveal, not a timeline (don't label it with years). 3.5% of 1840 counties have no census match.
-10. **Order, not dates** for the 12,226 journeys: stop order is the order told; 4,104 moves carry a year (2,982 by 1810). The journeys' stops are regex-extracted (A05 v2), not hand-checked; Burnham's own A05 journey shows the kinds of error (missing stops, wrong order).
+9. **County density** uses 1840 borders; 640 counties changed borders 1790–1840. Beat 6 shows 1840 only; the fill animation is a reveal, not a timeline (don't label it with years). 5.1% (69 of 1,345) of 1840 counties/non-county areas have no census match.
+10. **Stop sequence** for the 13,469 journeys: stop order is the order told; 4,190 moves carry a year (3,042 by 1810). The journeys' stops are extracted by rule-based matching (`A05`), and Burnham's own `A05` journey shows the kinds of error (missing stops, wrong order).
 11. **Ads** in the table include notices and news: read every ad shown.
 
 ## Cut

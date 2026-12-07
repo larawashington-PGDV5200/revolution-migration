@@ -156,7 +156,7 @@ export function initCounty(state, data, { refresh, render }) {
     const p = data.lastById.get(state.home);
     const rows = residentRows();
     const ads = homeAds(p);
-    head.querySelector('.crumb').textContent = p.place_id.includes('_') ? 'County' : 'State'; // vts: Vermont, no county named
+    head.querySelector('.crumb').textContent = 'County';
     head.querySelector('h2').textContent = fullName(p.label);
     head.querySelector('.meta').textContent = `${plural(p.n_veterans, 'veteran')} last lived here.`;
     tabText(p.n_veterans, ads.reduce((k, a) => k + adCount(a), 0));
