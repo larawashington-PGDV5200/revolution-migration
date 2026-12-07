@@ -67,6 +67,26 @@ function setLayer(state, data, id, on) {
   }
 }
 
+function stateCompareHtml(sc) {
+  const stateKeys = new Set(sc.top10_state.map(([a, b]) => `${a}-${b}`));
+  const mapKeys = new Set(sc.top10_mapped.map(([a, b]) => `${a}-${b}`));
+  const cell = (row, otherKeys, cls = '') => {
+    const [a, b, cnt, pct] = row;
+    const diff = !otherKeys.has(`${a}-${b}`) ? ' diff' : '';
+    return `<td class="${cls}${diff}">${esc(a)}→${esc(b)} <span class="cnt">${n(cnt)}</span></td><td class="num${diff}">${pct.toFixed(1)}%</td>`;
+  };
+  const rows = sc.top10_state.map((r, i) =>
+    `<tr><td class="rk">${i + 1}</td>${cell(r, mapKeys)}${cell(sc.top10_mapped[i], stateKeys, 'split')}</tr>`).join('');
+  return `<details class="compare">
+    <summary>Compare top 10 state-to-state moves</summary>
+    <table class="compare-tbl">
+      <thead><tr><th>#</th><th colspan="2">All state-level</th><th colspan="2" class="split">Mapped county</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="note">${sc.top10_match} of 10 corridors match; muted rows appear in only one top 10.</p>
+  </details>`;
+}
+
 export function initPanel(state, data, { render, toView }) {
   const legend = document.getElementById('legend');
   const body = document.getElementById('panel-body');
@@ -102,9 +122,10 @@ export function initPanel(state, data, { render, toView }) {
     }
   });
 
+  const methodStats = { ...data.stats, stateCompareTable: stateCompareHtml(data.stats.stateComparison) };
   document.querySelector('#method dl').innerHTML = METHOD
-    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(formatTemplate(d, data.stats))}</dd>`).join('');
-  document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${esc(t)}</li>`).join('');
+    .map(([t, d]) => `<dt>${esc(t)}</dt><dd>${formatTemplate(d, methodStats)}</dd>`).join('');
+  document.querySelector('#sources ul').innerHTML = SOURCES.map((t) => `<li>${t}</li>`).join('');
   const abouts = [...body.querySelectorAll('details.about')];
   for (const d of abouts) {
     d.addEventListener('toggle', () => {

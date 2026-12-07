@@ -45,6 +45,7 @@ export function buildStats(raw) {
   const lr = raw.last_residence;
   const a = raw.ads;
   const c = raw.context;
+  const sc = raw.state_comparison;
   return {
     files: raw.files.total,
     claimFiles: raw.files.claim_files,
@@ -67,11 +68,29 @@ export function buildStats(raw) {
     settledCounties: c.settled_counties,
     unmatchedCounties: c.unmatched_counties,
     maxDensity: c.max_density,
+    cmpAllFiles: sc.all_files,
+    cmpAllInter: sc.all_interstate,
+    cmpDeclInter: sc.decl_interstate,
+    cmpMapInter: sc.mapped_interstate,
+    cmpPctAll: sc.pct_of_all,
+    cmpPctDecl: sc.pct_of_decl,
+    cmpTop10Match: sc.top10_match,
+    cmpOverlapPct: sc.dist_overlap_pct,
+    cmpDeclOverlapPct: sc.decl_overlap_pct,
+    cmpPearsonR: sc.pearson_r,
+    cmpPearsonRNoMe: sc.pearson_r_no_me,
+    cmpMaMeAllPct: (sc.top10_state.find(([a, b]) => a === 'MA' && b === 'ME')?.[3] ?? 0).toFixed(1),
+    cmpMaMeMapPct: (sc.top10_mapped.find(([a, b]) => a === 'MA' && b === 'ME')?.[3] ?? 0).toFixed(1),
+    stateComparison: sc,
   };
 }
 
 export const formatTemplate = (text, stats) =>
-  text.replace(/\{(\w+)\}/g, (m, k) => (k in stats ? stats[k].toLocaleString() : m));
+  text.replace(/\{(\w+)\}/g, (m, k) => {
+    if (!(k in stats)) return m;
+    const v = stats[k];
+    return typeof v === 'number' ? v.toLocaleString() : String(v);
+  });
 
 export async function loadAll() {
   const [borders, J, ads, last, rawStats] = await Promise.all([

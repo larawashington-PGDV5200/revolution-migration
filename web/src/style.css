@@ -55,9 +55,9 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 /* Methodology or Sources open: it fills the box from the top, the legend steps aside; its heading closes it. */
 #panel-body.reading { flex: 1 1 auto; }
 #panel-body.reading > :not(details[open]) { display: none; }
-#panel-body.reading details[open] { border-top: 0; padding-top: 0; }
-#panel-body.reading details[open] summary { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
-#panel-body.reading details[open] summary::after { content: '×'; font: 20px/1 var(--ui); letter-spacing: 0; color: var(--ink-2); }
+#panel-body.reading > details.about[open] { border-top: 0; padding-top: 0; }
+#panel-body.reading > details.about[open] > summary { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+#panel-body.reading > details.about[open] > summary::after { content: '×'; font: 20px/1 var(--ui); letter-spacing: 0; color: var(--ink-2); }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; flex: none;
   border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); cursor: pointer;
@@ -147,12 +147,26 @@ button.link { border: 0; background: none; padding: 0; color: var(--rust); curso
 
 /* Methodology and Sources */
 .about { border-top: 1px solid var(--rule); padding-top: 8px; font-size: var(--fs-note); color: var(--ink-2); }
-.about summary { cursor: pointer; font: 500 var(--fs-label)/1.6 var(--label); letter-spacing: 0.13em; text-transform: uppercase; }
+.about > summary { cursor: pointer; font: 500 var(--fs-label)/1.6 var(--label); letter-spacing: 0.13em; text-transform: uppercase; }
+.about a { overflow-wrap: anywhere; }
 .about dl { margin: 6px 0 0; }
 .about dt { font-size: var(--fs-small); color: var(--ink); margin-top: 8px; }
 .about dd { margin: 1px 0 0; line-height: 1.45; }
 .about ul { margin: 6px 0 0; padding: 0; list-style: none; }
 .about li { margin-top: 6px; padding-left: 12px; text-indent: -12px; line-height: 1.4; } /* hanging indent, as a reference list */
+.compare { margin-top: 6px; }
+.compare > summary { cursor: pointer; color: var(--rust); font-size: var(--fs-note); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
+.compare > summary::-webkit-details-marker { display: none; }
+.compare > summary::before { content: '▸ '; display: inline-block; text-decoration: none; }
+.compare[open] > summary::before { content: '▾ '; }
+.compare-tbl { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10.5px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.compare-tbl th { font: 500 9.5px/1.2 var(--label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 0 2px 4px; border-bottom: 1px solid var(--rule); }
+.compare-tbl td { padding: 3px 2px; border-bottom: 1px solid #eee5d6; white-space: nowrap; }
+.compare-tbl .rk { color: var(--ink-3); width: 14px; }
+.compare-tbl .num { text-align: right; color: var(--ink-2); padding-right: 4px; }
+.compare-tbl .cnt { color: var(--ink-3); font-size: 9.5px; }
+.compare-tbl .split { border-left: 1px solid var(--rule); padding-left: 5px; }
+.compare-tbl td.diff { background: #f3ead9; color: var(--ink-3); }
 
 #hint {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0;
