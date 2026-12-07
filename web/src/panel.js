@@ -83,7 +83,7 @@ function stateCompareHtml(sc) {
       <thead><tr><th>#</th><th colspan="2">All state-level</th><th colspan="2" class="split">Mapped county</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <p class="note">${sc.top10_match} of 10 corridors match; muted rows appear in only one top 10.</p>
+    <p class="note">${sc.top10_match} of 10 corridors match (${sc.top10_same_rank} in the exact same rank). Counts show individual interstate moves (${n(sc.all_moves)} state-level vs. ${n(sc.mapped_moves)} mapped).</p>
   </details>`;
 }
 
