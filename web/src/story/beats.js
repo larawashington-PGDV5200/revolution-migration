@@ -170,7 +170,7 @@ const RAW = [
     id: 'S10',
     copy: {
       narr: 'Through the pension files, we have records of where {resVeterans} veterans lived.¹',
-      note: '¹ Of {files} files in the collection, the circles show the {resVeterans} veterans whose last home can be placed in a town or county. Another {resStateOnly} veterans placed only to a state, and {resWidows} widow residences (out of {totalWidowFiles} widow claim files), are not mapped.',
+      note: '¹ Of {files} files in the collection, the circles show the {resVeterans} veterans whose last home can be placed in a town or county, sized by number of veterans per county. Another {resStateOnly} veterans placed only to a state, and {resWidows} widow residences (out of {totalWidowFiles} widow claim files), are not mapped.',
     },
     steps: (c) => [
       { wait: 0, fly: { kind: 'settled', ms: 0 }, map: { last: true }, anim: 'retire' },

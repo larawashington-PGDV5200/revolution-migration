@@ -6,7 +6,7 @@ import { cessionColor } from './layers/native.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (x) => x.toLocaleString();
-const css = (rgb, a = 1) => `rgba(${rgb.join(',')},${a})`;
+const css = (rgb, a = rgb.length > 3 ? rgb[3] / 255 : 1) => `rgba(${rgb.slice(0, 3).join(',')},${a})`;
 
 // "NY → OH → IN → NY": the states in the order told, repeats in a row merged.
 export const route = (data, j) =>
@@ -33,14 +33,14 @@ const popLabels = [`under ${b[0]}`, ...b.slice(1).map((v, i) => `${b[i]}–${v}`
 export function settlementKeyHtml() {
   return swatches([
     ...COUNTY_POP.ramp.map((hex, i) => [hex, popLabels[i], 'block']),
-    [css(COUNTY_POP.none), 'no data', 'block none'],
+    [css(COUNTY_POP.none), 'no data', 'block'],
   ]);
 }
 
 export function nativeKeyHtml({ showReserves = true } = {}) {
   const items = [
     ...(showReserves ? [[css(RESERVE.fill), 'reserves', 'dot']] : []),
-    [css(PRE1784.fill.slice(0, 3), PRE1784.fill[3] / 255), 'taken before 1784, or not mapped', 'block'],
+    [css(PRE1784.fill), 'taken before 1784, or not mapped', 'block'],
   ];
   return `<i class="bar" style="background:linear-gradient(to right, ${cessionGradient})"></i>
     <span class="ticks">${cessionTicks}</span>
