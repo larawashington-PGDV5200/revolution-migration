@@ -5,26 +5,26 @@ export const STAGGER = STORY.stagger;
 
 const SCAN = 'data/story/scans/';
 
-const fig = (src, alt, text, caption, { cls = '', trim } = {}) => `<figure class="s-fig ${cls}">
+const fig = (src, alt, text, caption, { cls = '', trim } = {}) => `<figure class="s-fig${cls ? ` ${cls}` : ''}">
   <div class="s-crop${trim ? ' trim' : ''}"${trim ? ` style="--ar: ${trim[0]}; --y: ${trim[1]}"` : ''}><img src="${SCAN}${src}" alt="${alt}"></div>
-  <blockquote class="q${cls === 'reason' ? ' big' : ''}">${text}</blockquote>
+  <blockquote class="q">${text}</blockquote>
   <figcaption class="note">${caption}</figcaption></figure>`;
 
 const BIRTH = fig('54114332_p6_birth.jpg', 'Handwritten lines from his declaration, page 6',
-  'He states that he was born in East Hartford in the State of Connecticut on the 13. day of February 1756. this his age he gives from the family register kept by his father.',
+  '“He states that he was born in East Hartford in the State of Connecticut on the 13th day of February 1756. This his age he gives from the family register kept by his father.”',
   'From his declaration, p. 6', { trim: ['1719 / 232', '71%'] });
 
 const FIRESHIP = fig('54114332_p7_fireship.jpg', 'Handwritten lines from his declaration, page 7',
-  'severely &amp; powerfully burnt by the flash of powder in the explosion to swim to shore a distance of two miles.',
+  '“…severely and powerfully burnt by the flash of powder in the explosion to swim to shore a distance of two miles.”',
   'From his declaration, p. 7', { trim: ['1688 / 178', '100%'] });
 
 const AD = fig('sn84024742_1777-08-08_ed1_p6_54114332_ad.jpg', 'The printed land ad',
-  'FOR sale, on very reasonable terms, <span class="sell">about 1200 acres of very rich TOBACCO LAND</span>, on each side Great Ducker’s creek, in the lower end of Buckingham county, near Appomattox river. … <span class="sell">I believe no place in Virginia is healthier than hereabouts.</span>',
+  '“For sale, on very reasonable terms, <span class="sell">about 1200 acres of very rich TOBACCO LAND</span>, on each side Great Ducker’s creek, in the lower end of Buckingham county, near Appomattox river. … <span class="sell">I believe no place in Virginia is healthier than hereabouts.</span>”',
   'Land for sale in Buckingham County. Virginia Gazette, 1777.', { cls: 'ad-fig' });
 
 const REASON = fig('54114332_p4_reason.jpg', 'Handwritten lines from his 1835 transfer, page 4',
-  '“Having three sons and one daughter living in Indiana, only five miles from his former residence in Illinois he moved with his wife, (both being old and infirm) so as to have the comfort and assistance of their Children”',
-  'From his 1835 transfer, p. 4', { cls: 'reason', trim: ['1630 / 356', '100%'] });
+  '“Having three sons and one daughter living in Indiana, only five miles from his former residence in Illinois, he moved with his wife (both being old and infirm) so as to have the comfort and assistance of their children.”',
+  'From his 1835 transfer, p. 4', { trim: ['1630 / 356', '100%'] });
 
 const hop = (frame, n, current, extra = {}) => ({
   wait: 0, fly: frame, map: { upTo: n, labels: true, current, ...extra }, tour: true,
@@ -72,7 +72,7 @@ const RAW = [
     id: 'S3', // no camera move: the S2 view; Lexington keeps its label, Hartford's grows to full size and its point pulses once
     copy: {
       ...SERVICE,
-      card: 'He served until 1779, on land and at sea. He was burned when his fireship attacked British warships, and swam two miles to shore. Then, he was captured twice at sea, imprisoned, and exchanged.',
+      card: 'He served until 1779, on land and at sea. He was burned when his fireship attacked British warships and swam two miles to shore. Then he was captured twice at sea, imprisoned, and exchanged.',
       caption: 'From his declaration',
       button: 'Read more about his service',
     },
@@ -91,10 +91,10 @@ const RAW = [
         narr: { at: 'side', body: c.narr },
         card: `<h3 class="label s-head">${c.head}</h3>
       <ol class="s-timeline">
-        <li><span class="yr">1775</span><p>drummer, Roxbury and Cohasset</p></li>
-        <li><span class="yr">1776</span><p>New York, the fireship against the Phoenix and Rose</p>${FIRESHIP}</li>
-        <li><span class="yr">1777–78</span><p>the Alfred: France, Africa, captured off Barbados, jailed, exchanged at Martinique</p></li>
-        <li><span class="yr">1779</span><p>the Nancy, captured, a New York prison ship, exchanged at Boston.</p></li>
+        <li><span class="yr">1775</span><p>Drummer, Roxbury and Cohasset</p></li>
+        <li><span class="yr">1776</span><p>New York: the fireship against the Phoenix and Rose</p>${FIRESHIP}</li>
+        <li><span class="yr">1777–78</span><p>The Alfred: France and Africa; captured off Barbados, jailed, and exchanged at Martinique</p></li>
+        <li><span class="yr">1779</span><p>The Nancy: captured, held on a New York prison ship, and exchanged at Boston</p></li>
       </ol>
       <button type="button" class="s-more" data-go="S3">${c.back}</button>` },
     ],

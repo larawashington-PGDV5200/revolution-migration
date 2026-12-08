@@ -351,7 +351,7 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer, body.s
   background: var(--paper); border: 1px solid #ddd2bf; box-shadow: 0 1px 4px rgba(42, 29, 20, 0.12);
 }
 #story-card > p { margin: 0 0 4px; font: 16px/1.4 var(--serif); }
-#story-card > p.s-cap { margin-top: 6px; font: var(--fs-note)/1.4 var(--ui); color: var(--ink-3); }
+#story-card > p.s-cap { margin-top: 5px; font: var(--fs-note)/1.4 var(--ui); color: var(--ink-3); }
 .s-more {
   margin-top: 12px; padding: 5px 12px; border: 1px solid var(--rust); background: var(--paper); color: var(--rust);
   cursor: pointer; font-size: var(--fs-ui);
@@ -367,6 +367,7 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer, body.s
 /* A figure: the scan, trimmed to the lines of the quoted passage (beats.js trim: --ar = the band's aspect ratio, --y = its
    position), then the passage as running text, no highlight. */
 .s-fig { margin: 12px 0 4px; }
+#story-card > .s-fig { margin-top: 0; }
 .s-crop { background: #e9e1d1; border: 1px solid #ddd2bf; overflow: hidden; }
 .s-crop img { display: block; width: 100%; height: auto; }
 .s-crop.trim { aspect-ratio: var(--ar); }
@@ -374,13 +375,12 @@ body.s-out.s-in #panel, body.s-out.s-in #county, body.s-out.s-in #drawer, body.s
 /* The ad card shows in full, no scrolling (v5.2): the card is a column, the ad's crop (the top of the ad) gives way first and its
    type scales with the window height. */
 #story-card:has(.ad-fig) { display: flex; flex-direction: column; overflow: hidden; }
-.s-fig.ad-fig { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin-top: 0; }
+.s-fig.ad-fig { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 .s-fig.ad-fig .s-crop { flex: 0 1 auto; min-height: 72px; max-height: 240px; }
 .s-fig.ad-fig .s-crop img { width: 70%; margin: 0 auto; }
 .s-fig.ad-fig blockquote, .s-fig.ad-fig figcaption { flex: none; }
-.s-fig.ad-fig blockquote { font-size: clamp(13px, 2vh, 15px); line-height: 1.4; }
-.s-fig blockquote { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
-.s-fig blockquote.big { font-size: 18px; line-height: 1.35; color: var(--ink); }
+.s-fig blockquote { margin: 8px 0 0; font-size: var(--fs-serif); line-height: 1.45; }
+.s-fig.ad-fig blockquote { font-size: clamp(13px, 2vh, var(--fs-serif)); line-height: 1.45; }
 .s-fig .sell { font-weight: 600; } /* the ad's selling phrases (Lara's exception to the no-bold rule, v5.2) */
 .s-fig figcaption { margin-top: 5px; }
 
